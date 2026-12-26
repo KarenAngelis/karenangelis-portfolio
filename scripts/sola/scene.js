@@ -115,9 +115,10 @@ export function studio(canvas) {
   const pulp = new T.MeshStandardMaterial({map:surface(512,512,fruit),roughness:.53});
   const peel = new T.MeshStandardMaterial({color:0xff8c0b});
   const sliceGeometry = new T.CylinderGeometry(1,1,.2,64);
+  const tiltAxis = new T.Vector3(0,0,1);
   const slices = [-1,1].map(sign=>{
     const slice=mesh(scene,sliceGeometry,[peel,pulp,pulp]);
-    slice.scale.setScalar(sign>0?.64:.88);
+    slice.scale.setScalar(sign>0?.59:.69);
     return slice;
   });
   const bubble = new T.SphereGeometry(1,16,12);
@@ -150,7 +151,12 @@ export function studio(canvas) {
     shadow.scale.x=1-can.position.y*.95;
     slices.forEach((s,i)=>{
       const sign=i?1:-1;
-      s.position.set(sign*(1.74+Math.sin(t*1.4)*.14),sign*1.13+Math.cos(t*1.6+i)*.22,Math.sin(t*1.35+i*3)*1.1);
+      // The can spins inside a radius of 1 in its tilted frame.
+      // Keep each slice's entire bounding sphere outside that cylinder.
+      const clearance=.24+.06*Math.sin(t*1.4+i);
+      const offset=1+Math.hypot(1,.1)*s.scale.x+clearance;
+      s.position.set(sign*offset,-sign*1.19+Math.cos(t*1.6+i)*.28,.33*Math.sin(t*1.35+i*3));
+      s.position.applyAxisAngle(tiltAxis,can.rotation.z).add(can.position);
       s.rotation.set(1.16+.34*Math.sin(t+i),t*.7,sign*.42+Math.cos(t*.84)*.31);
     });
     beads.forEach((b,i)=>{

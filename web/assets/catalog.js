@@ -127,9 +127,11 @@ for (const card of cards) {
   if (!creative && !Object.hasOwn(examples,key)) continue;
   const input = panel.querySelector('textarea');
   const feedback = panel.querySelector('.copy-state');
+  const resetArt = panel.querySelector('canvas') ? setupArt(panel,card,input) : null;
   function restore() {
     if (creative) {
       input.value = input.defaultValue;
+      resetArt?.();
       feedback.textContent = '';
     } else {
       panel.reset();
@@ -161,7 +163,9 @@ for (const card of cards) {
     find('#demo-title').textContent = card.querySelector('h3').textContent;
     account.href = card.querySelector('.skill-footer a').href;
     account.textContent = creative ? 'Baixar skill grátis' : 'Comparar versões na conta';
-    disclosure.textContent = creative
+    disclosure.textContent = resetArt
+      ? 'Personalize o nome e as cores para atualizar a imagem e o prompt. A edição do texto é livre.'
+      : creative
       ? 'Exemplo fictício. Edite e copie o prompt para usar na sua IA. A prévia é fixa.'
       : originalDisclosure;
     reset.onclick = restore;
@@ -188,3 +192,124 @@ dialog.addEventListener('click', event => {
   if (event.target === dialog && (event.clientX < box.left || event.clientX > box.right ||
       event.clientY < box.top || event.clientY > box.bottom)) dialog.close();
 });
+function drawArt(canvas, vinyl, name, colors) {
+  const ctx = canvas.getContext('2d');
+  const [paper, ink, accent, sky] = colors;
+  const rect = (x,y,w,h,color) => {
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y,w,h);
+  };
+  const disc = (x,y,r,color) => {
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,2*Math.PI);
+    ctx.fillStyle=color;
+    ctx.fill();
+  };
+  function type(text,y,font,color) {
+    ctx.textAlign='center';
+    ctx.fillStyle=color;
+    ctx.font=font;
+    ctx.fillText(text,0,y,vinyl?438:327);
+  }
+  ctx.save();
+  rect(0,0,1200,650,paper);
+  ctx.translate(600,vinyl?325:347);
+  ctx.rotate(vinyl?-.12:.065);
+  ctx.shadowColor='#140d3560';
+  ctx.shadowBlur=40;
+  ctx.shadowOffsetY=28;
+  if (vinyl) {
+    const sheen=ctx.createConicGradient(0,162,0);
+    ['#0d0b16','#545267','#100e19','#0a0810','#57556b','#111019','#0d0b16']
+      .forEach((color,i)=>sheen.addColorStop(i/6,color));
+    disc(162,0,241,sheen);
+    ctx.shadowColor='transparent';
+    ctx.strokeStyle='#ffffff24';
+    for(let r=90;r<237;r+=4) {
+      ctx.beginPath();
+      ctx.arc(162,0,r,0,2*Math.PI);
+      ctx.stroke();
+    }
+    disc(162,0,82,accent);
+    disc(162,0,10,paper);
+    ctx.translate(-151,0);
+    ctx.shadowColor='#120e25aa';
+    rect(-250,-250,500,500,ink);
+    ctx.shadowColor='transparent';
+    type(name.toUpperCase(),-132,'900 104px Arial',sky);
+    for(let i=0;i<38;i++) {
+      ctx.beginPath();
+      ctx.ellipse(0,49,224-i*2,94-i,Math.sin(i*.1)*.72,0,2*Math.PI);
+      ctx.strokeStyle=i<19?accent:paper;
+      ctx.lineWidth=3;
+      ctx.stroke();
+    }
+    type('L A D O   A     /     3 3   R P M',226,'bold 14px Arial',sky);
+  } else {
+    ctx.transform(1,.08,0,1,-42,0);
+    rect(-188,-258,376,516,sky);
+    ctx.shadowColor='transparent';
+    ctx.save();
+    ctx.translate(188,0);
+    ctx.transform(1,-.55,0,1,0,0);
+    rect(0,-258,95,516,ink);
+    for(let i=16;i<85;i+=8) rect(i,-210,3,128,sky);
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(-188,-258);
+    ctx.lineTo(-93,-310);
+    ctx.lineTo(283,-310);
+    ctx.lineTo(188,-258);
+    ctx.fillStyle=accent;
+    ctx.fill();
+    type('C A F É    /    0 1',-198,'bold 19px Arial',ink);
+    type(name,-86,'bold 112px Georgia',ink);
+    disc(40,42,90,accent);
+    for(let i=0;i<5;i++) {
+      ctx.beginPath();
+      ctx.moveTo(-188,258);
+      for(let x=-188;x<=188;x++) ctx.lineTo(x,65+37*i+38*Math.sin(x*.011+i*1.5));
+      ctx.lineTo(188,258);
+      ctx.fillStyle=[ink,paper,accent,sky,ink][i];
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function setupArt(panel,card,prompt) {
+  const palettes={
+    Ultravioleta:['#aaa0ff','#20104a','#ff704a','#fff9ce'],
+    Sol:['#f3b479','#44201c','#ef461e','#fff1cb'],
+    Bosque:['#8fcab4','#073e37','#ec6c95','#effaa7']
+  };
+  const canvas=panel.querySelector('canvas');
+  const name=panel.querySelector('input');
+  const palette=panel.querySelector('select');
+  const vinyl=panel.id==='capa-de-disco';
+  let prefix='';
+  function refresh() {
+    const title=name.value.trim()||name.defaultValue;
+    const colors=palettes[palette.value];
+    drawArt(canvas,vinyl,title,colors);
+    canvas.setAttribute('aria-label',card.querySelector('h3').textContent+' · '+title+' · '+palette.value);
+    const body=prompt.value.startsWith(prefix)?prompt.value.slice(prefix.length):prompt.value;
+    prefix='Nome da arte — '+title+'. Paleta '+palette.value+' ('+colors.join(', ')+').\n';
+    prompt.value=prefix+body;
+    panel.querySelector('.copy-state').textContent='';
+  }
+  name.oninput=palette.onchange=refresh;
+  panel.querySelector('.save-art').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=canvas.toDataURL();
+    link.download=panel.id+'.png';
+    link.click();
+  };
+  refresh();
+  card.querySelector('canvas').getContext('2d').drawImage(canvas,0,0);
+  return ()=>{
+    name.value=name.defaultValue;
+    palette.selectedIndex=0;
+    refresh();
+  };
+}

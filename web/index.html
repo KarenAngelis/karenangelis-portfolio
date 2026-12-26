@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/catalog.css?v=aura1"><script type="module" src="/assets/catalog.js?v=aura1"></script></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=studio2"><script type="module" src="/assets/catalog.js?v=studio2"></script></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -53,6 +53,22 @@
         <div class="skill-footer"><button type="button" hidden>Personalizar</button><a href="/conta/?skill=configurador-3d" aria-label="Baixar skill de Luminária em 3D">Baixar skill</a></div>
       </div>
     </article>
+    <article data-category="Imagens" data-example="capa-de-disco" data-terms="prompt design identidade visual capa-de-disco Órbita">
+      <button type="button" class="creative-cover" aria-label="Personalizar · Capa de disco" hidden><canvas width="1200" height="650" aria-hidden="true"></canvas></button>
+      <div class="skill-copy">
+        <small>Imagens · Gratuita</small>
+        <h3>Capa de disco</h3><p>Crie a identidade de um álbum, experimente cores e veja a capa junto ao vinil.</p>
+        <div class="skill-footer"><button type="button" hidden>Personalizar</button><a href="/conta/?skill=capa-de-disco" aria-label="Baixar skill de Capa de disco">Baixar skill</a></div>
+      </div>
+    </article>
+    <article data-category="Imagens" data-example="rotulo-de-cafe" data-terms="prompt design identidade visual rotulo-de-cafe Serra">
+      <button type="button" class="creative-cover" aria-label="Personalizar · Rótulo de café" hidden><canvas width="1200" height="650" aria-hidden="true"></canvas></button>
+      <div class="skill-copy">
+        <small>Imagens · Gratuita</small>
+        <h3>Rótulo de café</h3><p>Dê nome ao café, escolha uma paleta e veja o rótulo aplicado em uma caixa.</p>
+        <div class="skill-footer"><button type="button" hidden>Personalizar</button><a href="/conta/?skill=rotulo-de-cafe" aria-label="Baixar skill de Rótulo de café">Baixar skill</a></div>
+      </div>
+    </article>
     <article data-category="Vídeos" data-example="vinheta-musical" data-terms="prompt Vídeos pulso festival música áudio 3d">
       <button type="button" class="creative-cover" data-length="0:08" aria-label="Ouvir e assistir · Vinheta musical" hidden><img loading="lazy" src="/demos/aura/cover.webp" alt=""></button>
       <div class="skill-copy">
@@ -86,7 +102,7 @@
       </div>
     </article>
     <article data-category="Vídeos" data-example="video-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Vídeos">
-      <button type="button" class="creative-cover poster" data-length="0:08" aria-label="Assistir vídeo · Anúncio em vídeo" hidden><img loading="lazy" src="/demos/sola/poster.webp" alt=""></button>
+      <button type="button" class="creative-cover poster" data-length="0:08" aria-label="Assistir vídeo · Anúncio em vídeo" hidden><img loading="lazy" src="/demos/sola/poster.webp?v=2" alt=""></button>
       <div class="skill-copy">
         <small>Vídeos · Gratuita</small>
         <h3>Anúncio em vídeo</h3><p>Planeje um anúncio vertical com cenas, locução em português, trilha e legendas.</p>
@@ -153,7 +169,7 @@
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="video-de-produto" hidden>
-      <video controls playsinline preload="none" poster="/demos/sola/poster.webp" src="/demos/sola/sola.mp4" aria-label="Vídeo de oito segundos da marca fictícia Sola"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/sola/sola.vtt"></video><a class="direct-video" href="/demos/sola/sola.mp4" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
+      <video controls playsinline preload="none" poster="/demos/sola/poster.webp?v=2" src="/demos/sola/sola.mp4?v=2" aria-label="Vídeo de oito segundos da marca fictícia Sola"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/sola/sola.vtt"></video><a class="direct-video" href="/demos/sola/sola.mp4?v=2" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Produza um anúncio 3D de oito segundos em 9:16 para a bebida fictícia Sola. Comece com uma lata marfim girando sobre um sol laranja. Mostre fatias cítricas e bolhas em movimento sobre fundo verde. Desacelere para revelar o rótulo. Termine com “Abra o verão”. Use uma trilha leve, legendas e voz feminina brasileira dizendo “Tem sol na lata. Tem laranja, toranja e aquele toque de borbulhas. Sola. Abra o verão.”</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
@@ -170,6 +186,26 @@
     <div class="creative-demo" id="arquitetura-editorial" hidden>
       <img src="/demos/aura/cabana.webp" alt="Cabana contemporânea refletida no lago ao anoitecer"><a class="direct-video" href="/demos/aura/cabana.webp" target="_blank" rel="noopener">Ampliar fotografia</a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma fotografia editorial horizontal em 16:9 de uma cabana fictícia na serra brasileira, ao anoitecer depois da chuva. Fachada triangular de vidro, telhado metálico escuro, madeira cor de mel e luz âmbar no interior. No deque, duas poltronas e uma lareira circular. Enquadre a cena junto à superfície de um lago, com reflexos suaves, araucárias e camadas de montanhas sob névoa lilás. Lente de 35 mm, verticais retas, sem pessoas ou texto.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="capa-de-disco" hidden>
+      <canvas width="1200" height="650" role="img" aria-label="Capa de disco"></canvas>
+      <div class="art-controls">
+        <label>Nome<input maxlength="20" value="Órbita"></label>
+        <label>Paleta<select><option>Ultravioleta</option><option>Sol</option><option>Bosque</option></select></label>
+        <button class="save-art" type="button">Salvar PNG</button>
+      </div>
+      <label>Prompt para adaptar<textarea rows="4" spellcheck="false">Desenhe uma capa quadrada com uma sequência de elipses inclinadas em torno de um centro escuro. Use letras grandes, sem serifa, e apresente o vinil parcialmente fora da capa. Preserve a grafia do nome. Use luz lateral suave e sombra realista.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="rotulo-de-cafe" hidden>
+      <canvas width="1200" height="650" role="img" aria-label="Rótulo de café"></canvas>
+      <div class="art-controls">
+        <label>Nome<input maxlength="20" value="Serra"></label>
+        <label>Paleta<select><option>Sol</option><option>Bosque</option><option>Ultravioleta</option></select></label>
+        <button class="save-art" type="button">Salvar PNG</button>
+      </div>
+      <label>Prompt para adaptar<textarea rows="4" spellcheck="false">Crie um rótulo vertical com sol circular e montanhas em camadas. Use uma marca em serifa, uma linha para o tipo de produto e uma ilustração panorâmica na metade inferior. Mostre em uma caixa em perspectiva. Preserve a grafia do nome. Use luz lateral suave e sombra realista.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <form id="orcamento" hidden>
