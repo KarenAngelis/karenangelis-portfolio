@@ -43,3 +43,19 @@ p,footer,#account{color:#cfcedb;font-size:.88rem}
  nav a{padding:14px 9px;font-size:12px}
  h2{font-size:1.55rem;margin-bottom:16px}
 }
+textarea{display:block;box-sizing:border-box;width:100%;border-radius:10px;padding:10px;background:#14131e;color:#fff;border:1px solid #504e5e;font:16px/1.4 Arial;resize:vertical;margin-top:4px}
+#voice-note{font-size:12px;line-height:1.45;margin:-6px 0 12px}
+.tools{padding:23px}
+.tools>p a{color:#bef9df}
+@media(min-width:851px){
+ .stage{align-self:start;position:sticky;top:0;height:min(85vh,740px)}
+ main{overflow:clip}
+ .tools{padding:22px 26px}
+ .film .stage{height:min(95vh,910px)}
+}
+@media(max-width:850px){
+ .film .stage{height:38svh;min-height:230px}
+ .film:has(#play:not(:disabled)) .stage{z-index:1}
+ main:has(#save:disabled) .stage{position:sticky;top:0;z-index:2}
+ main{overflow:clip}
+}

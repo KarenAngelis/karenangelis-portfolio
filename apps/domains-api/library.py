@@ -9,7 +9,7 @@ ROOT = Path('/skills')
 FREE = {'orcamento-inteligente', 'analista-de-editais', 'foto-de-produto', 'site-de-produto', 'video-de-produto',
         'arquitetura-editorial', 'configurador-3d', 'vinheta-musical',
         'capa-de-disco', 'rotulo-de-cafe',
-        'perfumaria-3d', 'convite-animado', 'fones-3d', 'oferta-animada'}
+        'perfumaria-3d', 'convite-animado', 'fones-3d', 'oferta-animada', 'caneca-3d', 'vinheta-com-voz'}
 
 
 def ready(slug):

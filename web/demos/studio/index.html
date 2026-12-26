@@ -3,7 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estúdio criativo · Karen Angelis</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="logo.css">
 <header><a href="/#skills-ia">Karen Angelis</a><nav aria-label="Modelos"></nav></header>
 <main>
 <section class="stage">
@@ -18,8 +19,11 @@
     <label><span id="what"></span><input required name="titleText" maxlength="22" autocomplete="off"></label>
     <label><span id="detail"></span><input required name="subtitle" maxlength="36" autocomplete="off"></label>
     <fieldset><legend>Paleta</legend><div id="colors"></div></fieldset>
+    <div id="logo"></div>
     <div id="movie" hidden>
       <label>Chamada final<input name="ending" maxlength="30"></label>
+      <label>Narração em português · opcional<textarea maxlength="110" name="speech" rows="2" placeholder="Escreva o que a voz deve dizer" aria-describedby="voice-note"></textarea></label>
+      <p id="voice-note">Voz sintética Cadu · até 110 caracteres. Ao reproduzir ou gerar o vídeo, o texto vai ao nosso servidor para criar a voz. Não inclua dados sensíveis.</p>
       <label>Trilha original<select name="song"><option>Eletrônica</option><option>Piano suave</option><option>Sem música</option></select></label>
       <label>Posição no vídeo<input type="range" name="time" min="0" max="8" step=".01" value="0"></label>
     </div>
@@ -31,5 +35,5 @@
 </section>
 </main>
 <footer><a href="/#skills-ia">Voltar às skills</a><span>Exemplo fictício · Edição no seu navegador</span></footer>
-<script type="module" src="editor.js?v=2"></script>
+<script type="module" src="editor.js?v=3"></script>
 </html>

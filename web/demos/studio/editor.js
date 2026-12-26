@@ -1,5 +1,8 @@
-import {frame,play,stop} from './film.js';
+import {frame,play,stop} from './film.js?v=3';
+import {logoControl} from './logo.js';
 const models={
+  caneca:['Caneca','Caneca 3D','Duna','Café da manhã','',3,'caneca-3d'],
+  marca:['Vinheta','Vinheta com voz','Duna','Café de origem','Descubra o sabor',1,'vinheta-com-voz'],
   perfume:['Perfume','Perfumaria 3D','Néroli','Coleção botânica','',0,'perfumaria-3d'],
   convite:['Convite','Convite animado','Lua & Theo','12 de maio · Jardim das Artes','Reserve a data',0,'convite-animado'],
   fones:['Fones','Fones em 3D','Flux','Som em movimento','',1,'fones-3d'],
@@ -23,6 +26,9 @@ const status=$('[role=status]');
 const save=$('#save');
 const preview=$('#play');
 const invite=key==='convite';
+const reveal=key==='marca';
+const {speech}=form.elements;
+let logo=null;
 const perfume=key==='perfume';
 const swatches=Object.keys(palettes);
 let selected=initial, render, active=false;
@@ -38,12 +44,15 @@ document.body.className=film?'film':perfume?'scent':'audio';
 $('#account').href='/conta/?skill='+slug;
 $('#kind').textContent=film?'Vídeo vertical · 8 segundos':'Site de produto · 3D';
 $('h2').textContent=title;
-$('#what').textContent=film?(invite?'Nome do evento ou do casal':'Destaque da oferta'):'Nome da marca';
-$('#detail').textContent=invite?'Data e local':film?'Produto ou condição':'Frase da coleção';
+$('#what').textContent=reveal?'Nome da marca':film?(invite?'Nome do evento ou do casal':'Destaque da oferta'):'Nome da marca';
+$('#detail').textContent=reveal?'Assinatura':invite?'Data e local':film?'Produto ou condição':'Frase da coleção';
 titleText.defaultValue=name;
 subtitle.defaultValue=info;
 ending.defaultValue=cta;
-angle.defaultValue=perfume?-19:38;
+angle.defaultValue=key==='caneca'?-12:perfume?-19:38;
+if(reveal) speech.defaultValue='Duna. Café de origem. Descubra o sabor.';
+$('#logo').hidden=film&&!reveal;
+const clearLogo=logoControl($('#logo'),image=>{logo=image;update()});
 song.options[invite?1:0].defaultSelected=true;
 time.defaultValue=3;
 $('#turn').hidden=$('#brand').hidden=film;
@@ -75,17 +84,17 @@ function update() {
   style.setProperty('--ink',ink);
   canvas.setAttribute('aria-label',title+' · '+words().join(' '));
   if(film) {
-    frame(canvas,invite,colors(),words(),+time.value);
+    frame(canvas,key,colors(),words(),+time.value,logo);
   } else {
     $('h1').textContent=brand;
     $('h1').style.fontSize='min('+Math.min(10,125/brand.length)+'cqw,64px)';
     $('#line').textContent=detail;
-    render?.(brand,colors(),+angle.value);
+    render?.(brand,colors(),+angle.value,logo);
   }
 }
 form.onsubmit=e=>e.preventDefault();
 form.oninput=update;
-form.onreset=()=>{selected=initial;requestAnimationFrame(update)};
+form.onreset=()=>{selected=initial;clearLogo();requestAnimationFrame(update)};
 let url;
 function download(blob,ext) {
   if(url) URL.revokeObjectURL(url);
@@ -99,7 +108,7 @@ function download(blob,ext) {
 }
 function lock(busy,record) {
   active=busy;
-  for(const control of form.querySelectorAll('input,button,select')) control.disabled=busy && control!==preview;
+  for(const control of form.querySelectorAll('input,button,select,textarea')) control.disabled=busy && control!==preview;
   preview.textContent=busy?(record?'Cancelar':'Parar'):'Reproduzir';
 }
 function start(record) {
@@ -107,15 +116,19 @@ function start(record) {
   lock(true,record);
   status.textContent=record?'Gerando vídeo com a trilha escolhida. Mantenha esta aba aberta.':'Reproduzindo';
   const text=words(),palette=colors();
-  play(canvas,song.selectedIndex,record,t=>{
+  const narration=speech.value.trim();
+  if(narration) status.textContent='Preparando a narração…';
+  play(canvas,song.selectedIndex,record,narration,t=>{
+    if(t===0) status.textContent=record?'Gerando vídeo. Mantenha esta aba aberta.':'Reproduzindo';
     time.value=t;
-    frame(canvas,invite,palette,text,t);
+    frame(canvas,key,palette,text,t,logo);
   },blob=>{
     lock(false);
     status.textContent='';
     if(blob) download(blob,blob.type.split('/')[1]);
-  },()=>{
+  },message=>{
     lock(false);
+    if(message) { status.textContent=message; return; }
     status.textContent=record?'Geração interrompida. Tente novamente mantendo a aba aberta ou use o Chrome atualizado.':'Reprodução interrompida.';
   });
 }
@@ -164,8 +177,8 @@ if(film) {
     out.toBlob(blob=>download(blob,'png'));
   };
   try {
-    const {product}=await import('./product.js');
-    render=product(canvas,perfume);
+    const {product}=await import('./product.js?v=3');
+    render=product(canvas,key);
     new ResizeObserver(update).observe(canvas);
     save.disabled=false;
   } catch (error) {

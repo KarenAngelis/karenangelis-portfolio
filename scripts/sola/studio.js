@@ -2,7 +2,8 @@ import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-export function product(canvas, perfume) {
+export function product(canvas, model) {
+  const perfume=model==='perfume', mug=model==='caneca';
   const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true, preserveDrawingBuffer:true});
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(32,1,.1,60);
@@ -32,7 +33,16 @@ export function product(canvas, perfume) {
   const texture = new T.CanvasTexture(label);
   texture.colorSpace=T.SRGBColorSpace;
   const lettering = new T.MeshBasicMaterial({map:texture,transparent:true});
-  if (perfume) {
+  if (mug) {
+    const profile=[[0,-1.61],[1.18,-1.61],[1.32,-1.57],[1.39,-1.44],[1.39,1.46],[1.37,1.52],[1.32,1.54],[1.27,1.52],[1.25,1.46],[1.25,-1.24],[1.16,-1.36],[0,-1.36]];
+    add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),128),paint,0,0,0);
+    const handle=new T.TorusGeometry(.88,.17,24,64,Math.PI);
+    const grip=add(handle,paint,1.31,0,0);
+    grip.rotation.z=-Math.PI/2;
+    grip.scale.y=1.15;
+    add(new T.CylinderGeometry(1.397,1.397,1.12,64,1,true,-.8,1.6),lettering,0,.02,0);
+    group.position.x=-.31;
+  } else if (perfume) {
     add(box(2.45,2.7,1.34,.27),paint,0,-.45,0);
     add(box(2.27,.13,1.2,.06),metal,0,-1.76,0);
     add(cylinder(.46,.35),metal,0,1,0);
@@ -82,8 +92,8 @@ export function product(canvas, perfume) {
   ctx.fillStyle=gradient;
   ctx.fillRect(0,0,256,256);
   add(new T.PlaneGeometry(5,.66),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadow),transparent:true,depthWrite:false}),0,-2.18,-.4,scene);
-  let previous;
-  return (title,colors,angle)=>{
+  let previous,previousLogo;
+  return (title,colors,angle,logo)=>{
     const [ink,accent]=colors;
     const width=canvas.clientWidth, height=canvas.clientHeight;
     if (!height || !width) return;
@@ -93,18 +103,22 @@ export function product(canvas, perfume) {
     camera.aspect=width/height;
     camera.position.set(0,.82,Math.max(12.9,9/camera.aspect));
     camera.updateProjectionMatrix();
-    group.rotation.set(.14,angle*Math.PI/180,perfume?-.09:-.22,'ZXY');
+    group.rotation.set(.14,angle*Math.PI/180,mug?-.055:perfume?-.09:-.22,'ZXY');
     paint.color.set(accent);
     inset.color.set(ink);
-    if (previous!==title) {
+    if (previous!==title || previousLogo!==logo || mug) {
       const c=label.getContext('2d');
       c.clearRect(0,0,1024,512);
+      if(logo) c.drawImage(logo,0,0);
+      else {
       c.textAlign='center';
-      c.fillStyle='#fff3cf';
+      c.fillStyle=mug?ink:'#fff3cf';
       c.font=perfume?'italic 210px Georgia':'bold 182px Arial';
       c.fillText(title,512,289,940);
       c.font='bold 45px Arial';
-      c.fillText(perfume?'E A U   D E   P A R F U M':'S T E R E O',512,425);
+      c.fillText(perfume?'E A U   D E   P A R F U M':mug?'C A F É':'S T E R E O',512,425);
+      }
+      previousLogo=logo;
       texture.needsUpdate=true;
       previous=title;
     }

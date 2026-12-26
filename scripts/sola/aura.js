@@ -1,3 +1,4 @@
+import {logoControl,saveControl} from '../../web/demos/studio/logo.js';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $ = s => document.querySelector(s);
@@ -99,11 +100,24 @@ function init(){
     camera.lookAt(0,1.95,0);
     renderer.render(scene,camera);
   }
+  const decal=new T.MeshBasicMaterial({transparent:true,depthWrite:false});
+  const patch=part(new T.CylinderGeometry(.55,.67,.66,64,1,true,-1.02,2.04),decal,.76);
+  patch.visible=false;
+  const resetLogo=logoControl($('#logo'),image=>{
+    decal.map?.dispose();
+    decal.map=image ? new T.CanvasTexture(image) : null;
+    if(decal.map) decal.map.colorSpace=T.SRGBColorSpace;
+    decal.needsUpdate=true;
+    patch.visible=Boolean(image);
+    angle=0;
+    draw();
+  });
+  saveControl($('#logo'),canvas,draw,'aura');
   level.oninput=draw;
   swatches.forEach((button,i)=>button.onclick=()=>{finish=i;draw();});
   $('#day').onclick=()=>{day=true;draw();};
   $('#night').onclick=()=>{day=false;draw();};
-  $('#reset').onclick=()=>{finish=0;day=false;level.value='75';angle=.55;draw();};
+  $('#reset').onclick=()=>{resetLogo();finish=0;day=false;level.value='75';angle=.55;draw();};
   let x=null;
   canvas.onpointerdown=e=>{x=e.clientX;canvas.setPointerCapture(e.pointerId);};
   canvas.onlostpointercapture=()=>{x=null;};

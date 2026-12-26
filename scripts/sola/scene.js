@@ -14,7 +14,7 @@ function surface(width, height, paint) {
   return map;
 }
 
-function printLabel(ctx) {
+function printLabel(ctx,logo) {
   ctx.fillStyle = '#fff0cf';
   ctx.fillRect(0,0,2048,1536);
   ctx.textAlign = 'center';
@@ -22,7 +22,8 @@ function printLabel(ctx) {
   ctx.fillStyle = '#043e34';
   ctx.font = 'bold 375px Arial';
   ctx.letterSpacing = '-26px';
-  ctx.fillText('sola',-10,570,760);
+  if (logo) ctx.drawImage(logo,-416,204,832,416);
+  else ctx.fillText('sola',-10,570,760);
   ctx.letterSpacing = '3px';
   ctx.font = 'bold 36px Arial';
   ctx.fillText('LARANJA  +  TORANJA',0,1290);
@@ -166,5 +167,11 @@ export function studio(canvas) {
     });
     renderer.render(scene,camera);
   }
-  return {paint,resize};
+  function setLogo(logo) {
+    const c=body.map.image.getContext('2d');
+    c.resetTransform();
+    printLabel(c,logo);
+    body.map.needsUpdate=true;
+  }
+  return {paint,resize,setLogo};
 }

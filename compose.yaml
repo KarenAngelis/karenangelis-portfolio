@@ -18,6 +18,15 @@ services:
       - resume-api
       - stats-api
       - domains-api
+      - voice
+  voice:
+    build: ./apps/voice
+    restart: unless-stopped
+    cpus: 1.5
+    mem_limit: 768m
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
   trends-api:
     build:
       context: .

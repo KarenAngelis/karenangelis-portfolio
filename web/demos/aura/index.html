@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Aura 01 · Estúdio de iluminação 3D</title>
+<link rel="stylesheet" href="../studio/logo.css">
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1560px;padding:0 5%;background:#f8f5ec;color:#302721;font:17px/1.5 system-ui,sans-serif}
 header,footer,.line,.modes{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -35,7 +36,7 @@ footer{padding:30px 0;font-size:14px;color:#67584e}
 [hidden]{display:none!important}
 @media(max-width:850px){main{grid-template-columns:1fr;gap:26px}header{padding:12px 0}header b{font-size:34px}.stage{max-height:520px;width:100%}.stage span{bottom:9px;font-size:12px}h1{font-size:55px}p{font-size:16px;margin:6px 0 16px}.line{padding-top:10px}.finishes{margin:8px 0 12px}}
 </style>
-<script type="module" src="viewer.js"></script>
+<script type="module" src="viewer.js?v=marca1"></script>
 </head>
 <body>
 <header><b>aura.</b><a href="/#skills-ia">Voltar às skills</a></header>
@@ -45,6 +46,7 @@ footer{padding:30px 0;font-size:14px;color:#67584e}
 <small>Luminária de mesa · Coleção 01</small><h1>Aura 01</h1>
 <p>Uma cúpula de metal sobre cerâmica canelada. Veja como a cor muda à luz do dia e à noite.</p>
 <div id="controls" hidden>
+<div id="logo"></div>
 <fieldset><legend><span class="line"><b>Acabamento</b><output id="finish">Terracota</output></span></legend>
 <div class="finishes">
 <button aria-label="Terracota" aria-pressed="true" style="--paint:#bf4826"></button>

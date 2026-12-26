@@ -1,3 +1,4 @@
+import {logoControl,saveControl} from '../../web/demos/studio/logo.js';
 import {studio} from './scene.js';
 const canvas=document.querySelector('canvas');
 const stage=canvas.parentElement;
@@ -49,6 +50,13 @@ function init() {
     stage.classList.remove('ready');
     canvas.hidden=true;
   });
+  const host=document.querySelector('#logo');
+  logoControl(host,image=>{
+    model.setLogo(image);
+    angle=0;
+    model.paint(t,angle);
+  });
+  saveControl(host,canvas,()=>model.paint(t,angle),'sola');
   stage.classList.add('ready');
   schedule();
 }
