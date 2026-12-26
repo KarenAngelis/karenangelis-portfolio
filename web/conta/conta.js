@@ -1,3 +1,4 @@
+import {label,date,brl,validity,node} from './states.js';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
 const status = $('#status');
@@ -36,10 +37,6 @@ document.addEventListener('visibilitychange',()=>{ if (!document.hidden) checkAc
 const query = new URLSearchParams(location.search);
 const cards = [...document.querySelectorAll('article[data-slug]')];
 let choice = query.get('skill');
-try {
-  if (!choice && location.hash) choice = localStorage.getItem('ka-skill');
-  if (cards.some(card => card.dataset.slug === choice)) localStorage.setItem('ka-skill',choice);
-} catch {}
 const selected = cards.find(card => card.dataset.slug === choice);
 if (selected) {
   $('#chosen').hidden = false;
@@ -53,6 +50,7 @@ async function api(path, body, file = false) {
   const timer=setTimeout(()=>timeout.abort(),body?30000:15000);
   try {
     const headers=authenticated ? {'X-Account-Email':encodeURIComponent(accountEmail)} : {};
+    if (selected && path.startsWith('auth/')) headers['X-Return-To']='/conta/?skill='+choice;
     const options={headers,cache:'no-store',signal:timeout.signal};
     if (body) {
       headers['Content-Type']='application/json';
@@ -107,10 +105,15 @@ $('#links').addEventListener('click', event => {
 async function busy(button, action) {
   button.disabled = true;
   if (button === $('#submit')) $('#links').inert = true;
-  status.textContent = 'Aguarde…';
+  const card=button.closest('article');
+  const output=card?.querySelector('output') || status;
+  if(card) button.after(output);
+  output.textContent = 'Aguarde…';
   try { await action(); }
-  catch (error) { if (error.code === 401 && authenticated) location.reload(); else status.textContent = error.message; }
+  catch (error) { if (error.code === 401 && authenticated) location.reload(); else output.textContent = error.message; }
   finally {
+    if(output.textContent==='Aguarde…') output.textContent='';
+    else if(card && output.textContent) output.scrollIntoView({block:'nearest'});
     button.disabled = false;
     if (button === $('#submit')) $('#links').inert = false;
   }
@@ -133,7 +136,9 @@ async function signedIn(user) {
   if (authenticated) return;
   authenticated = true;
   accountEmail=user.email;
-  try { localStorage.removeItem('ka-skill'); } catch {}
+  $('#manage').hidden=!user.manager;
+  $('#desk').hidden=false;
+  loadDomains();
   form.reset();
   $('#access').hidden = true;
   $('#session').hidden = false;
@@ -142,7 +147,7 @@ async function signedIn(user) {
   $('#session').after(status);
   status.textContent = '';
   for (const card of cards) {
-    card.lastElementChild.append(downloads(card, false));
+    card.lastElementChild.append(downloads(card, false),node('output',''));
   }
   try {
     const payment = query.get('payment_id') || query.get('collection_id');
@@ -151,22 +156,35 @@ async function signedIn(user) {
       const params = new URLSearchParams({payment_id:payment, reference:order});
       const result = await api('library/confirm?' + params, {});
       status.textContent = result.status === 'approved' ? 'Pagamento aprovado. Sua versão completa está disponível.'
-        : 'Pagamento ainda não aprovado. Confira o status no Mercado Pago.';
+        : label(result.status)+'.';
     }
-  } catch { status.textContent = 'Não foi possível confirmar o pagamento. Confira sua biblioteca antes de comprar novamente.'; }
-  if (query.has('pedido')) history.replaceState(null, '', selected ? '?skill=' + selected.dataset.slug : location.pathname);
+  } catch (error) {
+    uncertain=![400,404].includes(error.code);
+    status.textContent = uncertain ? 'Confirmação indisponível. Se já pagou, não compre novamente. ' : error.message;
+    if(uncertain) {
+      const retry=node('button','Tentar confirmar novamente');
+      retry.onclick=()=>location.reload();
+      status.append(retry);
+    }
+  }
+  if (!uncertain && query.has('pedido')) history.replaceState(null, '', selected ? '?skill=' + selected.dataset.slug : location.pathname);
   try {
-    const catalog = await api('library');
+    catalog = await api('library');
     for (const card of cards) {
       if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
     }
+    display();
     if (selected) {
       selected.classList.add('selected');
       selected.setAttribute('tabindex','-1');
       selected.focus({preventScroll:true});
       if (!status.textContent) selected.scrollIntoView({block:'nearest'});
     }
-  } catch { status.textContent = 'Não foi possível consultar as versões completas. Atualize a página.'; }
+  } catch {
+    $('#intro').textContent = 'Não foi possível consultar as versões completas. Atualize a página.';
+    $('#intro').append(node('button','Recarregar'));
+    $('#intro button').onclick=()=>location.reload();
+  }
 }
 
 function downloads(card, paid) {
@@ -174,7 +192,7 @@ function downloads(card, paid) {
   group.className = 'actions';
   for (const format of ['zip','txt']) {
     const button = document.createElement('button');
-    button.textContent = 'Baixar ' + format.toUpperCase();
+    button.textContent = 'Baixar ' + format.toUpperCase() + (paid ? ' · Completa' : card.hasAttribute('data-free') ? '' : ' · Essencial');
     button.setAttribute('aria-label', button.textContent + ' · ' + card.querySelector('h2').textContent + (paid ? ' completa' : ' essencial'));
     button.onclick = () => busy(button, () => download(card.dataset.slug, format, paid));
     group.append(button);
@@ -192,12 +210,12 @@ function renderOffer(card, product) {
   const description = document.createElement('p');
   description.textContent = slug === 'orcamento-inteligente'
     ? 'Compare até três propostas, calcule margem e desconto máximo, e prepare mensagens de acompanhamento.'
-    : 'Compare lotes, confira documentos da empresa, acompanhe retificações e monte uma matriz de riscos com responsáveis.';
+    : 'Compare lotes, confira documentos da empresa, compare o prazo original com o corrigido e identifique o impacto por lote e monte uma matriz de riscos com responsáveis.';
   box.append(heading, description);
   if (product.owned) box.append(downloads(card, true));
-  else if (product.pending || !product.available) {
+  else if (uncertain || product.pending || product.needsCheck || !product.available) {
     const note = document.createElement('p');
-    note.textContent = product.pending ? 'Pagamento em análise. Atualize esta página após a aprovação.' : 'Compra temporariamente indisponível.';
+    note.textContent = uncertain ? 'Confirme o pagamento no aviso acima.' : product.needsCheck ? 'Confira o pedido anterior antes de comprar de novo.' : product.pending ? label(product.state) : 'Compra temporariamente indisponível.';
     box.append(note);
   } else {
     const price = (product.price / 100).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
@@ -205,7 +223,7 @@ function renderOffer(card, product) {
     terms.textContent = price + ' · Compra única. Baixe o ZIP e o TXT aqui após a aprovação. Não inclui assinatura de IA.';
     const button = document.createElement('button');
     button.className = 'primary';
-    button.textContent = 'Comprar pelo Mercado Pago';
+    button.textContent = product.started ? 'Retomar no Mercado Pago' : 'Comprar pelo Mercado Pago';
     button.setAttribute('aria-label', button.textContent + ' · ' + title + ' · ' + price);
     button.onclick = () => busy(button, async () => {
       const {url} = await api('library/' + slug + '/buy', {});
@@ -218,19 +236,21 @@ function renderOffer(card, product) {
     });
     box.append(terms, button);
   }
-  if (!product.owned && (product.started || product.pending)) {
+  if (!product.owned && (product.started || product.pending || product.needsCheck)) {
     const refresh = document.createElement('button');
     refresh.textContent = 'Já paguei · Conferir pagamento';
     refresh.className = 'recheck';
     refresh.onclick = () => busy(refresh, async () => {
-      const result = await api('library/' + slug + '/refresh', {});
-      if (result.owned) return location.reload();
-      refresh.textContent = 'Sem aprovação ainda · Conferir de novo';
-      status.textContent = 'Aguarde a confirmação do Mercado Pago. Se já pagou, não faça outra compra.';
+      await api('library/' + slug + '/refresh', {});
+      return location.reload();
     });
     box.append(refresh);
   }
-  card.lastElementChild.append(box);
+  if (product.state && !product.owned && !product.pending) box.prepend(node('p',label(product.state)));
+  const content=card.lastElementChild;
+  content.insertBefore(box,content.querySelector('.actions'));
+  if(product.owned) card.querySelector('small').textContent='Comprada · Completa';
+  if(product.state==='in_mediation') box.append(help(product.orders.find(o=>o.status==='in_mediation').id));
 }
 async function download(slug, format, paid) {
   try {
@@ -241,7 +261,6 @@ async function download(slug, format, paid) {
     a.download = slug + (paid ? '-completa.' : '.') + format;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    status.textContent = '';
   } catch (error) {
     if (error.code === 401) return location.reload();
     throw error;
@@ -255,9 +274,9 @@ $('#logout').onclick = () => busy($('#logout'), async () => {
 });
 
 async function googleLogin() {
-  if (!config.google_client_id) return;
+  if (authenticated || !config.google_client_id) return;
   try {
-    await new Promise((resolve, reject) => {
+    if(!window.google?.accounts?.id) await new Promise((resolve, reject) => {
       const script = document.createElement('script');
       script.src = 'https://accounts.google.com/gsi/client';
       script.onload = resolve;
@@ -273,13 +292,19 @@ async function googleLogin() {
           sessions?.postMessage('changed');
           await signedIn(user);
         }
-        catch (error) { status.textContent = error.message + ' Para tentar com Google de novo, atualize a página.'; }
+        catch (error) { status.textContent = error.message; googleLogin(); }
       }
     });
+    clearTimeout(googleTimer);
+    googleTimer=setTimeout(googleLogin,240000);
+    $('#google').replaceChildren();
     google.accounts.id.renderButton($('#google'), {theme:'outline',size:'large',text:'continue_with',locale:'pt-BR'});
     $('#social').hidden = !['login','register'].includes(mode);
   } catch {
-    $('#hint').textContent = 'Google indisponível agora. Entre com e-mail e senha.';
+    $('#hint').replaceChildren('Google indisponível agora. Entre com e-mail e senha. ');
+    const retry=node('button','Tentar Google novamente');
+    retry.onclick=googleLogin;
+    $('#hint').append(retry);
   }
 }
 
@@ -322,4 +347,77 @@ window.addEventListener('hashchange',()=>{
 });
 if (location.hostname==='www.karenangelis.com') {
   location.replace('https://karenangelis.com'+location.pathname+location.search+originalHash);
-} else connect();
+} else queueMicrotask(connect);
+
+let catalog={}, uncertain=false, googleTimer, view='all';
+function help(id) {
+  const a=node('a','Falar com suporte');
+  a.href='https://wa.me/5547997336808?text='+encodeURIComponent('Preciso de ajuda com o pedido '+id);
+  return a;
+}
+async function loadDomains(){
+  try {
+    const list=[];
+    let more=true;
+    while(more){
+      const page=await api(list.length?'orders?offset='+list.length:'orders');
+      list.push(...page.orders);
+      more=page.more && page.orders.length;
+    }
+    const active=list.filter(o=>o.status==='active' && o.expires*1000>Date.now());
+    $('#registered').textContent=active.length;
+    const alerts=list.filter(o=>validity(o) || !['active','expired','cancelled','refunded','checkout_failed'].includes(o.status));
+    $('#domain-info').textContent=alerts.length ? alerts.length+' para acompanhar · '+alerts.slice(0,2).map(o=>o.domain+' — '+(validity(o)||label(o.status))).join(' · ') : 'Veja registros, solicitações e renovações em Meus domínios.';
+  } catch { $('#domain-info').textContent='Não foi possível consultar seus domínios. Acesse Meus domínios para tentar novamente.'; }
+}
+const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function display(){
+  const term=clean($('#filter').value.trim());
+  let hits=0;
+  const orders=[];
+  const owned=card=>!!catalog[card.dataset.slug]?.owned;
+  const rank=card=>card===selected && view==='all' ? -1 : owned(card) ? 0 : catalog[card.dataset.slug]?.pending ? 1 : 2;
+  for(const card of [...cards].sort((a,b)=>rank(a)-rank(b))){
+    const slug=card.dataset.slug;
+    const title=card.querySelector('h2').textContent;
+    const product=catalog[slug];
+    for(const o of product?.orders||[]) orders.push({...o,title,card});
+    card.hidden=view==='orders'||(view==='paid'&&!owned(card))||!clean(title).includes(term);
+    const box=card.querySelector('.offer');
+    if(box) box.hidden=view==='free';
+    if(owned(card))card.querySelector('small').textContent=view==='free'?'Essencial grátis':'Comprada · Completa';
+    $('.cards').append(card);
+    if(!card.hidden) hits++;
+  }
+  $('#purchased strong').textContent=cards.filter(owned).length;
+  $('#history strong').textContent=orders.length;
+  const records=$('#records');
+  records.hidden=view!=='orders';
+  records.replaceChildren();
+  if(view==='orders') for(const row of orders.sort((a,b)=>b.created-a.created)){
+    if(!clean(row.title+' '+row.id+' '+(row.payment_id||'')).includes(term)) continue;
+    hits++;
+    const record=node('article','');
+    const info=node('div','');
+    info.append(node('small',label(row.status)),node('h2',row.title+' · Completa'),
+      node('p',date(row.created)+' · '+brl(row.amount)+' · Pedido '+row.id),
+      node('p',row.payment_id?'Pagamento '+row.payment_id:'Sem pagamento confirmado'));
+    const jump=node('button',row.status==='approved'?'Baixar versão completa':'Ver skill e pagamento');
+    jump.onclick=()=>{switchTo('all');row.card.scrollIntoView({block:'center'});};
+    info.append(jump,help(row.id));
+    record.append(info);
+    records.append(record);
+  }
+  $('#empty').hidden=hits!==0;
+}
+function switchTo(next){
+  view=next;
+  $('#filter').value='';
+  $('#filter').placeholder=view==='orders'?'Buscar skill, pedido ou pagamento':'Buscar skill';
+  for(const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed',b.dataset.view===view);
+  display();
+}
+for(const b of document.querySelectorAll('[data-view]')) b.onclick=()=>switchTo(b.dataset.view);
+$('#history').onclick=()=>switchTo('orders');
+$('#purchased').onclick=()=>switchTo('paid');
+$('#filter').oninput=display;

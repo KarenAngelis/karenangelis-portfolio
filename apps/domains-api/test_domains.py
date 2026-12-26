@@ -339,9 +339,21 @@ class DomainTests(unittest.TestCase):
             response=self.post('/auth/google',{'credential':'a'*30})
         self.assertEqual(response.status_code,409)
 
+    def test_account_mail_returns_only_to_local_catalog_or_domain(self):
+        for i, target in enumerate(['/conta/?skill=caneca-3d', '/dominios/?buscar=exemplo.com', 'https://example.org']):
+            with patch('main.send_account_mail') as send:
+                result = self.post('/auth/register', {'email':f'new{i}@example.com','password':'new-long-password-123'},
+                                   **{'X-Return-To':target})
+                self.assertEqual(result.status_code,200)
+                if i < 2:
+                    self.assertEqual(send.call_args.args[4],target)
+                else:
+                    self.assertEqual(len(send.call_args.args),4)
+
     def test_google_nonce_cannot_be_replayed(self):
         self.settings.google_id='test-client'
         nonce=self.post('/auth/google/nonce').json()['nonce']
+        self.post('/auth/google/nonce')  # A second tab must not invalidate the first.
         payload={'sub':'google-user','email':'new@gmail.com','email_verified':True,'nonce':nonce}
         with patch('google.oauth2.id_token.verify_oauth2_token',return_value=payload):
             self.assertEqual(self.post('/auth/google',{'credential':'a'*30}).status_code,200)

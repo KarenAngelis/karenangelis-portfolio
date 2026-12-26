@@ -1,4 +1,5 @@
 """One-time skill purchases. Only a verified provider payment grants access."""
+import logging
 import re
 import secrets
 import time
@@ -56,18 +57,18 @@ def preference(payments, settings, order):
 def checkout(store, payments, settings, user_id, slug):
     if slug not in PRODUCTS or not available(settings, slug):
         raise HTTPException(503, 'Compra temporariamente indisponível.')
+    reconcile(store, payments, settings, user_id, slug)
     now = int(time.time())
     with store.connection() as db:
         db.execute('BEGIN IMMEDIATE')
         previous = db.execute("""SELECT * FROM skill_orders WHERE user_id=? AND slug=?
-            AND (status IN ('approved','pending','in_process','authorized') OR
+            AND (status IN ('approved','pending','in_process','authorized','in_mediation') OR
             (status IN ('creating','open') AND created>?))
-            ORDER BY status='approved' DESC, created DESC LIMIT 1""", (user_id, slug, now-TTL)).fetchone()
+            ORDER BY status='open' ASC, created DESC LIMIT 1""", (user_id, slug, now-TTL)).fetchone()
         if previous:
             if previous['status'] == 'open':
                 return {'url': previous['url']}
-            if previous['status'] != 'creating' or now-previous['created'] < 90:
-                raise HTTPException(409, 'Você já iniciou esta compra. Atualize a biblioteca para conferir.')
+            raise HTTPException(409, 'Você já iniciou esta compra. Atualize a biblioteca para conferir.')
         order = dict(id=secrets.token_hex(16), slug=slug, user_id=user_id, amount=PRODUCTS[slug][1], created=now)
         db.execute("""INSERT INTO skill_orders(id,user_id,slug,amount,created,status)
                    VALUES(:id,:user_id,:slug,:amount,:created,'creating')""", order)
@@ -102,29 +103,99 @@ def confirm(store, payments, settings, payment_id, user_id=None, reference=None)
         raise HTTPException(400, 'Estado de pagamento inválido.')
     if data.get('transaction_amount_refunded'):
         status = 'refunded'
-    # Separate attempts can share a preference. Never let another attempt undo a paid order.
+    now = int(time.time())
     with store.connection() as db:
         db.execute('BEGIN IMMEDIATE')
-        db.execute("""UPDATE skill_orders SET status=?, payment_id=? WHERE id=?
-                   AND (payment_id=? OR status NOT IN ('approved','refunded','charged_back'))
-                   AND status NOT IN ('refunded','charged_back')""", (status, payment_id, order['id'], payment_id))
-    return {'status':store.one('SELECT status FROM skill_orders WHERE id=?', (order['id'],))['status']}
+        db.execute("""INSERT INTO skill_payments VALUES(?,?,?,?)
+            ON CONFLICT(payment_id) DO UPDATE SET status=excluded.status,updated=excluded.updated
+            WHERE order_id=excluded.order_id AND status!=excluded.status AND status NOT IN ('refunded','charged_back')
+            AND NOT (status IN ('approved','in_mediation') AND excluded.status IN
+                ('pending','authorized','in_process','cancelled','rejected'))""",
+            (payment_id, order['id'], status, now))
+        # An access right follows the strongest remaining payment, even after a duplicate refund.
+        best = db.execute("""SELECT * FROM skill_payments WHERE order_id=? ORDER BY
+            CASE WHEN status='approved' THEN 0 WHEN status='in_mediation' THEN 1
+            WHEN status IN ('pending','authorized','in_process') THEN 2 ELSE 3 END,
+            updated DESC,rowid DESC LIMIT 1""", (order['id'],)).fetchone()
+        if not best:
+            raise HTTPException(409, 'Pagamento em conferência.')
+        db.execute('UPDATE skill_orders SET status=?,payment_id=? WHERE id=?',
+                   (best['status'], best['payment_id'], order['id']))
+    return {'status': best['status']}
+
+
+def reconcile(store, payments, settings, uid, slug):
+    for check in store.all('''SELECT c.* FROM skill_checks c JOIN skill_orders o ON o.id=c.order_id
+                              WHERE o.user_id=? AND o.slug=?''', (uid, slug)):
+        try:
+            confirm(store, payments, settings, check['payment_id'], uid, check['order_id'])
+        except HTTPException as exc:
+            if exc.status_code != 400:
+                raise
+        store.execute('DELETE FROM skill_checks WHERE order_id=? AND payment_id=?',
+                      (check['order_id'], check['payment_id']))
+    for row in store.all("""SELECT * FROM skill_orders WHERE user_id=? AND slug=?
+            AND status IN ('open','pending','in_process','authorized','in_mediation','rejected','cancelled','creating')
+            ORDER BY created""", (uid, slug)):
+        age = int(time.time()) - row['created']
+        if row['status'] == 'creating' and age < TTL:
+            continue
+        offset = 0
+        while True:
+            page = payments.call('GET', '/v1/payments/search?external_reference=' + row['id']
+                                 + '&limit=50&offset=' + str(offset))
+            items = page.get('results')
+            if not isinstance(items, list):
+                raise ProviderError('Não foi possível consultar o pagamento.')
+            for item in items:
+                confirm(store, payments, settings, str(item['id']), uid, row['id'])
+            offset += len(items)
+            if offset >= page.get('paging', {}).get('total', offset):
+                break
+            if not items:
+                raise ProviderError('Consulta de pagamentos incompleta.')
+        if age >= TTL:
+            store.execute("""UPDATE skill_orders SET status='expired' WHERE id=?
+                          AND status IN ('open','creating')""", (row['id'],))
 
 
 def register(app, store, settings, payments, current_user, limit):
     store.execute("""CREATE TABLE IF NOT EXISTS skill_orders (
         id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), slug TEXT NOT NULL,
         amount INTEGER NOT NULL, created INTEGER NOT NULL, status TEXT NOT NULL, url TEXT, payment_id TEXT UNIQUE)""")
+    store.execute('''CREATE TABLE IF NOT EXISTS skill_checks(
+        order_id TEXT PRIMARY KEY REFERENCES skill_orders(id), payment_id TEXT NOT NULL)''')
     store.execute('CREATE INDEX IF NOT EXISTS library_user ON skill_orders(user_id,slug,status)')
+
+    store.execute("""CREATE TABLE IF NOT EXISTS skill_payments(
+        payment_id TEXT PRIMARY KEY,order_id TEXT REFERENCES skill_orders(id),status TEXT,updated INTEGER)""")
+    store.execute('CREATE INDEX IF NOT EXISTS skill_attempts ON skill_payments(order_id)')
+    store.execute("""INSERT OR IGNORE INTO skill_payments SELECT payment_id,id,status,created
+                     FROM skill_orders WHERE payment_id IS NOT NULL""")
+
+    @app.get(PREFIX + '/prices')
+    def prices():
+        return {slug: price for slug, (_, price) in PRODUCTS.items()}
 
     @app.get(PREFIX + '/library')
     def catalog(request: Request):
         uid = current_user(request)['id']
-        return {slug: dict(price=price, owned=owned(store, uid, slug), available=available(settings, slug),
-                           started=bool(store.one("SELECT 1 FROM skill_orders WHERE user_id=? AND slug=? AND status='open'", (uid, slug))),
-                           pending=bool(store.one("""SELECT 1 FROM skill_orders WHERE user_id=? AND slug=?
-                           AND status IN ('pending','in_process','authorized')""", (uid, slug))))
-                for slug, (_, price) in PRODUCTS.items()}
+        result = {}
+        for slug, (_, price) in PRODUCTS.items():
+            rows = store.all("""SELECT id,amount,created,status,payment_id FROM skill_orders
+                WHERE user_id=? AND slug=? ORDER BY created DESC,rowid DESC""", (uid, slug))
+            needs_check = any(row['status'] in ('open','creating') and row['created'] <= time.time()-TTL for row in rows)
+            for row in rows:
+                if row['status'] in ('open','creating') and row['created'] <= time.time()-TTL:
+                    row['status'] = 'expired'
+            checking = store.one('''SELECT 1 FROM skill_checks c JOIN skill_orders o ON o.id=c.order_id
+                                    WHERE o.user_id=? AND o.slug=?''', (uid,slug))
+            states = [r['status'] for r in rows]
+            pending = 'checking' if checking else next((s for s in ('in_mediation','authorized','in_process','pending','creating') if s in states), None)
+            result[slug] = dict(price=price, owned='approved' in states, available=available(settings, slug),
+                                started='open' in states, needsCheck=needs_check, pending=bool(pending), state=pending or
+                                ('open' if 'open' in states else next(iter(states), None)), orders=rows)
+        return result
 
     @app.post(PREFIX + '/library/{slug}/buy')
     def buy(slug: str, request: Request):
@@ -144,21 +215,20 @@ def register(app, store, settings, payments, current_user, limit):
         limit(request, 'skill-confirm', 20, 300)
         if not store.one('SELECT 1 FROM skill_orders WHERE id=? AND user_id=?', (reference, user['id'])):
             raise HTTPException(404, 'Pedido não encontrado nesta conta.')
-        return confirm(store, payments, settings, payment_id, user['id'], reference)
+        try:
+            result = confirm(store, payments, settings, payment_id, user['id'], reference)
+        except ProviderError:
+            store.execute('INSERT OR REPLACE INTO skill_checks VALUES(?,?)', (reference, payment_id))
+            logging.warning('Skill payment confirmation deferred, recovery required')
+            raise
+        store.execute('DELETE FROM skill_checks WHERE order_id=? AND payment_id=?', (reference,payment_id))
+        return result
 
     @app.post(PREFIX + '/library/{slug}/refresh')
     def refresh(slug: str, request: Request):
         user = current_user(request)
         limit(request, 'skill-refresh', 8, 300)
-        order = store.one("""SELECT id FROM skill_orders WHERE user_id=? AND slug=?
-                           AND status IN ('open','pending','in_process','authorized','in_mediation')
-                           ORDER BY created DESC LIMIT 1""", (user['id'],slug))
-        if order:
-            result = payments.call('GET','/v1/payments/search?external_reference=' + order['id'])
-            for item in result.get('results', [])[:5]:
-                result = confirm(store, payments, settings, str(item['id']), user['id'], order['id'])
-                if result['status'] == 'approved':
-                    break
+        reconcile(store, payments, settings, user['id'], slug)
         return {'owned': owned(store, user['id'], slug)}
 
     @app.post(HOOK)

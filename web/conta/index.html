@@ -10,9 +10,9 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=shop1">
+  <link rel="stylesheet" href="conta.css?v=desk1">
   <script src="/assets/appearance.js"></script>
-  <script type="module" src="conta.js?v=sessao2"></script>
+  <script type="module" src="conta.js?v=desk1"></script>
 </head>
 <body>
 <header class="nav">
@@ -22,13 +22,30 @@
 </header>
 <main>
   <section id="session" hidden>
-    <strong id="email"></strong><a href="/dominios/">Meus domínios</a><button id="logout">Sair</button>
+    <strong id="email"></strong><a href="/gestao/" id="manage" hidden>Gestão de vendas</a><a href="/dominios/#my-domains">Meus domínios</a><button id="logout">Sair</button>
   </section>
   <div class="layout">
     <section class="catalog">
       <p class="tag">Karen Angelis · Biblioteca de IA</p>
       <h1>Minhas <em>skills</em></h1>
       <p id="intro">Crie sua conta gratuita e baixe as skills para usar com Claude, Codex ou sua IA de preferência.</p>
+      <section id="desk" hidden>
+        <div class="metrics">
+          <button id="purchased">Skills compradas <strong>…</strong></button>
+          <button id="history">Pedidos de skills <strong>…</strong></button>
+          <a href="/dominios/#my-domains">Domínios registrados <strong id="registered">…</strong></a>
+        </div>
+        <p id="domain-info" role="status"></p>
+        <nav class="tabs" aria-label="Minha biblioteca">
+          <button data-view="all" aria-pressed="true">Biblioteca</button>
+          <button data-view="paid">Compradas</button>
+          <button data-view="free">Gratuitas</button>
+          <button data-view="orders">Meus pedidos</button>
+        </nav>
+        <input type="search" id="filter" placeholder="Buscar skill" aria-label="Buscar na biblioteca">
+        <p id="empty" hidden>Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca.</p>
+        <div id="records" hidden></div>
+      </section>
       <div class="cards">
         <article data-slug="caneca-3d" data-free>
           <div><small>Sites · Gratuita</small><h2>Caneca 3D</h2><p>Aplique sua logo na cerâmica, ajuste o tamanho e gire a caneca para salvar uma foto.</p><a href="/demos/studio/?modelo=caneca">Editar site 3D</a></div>
@@ -66,13 +83,13 @@
         </article>
         <article data-slug="orcamento-inteligente">
           <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M9 5h22l8 8v30H9z M30 5v10h9M15 17h8M15 25h17M15 33h10"/></svg>
-          <div><small>Comercial · Gratuita</small><h2>Orçamento Inteligente</h2>
+          <div><small>Comercial · Essencial grátis · Completa paga</small><h2>Orçamento Inteligente</h2>
           <p>Transforme um pedido de WhatsApp em uma proposta com valores, pendências e resposta para o cliente.</p></div>
         </article>
         <article data-slug="analista-de-editais">
           <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M18 40H8V6h28v12M14 14h15M14 21h8M35 35l8 8"/><circle cx="29" cy="29" r="9"/></svg>
-          <div><small>Licitações · Gratuita</small><h2>Analista de Editais</h2>
-          <p>Organize prazos e documentos por etapa, com referências para conferir cada exigência no edital.</p></div>
+          <div><small>Licitações · Essencial grátis · Completa paga</small><h2>Analista de Editais</h2>
+          <p>Identifique retificações e organize prazos e documentos por etapa, com referências para conferir cada exigência no edital.</p></div>
         </article>
         <article data-slug="foto-de-produto" data-free>
           <div><small>Imagens · Gratuita</small><h2>Foto de produto</h2><p>Crie uma direção de arte com luz, textura e enquadramento para destacar sua marca.</p></div>
@@ -106,7 +123,7 @@
         <button data-mode="resend">Reenviar confirmação</button>
         <button data-mode="login">Voltar para o login</button>
       </div>
-      <p id="hint">Use a mesma conta da área de domínios.</p>
+      <a href="https://wa.me/5547997336808">Ajuda com o acesso</a><p id="hint">Use a mesma conta da área de domínios.</p>
     </section>
   </div>
   <p id="status" role="status" aria-live="polite">Verificando acesso…</p>

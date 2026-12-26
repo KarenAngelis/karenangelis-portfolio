@@ -75,3 +75,8 @@
 .domain-page #my-domains,.domain-page #buyer-email{overflow-wrap:anywhere}
 .domain-page .panel-heading>div,.domain-page .order-card{min-width:0;max-width:100%}
 .domain-page .orders-list{grid-template-columns:minmax(0,1fr)}
+
+.request-help{display:flex;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}
+.request-help .button{white-space:normal}
+.order-card{overflow-wrap:anywhere;min-width:0}
+.order-card.returned{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}

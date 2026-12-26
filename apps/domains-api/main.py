@@ -17,6 +17,8 @@ from starlette.concurrency import run_in_threadpool
 from config import Settings
 from library import download
 import shop
+import dashboard
+import library
 from models import Credentials, EmailInput, TokenInput, ResetInput, GoogleInput, CheckoutInput, split_domain
 from providers import Registrar, Payments, ProviderError
 from security import digest, password_hash, password_matches, issue_token, consume_token, send_account_mail
@@ -149,12 +151,17 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
                 incomplete = True
         return found[:SUGGESTION_LIMIT], incomplete
 
-    def mail(user, kind):
+    def mail(request, user, kind):
         if not settings.mail_ready:
             raise HTTPException(503, 'O acesso por e-mail está temporariamente indisponível.')
         token = issue_token(store, user['id'], kind)
         try:
-            send_account_mail(settings, user['email'], token, kind)
+            target = request.headers.get('x-return-to', '')
+            if (target.startswith('/conta/?skill=') and target[14:] in library.FREE) or re.fullmatch(
+                    r'/dominios/(?:\?buscar=[a-z0-9.-]{1,100})?', target):
+                send_account_mail(settings, user['email'], token, kind, target)
+            else:
+                send_account_mail(settings, user['email'], token, kind)
         except Exception:
             store.execute('DELETE FROM tokens WHERE token=?', (digest(token),))
             raise HTTPException(503, 'Não foi possível enviar o e-mail. Tente novamente mais tarde.') from None
@@ -182,10 +189,10 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
                 store.execute('INSERT INTO users(id,email,password) VALUES(?,?,?)', (user['id'], data.email, encoded))
             except sqlite3.IntegrityError:
                 return {'message': 'Se o cadastro precisar de confirmação, enviaremos um e-mail. Se já tem conta, entre ou redefina sua senha.'}
-            mail(user, 'verify')
+            mail(request, user, 'verify')
         elif not user['verified']:
             # Do not overwrite the password of an existing account.
-            mail(user, 'verify')
+            mail(request, user, 'verify')
         return {'message': 'Se o cadastro precisar de confirmação, enviaremos um e-mail. Se já tem conta, entre ou redefina sua senha.'}
 
     @app.post(PREFIX + '/auth/verify')
@@ -202,11 +209,11 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
         limit(request, 'login', 10, 900)
         user = store.one('SELECT * FROM users WHERE email=?', (data.email,))
         if not password_matches(data.password, user['password'] if user else None):
-            raise HTTPException(401, 'E-mail ou senha incorretos.')
+            raise HTTPException(401, 'Confira e-mail e senha. Se criou a conta com Google, use o botão Google.')
         if not user['verified']:
             raise HTTPException(403, 'Confirme seu e-mail antes de entrar. Use “Reenviar confirmação” se precisar.')
         session(response, request, user['id'])
-        return {'email': user['email']}
+        return {'email': user['email'], 'manager': dashboard.manager(store, user)}
 
     @app.post(PREFIX + '/auth/email')
     def account_email(data: EmailInput, request: Request, kind: str = 'reset'):
@@ -215,8 +222,8 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
             raise HTTPException(400, 'Solicitação inválida.')
         user = store.one('SELECT * FROM users WHERE email=?', (data.email,))
         if user and ((kind == 'reset' and user['password']) or (kind == 'verify' and not user['verified'])):
-            mail(user, kind)
-        return {'message': 'Se houver uma conta elegível, enviaremos o link para seu e-mail.'}
+            mail(request, user, kind)
+        return {'message': 'Se a conta for elegível, enviaremos um link. Se usou Google, entre com Google. Confira o spam ou fale com o suporte.'}
 
     @app.post(PREFIX + '/auth/reset')
     def reset(data: ResetInput, request: Request):
@@ -236,7 +243,7 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
         if not settings.google_id:
             raise HTTPException(503, 'Login Google indisponível.')
         nonce = issue_token(store, None, 'google', 300)
-        response.set_cookie('ka_google_nonce', nonce, max_age=300, httponly=True,
+        response.set_cookie('ka_google_'+digest(nonce)[:20], nonce, max_age=300, httponly=True,
                             secure=settings.origin.startswith('https://'), samesite='strict', path=PREFIX)
         return {'nonce': nonce}
 
@@ -249,8 +256,10 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
         from google.auth.transport.requests import Request as GoogleRequest
         try:
             payload = id_token.verify_oauth2_token(data.credential, GoogleRequest(), settings.google_id)
-            nonce = request.cookies.get('ka_google_nonce', '')
-            if not nonce or payload.get('nonce') != nonce or not payload.get('email_verified'):
+            nonce = payload.get('nonce') or ''
+            if request.cookies.get('ka_google_'+digest(nonce)[:20]) != nonce:
+                raise ValueError()
+            if not nonce or not payload.get('email_verified'):
                 raise ValueError()
             if not consume_token(store, nonce, 'google'):
                 raise ValueError()
@@ -271,11 +280,11 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
             except sqlite3.IntegrityError:
                 raise HTTPException(409, 'Conta já cadastrada. Entre novamente.') from None
         if not user['verified']:
-            mail(user, 'verify')
+            mail(request, user, 'verify')
             raise HTTPException(403, 'Enviamos um link para confirmar seu e-mail. Depois, entre novamente com Google.')
         session(response, request, user['id'])
-        response.delete_cookie('ka_google_nonce', path=PREFIX)
-        return {'email': user['email']}
+        response.delete_cookie('ka_google_'+digest(nonce)[:20], path=PREFIX)
+        return {'email': user['email'], 'manager': dashboard.manager(store, user)}
 
     @app.post(PREFIX + '/auth/logout')
     def logout(request: Request, response: Response):
@@ -293,7 +302,7 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
     @app.get(PREFIX + '/me')
     def me(request: Request):
         user = current_user(request)
-        return {'email': user['email']}
+        return {'email': user['email'], 'manager': dashboard.manager(store, user)}
 
     @app.get(PREFIX + '/search')
     def search(request: Request, q: str = '', alternatives: bool = False):
@@ -358,15 +367,7 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
                       (result['url'], result['id'], int(time.time()), order_id))
         return {'order_id': order_id, 'checkout_url': result['url']}
 
-    @app.get(PREFIX + '/orders')
-    def orders(request: Request):
-        user = current_user(request)
-        rows = store.all('SELECT id,domain,amount,renewal,status,created,expires,note,checkout_url,nameservers FROM orders WHERE user_id=? ORDER BY created DESC LIMIT 100', (user['id'],))
-        for row in rows:
-            if row['status'] != 'awaiting_payment':
-                row.pop('checkout_url', None)
-            row['nameservers'] = json.loads(row['nameservers']) if row['status'] == 'active' else []
-        return {'orders': rows}
+    dashboard.register(app, store, current_user, limit)
 
     @app.post(PREFIX + '/webhooks/mercadopago')
     def webhook(request: Request):

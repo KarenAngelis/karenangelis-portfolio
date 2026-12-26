@@ -55,3 +55,31 @@ article.selected{border-top:2px solid var(--lime);outline:none}
 .offer .recheck{margin-top:10px;width:100%;font-size:.95rem}
 .offer button{white-space:normal}
 @media(max-width:540px){#session:not([hidden])~.layout article{display:block}#session:not([hidden])~.layout svg{display:none}.offer{padding:16px}}
+
+.metrics,.tabs,.filters{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.metrics>*{flex:1 1 200px;text-align:left;border:1px solid var(--line);background:linear-gradient(120deg,#739cff14,transparent),var(--panel);border-radius:18px;padding:20px;font-weight:600}
+.metrics strong{display:block;font-size:2.2rem;color:var(--lime);letter-spacing:-.05em}
+.metrics a:hover,.tabs button[aria-pressed=true]{border-color:var(--lime);color:var(--lime);background:#6bdcc515}
+#desk{margin-bottom:28px}
+output:not(:empty),#records a,.offer a,#ledger small{display:block;color:var(--lime);margin:12px 0}
+#records button{margin-top:12px}
+#records article,#ledger article,output{overflow-wrap:anywhere}
+#session:not([hidden])~.layout .cards article,#ledger article{padding:clamp(14px,2vw,26px);border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+#session:not([hidden])~.layout article.selected{border-color:var(--lime)}
+.offer{background:var(--bg)}
+.actions button{flex:1 1 auto}
+#ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:18px}
+#ledger article{display:block}
+.filters>*{flex:1 1 160px;margin:0;min-width:0}
+select{background:var(--panel);color:var(--text);padding:12px;border:1px solid var(--line);border-radius:12px}
+#ledger button{margin-top:14px}
+@media(max-width:630px){.metrics>*{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;flex-basis:100%}.metrics strong{font-size:1.5rem}.tabs button{flex:1 1 42%;padding:10px 4px}#session:not([hidden])~.layout .cards article{width:100%}}
+
+.filters{align-items:end}
+.filters input,.filters select{min-height:48px}
+.filters>input{flex-basis:240px}
+@media(max-width:650px){.filters>select,.filters>input{flex-basis:100%;width:100%}.filters>label{flex:1 1 42%}.filters input{min-width:0}.filters button{flex-basis:100%}}
+#domain-info,.metrics>*{overflow-wrap:anywhere}
+#records a,.offer a,#access>a{color:var(--lime);text-decoration:underline}
+
+.actions output:not(:empty){flex-basis:100%}

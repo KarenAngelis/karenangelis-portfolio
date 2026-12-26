@@ -40,14 +40,14 @@ def consume_token(store, token, kind):
     return None
 
 
-def send_account_mail(settings, email, token, kind):
+def send_account_mail(settings, email, token, kind, target="/conta/"):
     message = EmailMessage()
     message['From'] = settings.mail_from
     message['To'] = email
     message['Subject'] = 'Confirme seu e-mail — Karen Angelis' if kind == 'verify' else 'Redefina sua senha — Karen Angelis'
     action = 'confirmar seu e-mail' if kind == 'verify' else 'definir uma nova senha'
     message.set_content(f'Olá!\n\nAbra este link para {action}:\n\n'
-                        f'{settings.origin}/conta/#{kind}={token}\n\n'
+                        f'{settings.origin}{target}#{kind}={token}\n\n'
                         'O link vale por 30 minutos. Se você não solicitou, ignore esta mensagem.\nKaren Angelis')
     with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=15) as smtp:
         smtp.starttls(context=ssl.create_default_context())

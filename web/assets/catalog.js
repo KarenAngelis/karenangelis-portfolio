@@ -357,3 +357,10 @@ function setupArt(panel,card,prompt) {
     refresh();
   };
 }
+
+fetch('/api/domains/prices').then(r=>r.json()).then(prices=>{
+  for(const el of document.querySelectorAll('[data-price]')){
+    const cents=prices[el.dataset.price];
+    if(Number.isInteger(cents)) el.textContent=(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  }
+}).catch(()=>{});
