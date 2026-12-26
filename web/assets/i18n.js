@@ -9,6 +9,16 @@ export function t(source){
   const text=source.trim(), direct=catalog[text]?.[locale];
   if(direct!==undefined&&direct!==text)return source.replace(text,direct);
   let match;
+  if ((match=text.match(/^(\d+–\d+) de (\d+) skills$/))) {
+    const join=locale==='en-US'?'of':locale==='it-IT'?'di':'de';
+    return match[1]+' '+join+' '+match[2]+' skills';
+  }
+  if ((match=text.match(/^Página (\d+) de (\d+)$/))) {
+    return locale==='en-US'?'Page '+match[1]+' of '+match[2]:locale==='it-IT'?'Pagina '+match[1]+' di '+match[2]:text;
+  }
+  if ((match=text.match(/^(\d+) skills encontradas$/))) {
+    return match[1]+(locale==='en-US'?' skills found':locale==='it-IT'?' skill trovate':' skills encontradas');
+  }
   if ((match = text.match(/^Renova por (.+)\/ano\*$/))) {
     return locale==='en-US' ? `Renews at ${match[1]}/year*` : locale==='it-IT' ? `Rinnovo a ${match[1]}/anno*` : text;
   }
@@ -79,7 +89,7 @@ function addPicker(){
 }
 export async function setLocale(code){
   if(!locales.includes(code))return;await ready;locale=code;try{localStorage.setItem(storageKey,code);}catch{}
-  const url=new URL(location.href);url.searchParams.set('lang',code);history.replaceState(null,'',url);translatePage();window.dispatchEvent(new CustomEvent('portfolio-language',{detail:{locale:code}}));
+  const url=new URL(location.href);url.searchParams.set('lang',code);history.replaceState(history.state,'',url);translatePage();window.dispatchEvent(new CustomEvent('portfolio-language',{detail:{locale:code}}));
 }
 addPicker();
 await ready;translatePage();

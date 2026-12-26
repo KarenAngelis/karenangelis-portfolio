@@ -7233,5 +7233,85 @@
     "en-US": "Karen Angelis | Full-stack development and websites",
     "it-IT": "Karen Angelis | Sviluppo full stack e siti web",
     "pt-PT": "Karen Angelis | Desenvolvimento Full Stack e Criação de Sites"
+  },
+  "Vídeos": {
+    "en-US": "Videos",
+    "it-IT": "Video",
+    "pt-PT": "Vídeos"
+  },
+  "Imagens": {
+    "en-US": "Images",
+    "it-IT": "Immagini",
+    "pt-PT": "Imagens"
+  },
+  "Licitações": {
+    "en-US": "Public tenders",
+    "it-IT": "Gare pubbliche",
+    "pt-PT": "Licitações"
+  },
+  "Comercial": {
+    "en-US": "Sales",
+    "it-IT": "Vendite",
+    "pt-PT": "Comercial"
+  },
+  "Limpar filtros": {
+    "en-US": "Clear filters",
+    "it-IT": "Cancella filtri",
+    "pt-PT": "Limpar filtros"
+  },
+  "Buscar uma skill": {
+    "en-US": "Search skills",
+    "it-IT": "Cerca una skill",
+    "pt-PT": "Pesquisar uma skill"
+  },
+  "Buscar por nome ou tarefa": {
+    "en-US": "Search by name or task",
+    "it-IT": "Cerca per nome o attività",
+    "pt-PT": "Pesquisar por nome ou tarefa"
+  },
+  "Filtrar por área": {
+    "en-US": "Filter by category",
+    "it-IT": "Filtra per categoria",
+    "pt-PT": "Filtrar por área"
+  },
+  "Próxima": {
+    "en-US": "Next",
+    "it-IT": "Avanti",
+    "pt-PT": "Próxima"
+  },
+  "Ver prompt": {
+    "en-US": "View prompt",
+    "it-IT": "Vedi prompt",
+    "pt-PT": "Ver prompt"
+  },
+  "1 skill encontrada": {
+    "en-US": "1 skill found",
+    "it-IT": "1 skill trovata",
+    "pt-PT": "1 skill encontrada"
+  },
+  "Nenhuma skill encontrada. Tente outra palavra ou categoria.": {
+    "en-US": "No skills found. Try another word or category.",
+    "it-IT": "Nessuna skill trovata. Prova un altro termine o categoria.",
+    "pt-PT": "Nenhuma skill encontrada. Tente outra palavra ou categoria."
+  },
+  "Skills para o seu trabalho": {
+    "en-US": "Skills for your work",
+    "it-IT": "Skill per il tuo lavoro",
+    "pt-PT": "Skills para o seu trabalho"
+  },
+  "Baixar skill": {
+    "en-US": "Download skill",
+    "it-IT": "Scarica skill",
+    "pt-PT": "Transferir skill"
+  },
+  "Restaurar exemplo": {
+    "en-US": "Reset example",
+    "it-IT": "Ripristina esempio",
+    "pt-PT": "Restaurar exemplo"
+  },
+  "Exemplo interativo": {
+    "en-US": "Interactive example",
+    "it-IT": "Esempio interattivo",
+    "pt-PT": "Exemplo interativo"
   }
 }

@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/catalog.css?v=studio3"><script type="module" src="/assets/catalog.js?v=studio4"></script></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=studio5"><script type="module" src="/assets/catalog.js?v=studio5"></script></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -38,14 +38,18 @@
   <h2 id="skills-heading">Skills para o seu trabalho</h2>
   <p class="catalog-lead">Aplique sua logo em produtos 3D ou escreva a narração de um vídeo com música. Experimente sem cadastro.</p>
   <div class="catalog-tools" hidden>
-    <div id="categories" role="group" aria-label="Filtrar por área"></div>
     <label class="catalog-search">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" placeholder="Buscar uma skill" aria-label="Buscar por nome ou tarefa" maxlength="100">
     </label>
+    <div id="categories" role="group" aria-label="Filtrar por área"></div>
+  </div>
+  <div class="catalog-summary">
+    <p id="catalog-result" role="status" aria-atomic="true"></p>
+    <button id="catalog-clear" type="button" hidden>Limpar filtros</button>
   </div>
   <div class="catalog-grid">
-    <article data-category="Sites" data-example="caneca-3d" data-terms="personalizar prompt caneca caneca-3d">
+    <article data-skill-area="Sites" data-example="caneca-3d" data-terms="personalizar prompt caneca caneca-3d">
       <a class="creative-cover studio" aria-label="Personalizar · Caneca 3D" href="/demos/studio/?modelo=caneca"><img loading="lazy" src="/demos/studio/caneca.webp" alt=""></a>
       <div class="skill-copy">
         <small>Sites · Gratuita</small>
@@ -53,7 +57,7 @@
         <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=caneca">Editar site 3D</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=caneca-3d" aria-label="Baixar skill de Caneca 3D">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Vídeos" data-example="vinheta-com-voz" data-terms="personalizar prompt marca vinheta-com-voz">
+    <article data-skill-area="Vídeos" data-example="vinheta-com-voz" data-terms="personalizar prompt marca vinheta-com-voz">
       <a class="creative-cover studio" aria-label="Personalizar · Vinheta com voz" href="/demos/studio/?modelo=marca"><img loading="lazy" src="/demos/studio/marca.webp" alt=""></a>
       <div class="skill-copy">
         <small>Vídeos · Gratuita</small>
@@ -61,7 +65,7 @@
         <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=marca">Criar vídeo</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=vinheta-com-voz" aria-label="Baixar skill de Vinheta com voz">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Sites" data-example="perfumaria-3d" data-terms="personalizar prompt perfume perfumaria-3d">
+    <article data-skill-area="Sites" data-example="perfumaria-3d" data-terms="personalizar prompt perfume perfumaria-3d">
       <a class="creative-cover studio" href="/demos/studio/?modelo=perfume" aria-label="Personalizar · Perfumaria 3D"><img loading="lazy" src="/demos/studio/perfume.webp?v=2" alt=""></a>
       <div class="skill-copy">
         <small>Sites · Gratuita</small>
@@ -69,7 +73,7 @@
         <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=perfume">Editar site 3D</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=perfumaria-3d" aria-label="Baixar skill de Perfumaria 3D">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Vídeos" data-example="convite-animado" data-terms="personalizar prompt convite convite-animado">
+    <article data-skill-area="Vídeos" data-example="convite-animado" data-terms="personalizar prompt convite convite-animado">
       <a class="creative-cover studio" href="/demos/studio/?modelo=convite" aria-label="Personalizar · Convite animado"><img loading="lazy" src="/demos/studio/convite.webp" alt=""></a>
       <div class="skill-copy">
         <small>Vídeos · Gratuita</small>
@@ -77,7 +81,7 @@
         <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=convite">Criar vídeo</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=convite-animado" aria-label="Baixar skill de Convite animado">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Sites" data-example="fones-3d" data-terms="personalizar prompt fones fones-3d">
+    <article data-skill-area="Sites" data-example="fones-3d" data-terms="personalizar prompt fones fones-3d">
       <a class="creative-cover studio" href="/demos/studio/?modelo=fones" aria-label="Personalizar · Fones em 3D"><img loading="lazy" src="/demos/studio/fones.webp?v=2" alt=""></a>
       <div class="skill-copy">
         <small>Sites · Gratuita</small>
@@ -85,7 +89,7 @@
         <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=fones">Editar site 3D</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=fones-3d" aria-label="Baixar skill de Fones em 3D">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Vídeos" data-example="oferta-animada" data-terms="personalizar prompt oferta oferta-animada">
+    <article data-skill-area="Vídeos" data-example="oferta-animada" data-terms="personalizar prompt oferta oferta-animada">
       <a class="creative-cover studio" href="/demos/studio/?modelo=oferta" aria-label="Personalizar · Oferta animada"><img loading="lazy" src="/demos/studio/oferta.webp" alt=""></a>
       <div class="skill-copy">
         <small>Vídeos · Gratuita</small>
@@ -93,7 +97,7 @@
         <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=oferta">Criar vídeo</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=oferta-animada" aria-label="Baixar skill de Oferta animada">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Sites" data-example="configurador-3d" data-terms="prompt Sites aura design iluminação produto">
+    <article data-skill-area="Sites" data-example="configurador-3d" data-terms="prompt Sites aura design iluminação produto">
       <button type="button" class="creative-cover lamp" aria-label="Personalizar · Luminária em 3D" hidden><img loading="lazy" src="/demos/aura/lamphero.webp" alt=""></button>
       <div class="skill-copy">
         <small>Sites · Gratuita</small>
@@ -101,7 +105,7 @@
         <div class="skill-footer"><button type="button" hidden>Personalizar</button><a href="/conta/?skill=configurador-3d" aria-label="Baixar skill de Luminária em 3D">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Imagens" data-example="capa-de-disco" data-terms="prompt design identidade visual capa-de-disco Órbita">
+    <article data-skill-area="Imagens" data-example="capa-de-disco" data-terms="prompt design identidade visual capa-de-disco Órbita">
       <button type="button" class="creative-cover" aria-label="Personalizar · Capa de disco" hidden><canvas width="1200" height="650" aria-hidden="true"></canvas></button>
       <div class="skill-copy">
         <small>Imagens · Gratuita</small>
@@ -109,7 +113,7 @@
         <div class="skill-footer"><button type="button" hidden>Personalizar</button><a href="/conta/?skill=capa-de-disco" aria-label="Baixar skill de Capa de disco">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Imagens" data-example="rotulo-de-cafe" data-terms="prompt design identidade visual rotulo-de-cafe Serra">
+    <article data-skill-area="Imagens" data-example="rotulo-de-cafe" data-terms="prompt design identidade visual rotulo-de-cafe Serra">
       <button type="button" class="creative-cover" aria-label="Personalizar · Rótulo de café" hidden><canvas width="1200" height="650" aria-hidden="true"></canvas></button>
       <div class="skill-copy">
         <small>Imagens · Gratuita</small>
@@ -117,7 +121,7 @@
         <div class="skill-footer"><button type="button" hidden>Personalizar</button><a href="/conta/?skill=rotulo-de-cafe" aria-label="Baixar skill de Rótulo de café">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Vídeos" data-example="vinheta-musical" data-terms="prompt Vídeos pulso festival música áudio 3d">
+    <article data-skill-area="Vídeos" data-example="vinheta-musical" data-terms="prompt Vídeos pulso festival música áudio 3d">
       <button type="button" class="creative-cover" data-length="0:08" aria-label="Ouvir e assistir · Vinheta musical" hidden><img loading="lazy" src="/demos/aura/cover.webp" alt=""></button>
       <div class="skill-copy">
         <small>Vídeos · Gratuita</small>
@@ -125,7 +129,7 @@
         <div class="skill-footer"><button type="button" hidden>Ouvir e assistir</button><a href="/conta/?skill=vinheta-musical" aria-label="Baixar skill de Vinheta musical">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Imagens" data-example="arquitetura-editorial" data-terms="prompt Imagens foto cabana hotel pousada arquitetura">
+    <article data-skill-area="Imagens" data-example="arquitetura-editorial" data-terms="prompt Imagens foto cabana hotel pousada arquitetura">
       <button type="button" class="creative-cover cabana" aria-label="Ver cabana · Arquitetura editorial" hidden><img loading="lazy" src="/demos/aura/cabana.webp" alt=""></button>
       <div class="skill-copy">
         <small>Imagens · Gratuita</small>
@@ -133,7 +137,7 @@
         <div class="skill-footer"><button type="button" hidden>Ver cabana</button><a href="/conta/?skill=arquitetura-editorial" aria-label="Baixar skill de Arquitetura editorial">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Imagens" data-example="foto-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Imagens">
+    <article data-skill-area="Imagens" data-example="foto-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Imagens">
       <button type="button" class="creative-cover sola" aria-label="Ver foto · Foto de produto" hidden><img loading="lazy" src="/demos/sola/sola.webp" alt=""></button>
       <div class="skill-copy">
         <small>Imagens · Gratuita</small>
@@ -141,7 +145,7 @@
         <div class="skill-footer"><button type="button" hidden>Ver foto</button><a href="/conta/?skill=foto-de-produto">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Sites" data-example="site-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Sites">
+    <article data-skill-area="Sites" data-example="site-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Sites">
       <button type="button" class="creative-cover site" aria-label="Explorar site · Site interativo em 3D" hidden><img loading="lazy" src="/demos/sola/site.webp" alt=""></button>
       <div class="skill-copy">
         <small>Sites · Gratuita</small>
@@ -149,7 +153,7 @@
         <div class="skill-footer"><button type="button" hidden>Explorar site</button><a href="/conta/?skill=site-de-produto">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Vídeos" data-example="video-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Vídeos">
+    <article data-skill-area="Vídeos" data-example="video-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Vídeos">
       <button type="button" class="creative-cover poster" data-length="0:08" aria-label="Assistir vídeo · Anúncio em vídeo" hidden><img loading="lazy" src="/demos/sola/poster.webp?v=2" alt=""></button>
       <div class="skill-copy">
         <small>Vídeos · Gratuita</small>
@@ -157,7 +161,7 @@
         <div class="skill-footer"><button type="button" hidden>Assistir vídeo</button><a href="/conta/?skill=video-de-produto">Baixar skill</a></div>
       </div>
     </article>
-    <article data-category="Comercial" data-terms="vendas proposta serviços preço margem orçamento whatsapp" data-example="orcamento">
+    <article data-skill-area="Comercial" data-terms="vendas proposta serviços preço margem orçamento whatsapp" data-example="orcamento">
       <div class="sample" aria-hidden="true">
         <div class="sample-sheet">
           <small>Proposta de serviço</small>
@@ -176,7 +180,7 @@
         </div>
       </div>
     </article>
-    <article data-category="Licitações" data-terms="licitação edital documentos prazos lotes requisitos" data-example="edital">
+    <article data-skill-area="Licitações" data-terms="licitação edital documentos prazos lotes requisitos" data-example="edital">
       <div class="sample" aria-hidden="true">
         <div class="sample-sheet">
           <small>Edital 08/2027 · Lote 2</small>
@@ -196,8 +200,6 @@
       </div>
     </article>
   </div>
-  <p id="catalog-result" role="status"></p>
-  <button id="catalog-clear" type="button" hidden>Limpar filtros</button>
   <div id="catalog-pages" hidden>
     <button type="button">Anterior</button><span></span><button type="button">Próxima</button>
   </div>

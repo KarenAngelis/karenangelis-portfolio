@@ -3,27 +3,44 @@ const find = selector => root.querySelector(selector);
 const cards = [...root.querySelectorAll('.catalog-grid article')];
 const search = find('input[type=search]');
 const categories = find('#categories');
-const areas = [...new Set(cards.map(card => card.dataset.category))];
+const areas = [...new Set(cards.map(card => card.dataset.skillArea))];
 const selector = document.createElement('select');
 selector.setAttribute('aria-label','Filtrar por área');
 const pages = find('#catalog-pages');
 const result = find('#catalog-result');
 const clear = find('#catalog-clear');
 const compact = matchMedia('(max-width:780px)');
+const pageSize = () => compact.matches ? 3 : 6;
 let area = '', page = 0;
+
+// Store filters only on this history entry. A new visit starts with the full catalog.
+function rememberCatalog() {
+  const catalog={area,query:search.value,offset:page*pageSize()};
+  try { history.replaceState({...history.state,catalog},''); } catch { /* Navigation still works without history storage. */ }
+}
+function restoreCatalog() {
+  const saved=history.state?.catalog;
+  if (!saved || typeof saved.query!=='string' || !Number.isSafeInteger(saved.offset) || saved.offset<0) return;
+  area=areas.includes(saved.area) ? saved.area : '';
+  search.value=saved.query;
+  page=Math.floor(saved.offset/pageSize());
+}
+
 
 function normalize(value) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 }
 
 function filter() {
+  const labels = new Map([...categories.querySelectorAll('button,option')].map(item=>[item.value,item.textContent]));
   const words = normalize(search.value).split(/\s+/);
   const matches = cards.filter(card => {
-    if (area && card.dataset.category !== area) return false;
-    const content = normalize(card.textContent + ' ' + (card.dataset.terms || ''));
+    if (area && card.dataset.skillArea !== area) return false;
+    const category=card.dataset.skillArea;
+    const content = normalize([card.textContent,category,labels.get(category),card.dataset.terms].join(' '));
     return words.every(word => content.includes(word));
   });
-  const size = compact.matches ? 3 : 6;
+  const size = pageSize();
   const count = Math.ceil(matches.length / size);
   page = Math.min(page, Math.max(0, count - 1));
   const visible = matches.slice(page * size, (page + 1) * size);
@@ -33,8 +50,11 @@ function filter() {
     button.setAttribute('aria-pressed', String(button.value === area));
   }
   clear.hidden = !area && !search.value;
-  result.textContent = matches.length === 0 ? 'Nenhuma skill encontrada. Tente outra palavra ou categoria.'
-    : area || search.value ? (matches.length === 1 ? '1 skill encontrada' : matches.length + ' skills encontradas') : '';
+  const first = page*size+1;
+  result.textContent = !matches.length ? 'Nenhuma skill encontrada. Tente outra palavra ou categoria.'
+    : matches.length===1 ? '1 skill encontrada'
+    : count===1 ? matches.length+' skills encontradas'
+    : first+'–'+(first+visible.length-1)+' de '+matches.length+' skills';
   pages.hidden = count < 2;
   pages.firstElementChild.disabled = page === 0;
   pages.lastElementChild.disabled = page + 1 >= count;
@@ -78,6 +98,17 @@ compact.addEventListener('change', () => {
   filter();
 });
 window.addEventListener('portfolio-language',filter);
+root.addEventListener('click', event => {
+  if (event.target.closest('a[href]')) rememberCatalog();
+},true);
+window.addEventListener('pagehide',rememberCatalog);
+window.addEventListener('pageshow',event=>{
+  if (!event.persisted && history.state?.catalog) {
+    restoreCatalog();
+    filter();
+  }
+});
+restoreCatalog();
 find('.catalog-tools').hidden = false;
 filter();
 
@@ -186,8 +217,15 @@ for (const card of cards) {
       });
     }
   }
-  for (const button of card.querySelectorAll('button')) {
+  for (const [index,button] of card.querySelectorAll('button').entries()) {
     button.hidden = false;
+    button.setAttribute('aria-haspopup','dialog');
+    if (!button.hasAttribute('aria-label')) {
+      const heading = card.querySelector('h3');
+      heading.id='skill-name-'+key;
+      button.id='skill-action-'+key+'-'+index;
+      button.setAttribute('aria-labelledby',button.id+' '+heading.id);
+    }
     button.onclick = openExample;
   }
 }

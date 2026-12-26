@@ -4,13 +4,13 @@
 .catalog-note{font-size:.94rem;margin:22px 0 0}
 .catalog-tools,#categories,.skill-footer,.skill-pricing,#catalog-pages,.demo-header,.demo-footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .catalog-tools,.skill-pricing,.demo-header,.demo-footer{justify-content:space-between}
-.catalog-tools{margin:0 0 22px;gap:14px}
+.catalog-tools{margin:0;gap:14px;scroll-margin-top:100px}
 #skills-ia button,.skill-footer a,.demo-footer a,.catalog-search{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:28px;padding:10px 18px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:600 .94rem/1.25 var(--font);text-align:center}
 #skills-ia button:hover,#skills-ia a:hover,.catalog-search:focus-within{border-color:var(--lime);box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 14%,transparent)}
 #skills-ia button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:color-mix(in srgb,var(--lime) 7%,var(--bg))}
 #categories select{min-height:44px;max-width:100%;border:1px solid var(--line);color:var(--text);background:var(--bg);border-radius:24px;padding:8px 18px;font-size:1rem}
 .catalog-search{gap:10px;justify-content:flex-start;width:min(100%,320px)}
-.catalog-search input{width:100%;min-width:0;background:transparent;color:var(--text);border:0;outline:0;font:400 1rem var(--font)}
+#skills-ia .catalog-search input{padding:0;min-height:24px;width:100%;min-width:0;background:transparent;color:var(--text);border:0;outline:0;font:400 1rem var(--font)}
 .catalog-search svg{width:20px;stroke:var(--muted);fill:none;stroke-width:2}
 .catalog-search input::placeholder{color:var(--muted)}
 .catalog-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
@@ -35,7 +35,11 @@
 .skill-footer{margin-top:16px}
 #skills-ia .skill-footer button,.demo-footer a{background:var(--accent,var(--lime));color:var(--bg);border-color:transparent}
 .skill-footer>*{flex:auto}
-#catalog-result:empty{display:none}
+.catalog-summary{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-height:48px;margin:6px 0 12px}
+#skills-ia #catalog-result{margin:0;font-size:.94rem;font-variant-numeric:tabular-nums;flex:1 1 125px}
+#skills-ia #catalog-clear{border:0;background:transparent;padding:8px 4px;border-radius:8px;color:var(--lime);font-size:.9rem;text-decoration:underline;text-underline-offset:4px}
+#skills-ia :is(a,button,select):focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+#skills-ia .catalog-search:focus-within{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
 #catalog-pages{justify-content:center;margin-top:24px}
 #catalog-pages button:disabled{opacity:.5;cursor:default}
 html:has(#skill-demo[open]){overflow:hidden}
@@ -54,7 +58,7 @@ html:has(#skill-demo[open]){overflow:hidden}
 .demo-option input{width:19px;height:19px;flex-shrink:0;accent-color:var(--lime);margin:0}
 .demo-footer{padding-top:16px;border-top:1px solid var(--line)}
 @media(min-width:901px) and (max-width:1320px){.studio header.nav #main-nav{gap:10px;font-size:13px}.studio header.nav{padding-inline:3%;gap:10px}}
-@media(max-width:780px){.catalog-grid{grid-template-columns:1fr;gap:16px}.catalog-search{width:100%}.catalog-tools{flex-direction:column-reverse;align-items:stretch}#categories{gap:6px}#categories button,#skills-ia .skill-footer button,.skill-footer a{font-size:.9rem;padding-inline:12px}.demo-footer>*{width:100%}.demo-fields{grid-template-columns:1fr 1.4fr;align-items:end}}
+@media(max-width:780px){.catalog-grid{grid-template-columns:1fr;gap:16px}.catalog-search{width:100%}.catalog-tools{flex-direction:column;align-items:stretch}#categories{gap:6px}#categories button,#skills-ia .skill-footer button,.skill-footer a{font-size:.9rem;padding-inline:12px}.demo-footer>*{width:100%}.demo-fields{grid-template-columns:1fr 1.4fr;align-items:end}}
 @media(max-width:380px){#categories button{padding-inline:9px;font-size:.84rem}.demo-fields{grid-template-columns:1fr}.sample-sheet{padding:14px}.skill-footer>*{width:100%}}
 #skills-ia .creative-cover{padding:0;position:relative;border-radius:0;border:0;width:100%;height:clamp(180px,16vw,240px);overflow:hidden;background:#073d33}
 #skills-ia .creative-cover.site{background:#ffb058}
