@@ -5,7 +5,7 @@ html:has(.chapter-index) {
 }
 @media(max-width:900px) { html:has(.chapter-index) { --bar:65px; } }
 .portfolio #conteudo { max-width:none; isolation:isolate; overflow:clip; }
-.chapter { position:relative; scroll-snap-align:start; }
+.chapter { position:relative; }
 .page-face {
   display:flex;
   flex-direction:column;
@@ -50,9 +50,9 @@ html:has(.chapter-index) {
 .chapter-index span { position:absolute; right:100%; display:none; white-space:nowrap; border-radius:8px; background:var(--text); color:var(--bg); font-size:14px; font-weight:600; padding:8px 13px; }
 .chapter-index a:is(:hover,:focus-visible) span { display:block; }
 @media(max-width:960px),(max-height:540px) { .chapter-index { display:none; } }
-@media(prefers-reduced-motion:no-preference) {
-  html:has(.chapter-index) { scroll-snap-type:y proximity; }
-  .portfolio footer { scroll-snap-align:end; }
+@media(max-width:900px) and (prefers-reduced-motion:no-preference) {
+
+
   @supports (animation-timeline:view()) {
     .chapter { view-timeline:--screen block; }
     .chapter:not(:last-child) > .page-face {
@@ -233,4 +233,40 @@ html:has(.chapter-index) {
   #conteudo .terminal-log { height:182px; padding-block:5px; }
   #conteudo .terminal-hint { font-size:12px; }
   #conteudo .terminal-chips button { font-size:11px; }
+}
+/* Keep a full opening, then let content set the pace on larger screens. */
+@media(min-width:901px) {
+  .chapter:not(#tela-inicio) .page-face {
+    min-height:auto;
+    box-shadow:none;
+    padding-block:6px;
+  }
+  #conteudo .page-face > section { padding-block:clamp(36px,3.5vw,58px); }
+  #conteudo .page-face > section + section { padding-top:0; }
+  #conteudo .page-face > #sites { padding-block:clamp(36px,3vw,48px); }
+  #conteudo .page-face > .stack-summary { padding-block:12px 22px; }
+  #conteudo .deck-row:is(.project-list,.team-grid,#soft-skills) {
+    --tile:calc((100% - 32px)/3);
+    padding-inline:0;
+    margin-inline:0;
+    scroll-padding-inline:0;
+  }
+  #conteudo .deck-row:is(.project-list,.team-grid,#soft-skills) > * {
+    padding-inline:6px;
+  }
+  #conteudo .deck-row:is(.project-list,.team-grid,#soft-skills) a:focus-visible {
+    outline-offset:2px;
+  }
+  #conteudo .project-row .project-number { min-height:42px; }
+  #conteudo .deck-controls { margin-top:12px; }
+  #conteudo .deck-controls button { font-size:15px; padding-inline:22px; }
+}
+@media(min-width:901px) and (max-height:800px) {
+  #conteudo #sites .weg-feature { padding:30px; }
+  #conteudo #sites #work-heading { margin-bottom:20px; font-size:48px; }
+  #conteudo #sites .work-index li a { padding-block:12px; }
+}
+@media(pointer:fine) {
+  html:has(.chapter-index) { scroll-behavior:auto; }
+  .chapter .page-face { animation:none; }
 }

@@ -42,7 +42,7 @@ function enableRow(row) {
     controls.hidden = max < 2;
     const start = row.firstElementChild?.offsetLeft;
     targets = [...new Set(Array.from(row.children, item =>
-      Math.min(max, item.offsetLeft - start)))];
+      max - (item.offsetLeft - start) <= 2 ? max : item.offsetLeft - start))];
     visible = row.childElementCount - targets.length + 1;
     sync();
   }
