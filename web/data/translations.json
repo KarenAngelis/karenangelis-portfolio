@@ -5548,5 +5548,55 @@
     "en-US": "Show your services and receive quote requests on WhatsApp.",
     "it-IT": "Presenta i tuoi servizi e ricevi richieste di preventivo su WhatsApp.",
     "pt-PT": "Apresente os seus serviços e receba pedidos de orçamento pelo WhatsApp."
+  },
+  "Teste as APIs": {
+    "en-US": "Try the APIs",
+    "it-IT": "Prova le API",
+    "pt-PT": "Teste as APIs"
+  },
+  "Escolha um cartão para montar uma requisição e ver a resposta.": {
+    "en-US": "Choose a card to build a request and view the response.",
+    "it-IT": "Scegli una scheda per creare una richiesta e vedere la risposta.",
+    "pt-PT": "Escolha um cartão para criar um pedido e ver a resposta."
+  },
+  "Abrir console": {
+    "en-US": "Open console",
+    "it-IT": "Apri console",
+    "pt-PT": "Abrir consola"
+  },
+  "Fechar console": {
+    "en-US": "Close console",
+    "it-IT": "Chiudi console",
+    "pt-PT": "Fechar consola"
+  },
+  "Testar casos de erro": {
+    "en-US": "Test error cases",
+    "it-IT": "Prova i casi di errore",
+    "pt-PT": "Testar casos de erro"
+  },
+  "Filtre por assunto, país e número de resultados.": {
+    "en-US": "Filter by topic, country and number of results.",
+    "it-IT": "Filtra per argomento, paese e numero di risultati.",
+    "pt-PT": "Filtre por assunto, país e número de resultados."
+  },
+  "Explorar currículo": {
+    "en-US": "Explore résumé",
+    "it-IT": "Esplora il curriculum",
+    "pt-PT": "Explorar currículo"
+  },
+  "Consulte minha experiência e habilidades em JSON.": {
+    "en-US": "See my experience and skills in JSON.",
+    "it-IT": "Consulta la mia esperienza e le competenze in JSON.",
+    "pt-PT": "Consulte a minha experiência e competências em JSON."
+  },
+  "Ver documentação": {
+    "en-US": "View documentation",
+    "it-IT": "Vedi documentazione",
+    "pt-PT": "Ver documentação"
+  },
+  "Confira as rotas e os parâmetros no formato OpenAPI.": {
+    "en-US": "Inspect routes and parameters in OpenAPI format.",
+    "it-IT": "Esamina percorsi e parametri in formato OpenAPI.",
+    "pt-PT": "Consulte as rotas e os parâmetros no formato OpenAPI."
   }
 }
