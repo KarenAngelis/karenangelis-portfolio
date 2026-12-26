@@ -21,9 +21,11 @@ from providers import Registrar, Payments, ProviderError
 from security import digest, password_hash, password_matches, issue_token, consume_token, send_account_mail
 from service import accept_payment, tick
 from storage import Store
+from suggestions import candidates
 
 COOKIE = 'ka_domain_session'
 PREFIX = '/api/domains'
+SUGGESTION_LIMIT = 8
 
 
 def create_app(settings=None, store=None, registrar=None, payments=None, worker=True):
@@ -79,7 +81,14 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
     @app.exception_handler(RequestValidationError)
     async def validation_error(request, exc):
         # Pydantic's default response echoes input (including password/document).
-        return JSONResponse({'detail': 'Confira os campos. A senha precisa ter pelo menos 12 caracteres; CPF/CNPJ, CEP e telefone devem ser válidos.'}, status_code=422)
+        messages = {'document': 'Confira os números do CPF ou CNPJ.', 'zipcode': 'O CEP deve ter 8 números.',
+                    'phone': 'Informe o telefone com DDD, sem o código do país.',
+                    'password': 'A senha deve ter de 12 a 128 caracteres.', 'email': 'Confira o endereço de e-mail.',
+                    'name': 'Confira o nome completo.', 'address': 'Confira a rua e o número.',
+                    'city': 'Confira a cidade.', 'state': 'Escolha o estado.'}
+        field = exc.errors()[0]['loc'][-1]
+        return JSONResponse({'detail': messages.get(field, 'Confira os dados informados e tente novamente.')},
+                            status_code=422)
 
     @app.exception_handler(ProviderError)
     async def provider_error(request, exc):
@@ -103,6 +112,36 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
         token = secrets.token_urlsafe(32)
         store.execute('INSERT INTO sessions VALUES(?,?,?)', (digest(token), user_id, int(time.time()) + 86400))
         response.set_cookie(COOKIE, token, max_age=86400, httponly=True, secure=settings.origin.startswith('https://'), samesite='lax', path=PREFIX)
+
+    def priced(items):
+        # Prices come from server settings; only registrar-confirmed available names get a quote.
+        expires = int(time.time()) + 600
+        for item in items:
+            tld = item['domain'].split('.', 1)[1]
+            item.update({'annual_cents': settings.prices[tld]['register'], 'renewal_cents': settings.prices[tld]['renew'], 'currency': 'BRL'})
+            if item['available']:
+                item['quote_id'] = secrets.token_urlsafe(24)
+                item['quote_expires'] = expires
+                store.execute('INSERT INTO quotes VALUES(?,?,?,?,?)',
+                              (item['quote_id'], item['domain'], item['annual_cents'], item['renewal_cents'], expires))
+        return items
+
+    def suggest(label, tlds):
+        # A failing candidate is skipped; only names the registrar confirmed as available are returned.
+        found = []
+        incomplete = False
+        started = time.monotonic()
+        for candidate in candidates(label):
+            if len(found) >= SUGGESTION_LIMIT:
+                break
+            if time.monotonic() - started > 6:
+                incomplete = True
+                break
+            try:
+                found += [item for item in registrar.availability(candidate, tlds) if item['available']]
+            except ProviderError:
+                incomplete = True
+        return found[:SUGGESTION_LIMIT], incomplete
 
     def mail(user, kind):
         if not settings.mail_ready:
@@ -249,7 +288,7 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
         return {'email': user['email']}
 
     @app.get(PREFIX + '/search')
-    def search(request: Request, q: str = ''):
+    def search(request: Request, q: str = '', alternatives: bool = False):
         limit(request, 'search', 20)
         if not settings.search_ready:
             raise HTTPException(503, 'A busca de domínios está em preparação. Fale com Karen para escolher seu endereço.')
@@ -257,17 +296,14 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
             label, tlds = split_domain(q, settings.prices)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        items = registrar.availability(label, tlds)
-        expires = int(time.time()) + 600
-        for item in items:
-            tld = item['domain'].split('.', 1)[1]
-            item.update({'annual_cents': settings.prices[tld]['register'], 'renewal_cents': settings.prices[tld]['renew'], 'currency': 'BRL'})
-            if item['available']:
-                item['quote_id'] = secrets.token_urlsafe(24)
-                item['quote_expires'] = expires
-                store.execute('INSERT INTO quotes VALUES(?,?,?,?,?)',
-                              (item['quote_id'], item['domain'], item['annual_cents'], item['renewal_cents'], expires))
-        return {'results': items, 'sales_ready': settings.sales_ready}
+        # Keep the primary result independent of optional, slower alternatives.
+        if alternatives:
+            limit(request, 'alternatives', 6)
+            options, incomplete = suggest(label, tlds)
+            return {'results': [], 'suggestions': priced(options),
+                    'incomplete': incomplete, 'sales_ready': settings.sales_ready}
+        return {'results': priced(registrar.availability(label, tlds)),
+                'suggestions': [], 'sales_ready': settings.sales_ready}
 
     @app.post(PREFIX + '/checkout')
     def checkout(data: CheckoutInput, request: Request):

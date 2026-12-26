@@ -1,6 +1,6 @@
 const $ = (selector) => document.querySelector(selector);
 const money = (cents) => new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(cents / 100);
-const state = {config: null, user: null, selected: null, items: [], requestKey: null, resetToken: null};
+const state = {config: null, user: null, selected: null, items: [], suggestions: [], requestKey: null, resetToken: null};
 const statuses = {creating_checkout:'Preparando pagamento', awaiting_payment:'Aguardando pagamento', paid:'Pagamento recebido', registering:'Registrando domínio', registration_pending:'Aguardando confirmação do registro', active:'Domínio registrado', review_required:'Pedido em conferência', refund_pending:'Reembolso solicitado', refunded:'Reembolso confirmado', expired:'Pagamento expirado', checkout_failed:'Pagamento não iniciado', cancelled:'Pedido cancelado'};
 
 async function api(path, options = {}) {
@@ -25,59 +25,266 @@ function element(tag, text, className) {
 function busy(form, value) { form.querySelectorAll('button').forEach(button => { button.disabled = value; }); }
 function openAccount() {
   if (state.user) { $('#my-domains').scrollIntoView({behavior:'smooth'}); return; }
-  $('#auth-dialog').showModal();
+  if (!$('#auth-dialog').open) $('#auth-dialog').showModal();
+  googleSetup();
+}
+const query = $('#domain-query');
+const results = $('#results');
+const summary = $('#summary');
+const workspace = $('#escolha');
+const mobile = matchMedia('(max-width:800px)');
+function positionSummary() {
+  const row = results.querySelector('.result-row.selected');
+  if (mobile.matches && state.selected && row && !state.config.sales_ready) row.after(summary);
+  else if (summary.parentNode!==workspace) workspace.append(summary);
+}
+mobile.addEventListener('change',positionSummary);
+let searchId = 0;
+let expiry;
+let controller;
+const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
+function normalizeQuery(raw) {
+  let name = raw.trim().toLowerCase();
+  if (name.split(/[?#]/)[0].includes('@')) return '';
+  // Only send the host to the registrar. Never forward a pasted URL's path or query.
+  if (/^https?:\/\//.test(name) || /^[^/?#]+\.[^/?#]+[/?#]/.test(name)) {
+    name = name.replace(/^https?:\/\//,'').split(/[/?#]/)[0].replace(/:\d+$/, '');
+  }
+  if (name.startsWith('www.') && name.split('.').length > 2) name = name.slice(4);
+  name = name.replace(/\.$/,'');
+  if (!name.includes('.')) name = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
+  return name;
+}
+function contact(domain, title) {
+  const link = element('a', title, 'button lime');
+  link.href = 'https://wa.me/5547997336808?text=' + encodeURIComponent('Olá, Karen! Pode me ajudar a verificar o registro de ' + domain + '?');
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+function clearSelection() {
+  state.selected = null;
+  state.requestKey = null;
+  $('#auth-context').textContent = '';
+  $('#registrant-form').elements.accepted_terms.checked = false;
+  updateSelection();
 }
 function updateSelection() {
   const item = state.selected;
-  $('#summary-empty').hidden = Boolean(item); $('#summary-selected').hidden = !item;
-  $('#registrant-section').hidden = !(item && state.user && state.config?.sales_ready);
-  if (!item) return;
+  summary.hidden = !item;
+  const sales = Boolean(state.config?.sales_ready);
+  $('#registrant-section').hidden = !(item && state.user && sales);
+  $('#buyer-email').textContent = state.user && sales ? 'E-mail da conta e do registro: ' + state.user.email : '';
+  if (!item) { positionSummary(); return; }
   $('#chosen-domain').textContent = item.domain;
   $('#chosen-price').textContent = money(item.annual_cents);
-  $('#renewal-price').textContent = `Renovação: ${money(item.renewal_cents)}/ano no preço atual.`;
-  $('#continue-button').disabled = !state.config.sales_ready;
-  $('#continue-button').textContent = state.config.sales_ready ? (state.user ? 'Preencher dados do titular' : 'Continuar com este domínio') : 'Compras disponíveis em breve';
-  $('#buyer-email').textContent = state.user ? `E-mail da conta e do registro: ${state.user.email}` : '';
+  $('#renewal-price').textContent = 'Renovação pelo preço atual de ' + money(item.renewal_cents) + '/ano.';
+  $('#continue-button').hidden = $('#payment-info').hidden = !sales;
+  $('#continue-button').textContent = state.user ? 'Preencher dados do titular' : 'Entrar para continuar';
+  $('#assisted').replaceChildren();
+  if (!sales) {
+    $('#assisted').append(element('p','Confirme a disponibilidade e as condições com Karen antes de registrar.'),
+      contact(item.domain,'Consultar pelo WhatsApp'));
+  }
+}
+function chooseDomain(item) {
+  if (state.checkout) return;
+  if (item.quote_expires * 1000 <= Date.now()) return search(item.domain);
+  if (state.selected !== item) {
+    clearSelection();
+    state.selected = item;
+    state.requestKey = state.config.sales_ready ? crypto.randomUUID() : null;
+    feedback('#checkout-status','');
+  }
+  updateSelection();
+  renderResults();
+  if (state.config.sales_ready && !state.user) return askLogin(item);
+  const destination = state.config.sales_ready ? $('#registrant-section') : summary;
+  destination.scrollIntoView({block:'nearest'});
+  destination.querySelector('input, #assisted a')?.focus({preventScroll:true});
+}
+function askLogin(item) {
+  $('#auth-context').textContent = item ? 'Entre ou crie uma conta para continuar com ' + item.domain + '.' : '';
+  openAccount();
+}
+function resultRow(item) {
+  const selected = state.selected === item;
+  const row = element('article', '', 'result-row' + (selected ? ' selected' : ''));
+  const identity = element('div');
+  identity.append(element('strong',item.domain,'result-name'));
+  const labels = {special:'Requer consulta especial',regthroughus:'Já registrado',regthroughothers:'Já registrado',unavailable:'Indisponível'};
+  const expired = item.available && item.quote_expires*1000 <= Date.now();
+  const label = item.available ? (expired?'Consulta vencida':'Disponível nesta consulta') : (labels[item.status] || 'Disponibilidade não confirmada');
+  identity.append(element('p',label,'result-status' + (item.available && !expired ? ' ok' : '')));
+  row.append(identity);
+  if (item.available) {
+    const price = element('div','','result-price');
+    if (!expired) price.append(element('strong',money(item.annual_cents)),element('small','por 1 ano'),element('small','Renovação de ' + money(item.renewal_cents) + '/ano'));
+    const button = element('button',expired?'Verificar de novo':selected?'Selecionado':'Escolher','button lime');
+    button.type = 'button';
+    button.setAttribute('aria-label',button.textContent+' '+item.domain);
+    button.setAttribute('aria-pressed',String(selected));
+    button.onclick=()=>chooseDomain(item);
+    price.append(button);
+    row.append(price);
+  }
+  return row;
+}
+function action(label,callback) {
+  const button=element('button',label,'button');
+  button.type='button';
+  button.onclick=callback;
+  return button;
+}
+// Redraw expired prices even when no row has been selected yet.
+function scheduleExpiry() {
+  clearTimeout(expiry);
+  const now=Date.now();
+  const times=[...state.items,...state.suggestions].filter(i=>i.available)
+    .map(i=>i.quote_expires*1000).filter(t=>t>now);
+  if (!times.length) return;
+  expiry=setTimeout(()=>{
+    if (state.checkout) return;
+    if (state.selected && state.selected.quote_expires*1000<=Date.now()) clearSelection();
+    renderResults();
+  },Math.min(...times)-now+50);
 }
 function renderResults() {
-  const results = $('#results'); results.replaceChildren(element('h2', 'Escolha seu endereço'));
-  for (const item of state.items) {
-    const row = element('article', '', 'result-row' + (state.selected?.domain === item.domain ? ' selected' : ''));
-    const identity = element('div'); identity.append(element('strong', item.domain, 'result-name'));
-    const labels = {unknown:'Não foi possível confirmar. Tente novamente.',special:'Este nome precisa de uma consulta especial.',regthroughus:'Já registrado',regthroughothers:'Já registrado'};
-    identity.append(element('p', item.available ? 'Disponível nesta consulta' : (labels[item.status] || 'Indisponível'), 'result-status'));
-    row.append(identity);
-    if (item.available) {
-      const price = element('div', '', 'result-price');
-      price.append(element('strong', money(item.annual_cents)), element('small', 'por 1 ano'), element('small', `Renova por ${money(item.renewal_cents)}/ano*`));
-      const button = element('button', state.selected?.domain === item.domain ? 'Selecionado' : 'Escolher', 'button lime');
-      button.type = 'button'; button.setAttribute('aria-label', `Escolher ${item.domain}`);
-      button.addEventListener('click', () => { state.selected = item; state.requestKey = crypto.randomUUID(); feedback('#checkout-status', ''); updateSelection(); renderResults(); $('#summary').scrollIntoView({behavior:'smooth', block:'nearest'}); });
-      price.append(button); row.append(price);
-    }
-    results.append(row);
+  scheduleExpiry();
+  if (!state.items.length) return;
+  results.replaceChildren(element('h2','Resultado da consulta'));
+  for (const item of state.items) results.append(resultRow(item));
+  if (!state.items.some(i=>i.available)) {
+    const taken=state.items.every(i=>['regthroughus','regthroughothers','unavailable'].includes(i.status));
+    results.append(element('p',taken?'Esse nome já está em uso nas extensões consultadas.':'Não foi possível confirmar um nome livre. Tente novamente ou peça ajuda.','hint'));
+    if (!taken) results.append(action('Tentar novamente',()=>search(state.term)));
   }
-  results.append(element('p', '*Preço atual de renovação. A consulta vale por 10 minutos e não reserva o domínio.', 'hint'));
+  if (state.suggestions.length) {
+    results.append(element('h2','Outros nomes disponíveis'));
+    state.suggestions.forEach(item=>results.append(resultRow(item)));
+  }
+  if (state.note) results.append(element('p',state.note,'hint'));
+  if (!state.suggestions.length && !state.complete) {
+    const more=action(state.loading?'Conferindo sugestões…':'Buscar nomes parecidos',alternatives);
+    more.disabled=state.loading;
+    results.append(more);
+  }
+  if (state.items.some(i=>i.available) || state.suggestions.length) results.append(element('p','A consulta vale por 10 minutos e não reserva o domínio.','hint'));
+  else results.append(contact(state.term,'Pedir ajuda pelo WhatsApp'));
+  positionSummary();
 }
-$('#search-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); busy(event.currentTarget, true); state.selected = null; updateSelection();
-  $('#results').replaceChildren(element('p', 'Consultando os nomes disponíveis…', 'hint'));
+async function alternatives() {
+  if (state.loading) return;
+  const id=searchId;
+  state.loading=true;
+  state.note='';
+  renderResults();
   try {
-    const data = await api('/search?q=' + encodeURIComponent($('#domain-query').value.trim()));
-    state.items = data.results; state.config.sales_ready = data.sales_ready; renderResults();
-  } catch (error) { $('#results').replaceChildren(element('p', error.message, 'feedback error')); }
-  finally { busy($('#search-form'), false); }
-});
+    const data=await lookup(state.term,true);
+    if (id!==searchId) return;
+    state.suggestions=data.suggestions || [];
+    state.complete=!data.incomplete;
+    if (!state.suggestions.length) state.note=data.incomplete?'Não foi possível consultar todas as sugestões.':'Nenhuma outra opção foi confirmada. Experimente outro nome.';
+  } catch (error) {
+    if (id===searchId) state.note=error.message;
+  } finally {
+    if (id===searchId) {
+      state.loading=false;
+      renderResults();
+      results.querySelector('h2:nth-of-type(2)')?.scrollIntoView({block:'nearest'});
+    }
+  }
+}
+async function lookup(term,more=false) {
+  controller=new AbortController();
+  const signal=controller.signal;
+  const controllerForRequest=controller;
+  const timer=setTimeout(()=>controllerForRequest.abort(),more?18000:14000);
+  try {
+    return await api('/search?q='+encodeURIComponent(term)+(more?'&alternatives=true':''),{signal});
+  } catch(error) {
+    if (signal.aborted) throw new Error('A consulta demorou demais. Tente novamente.');
+    if (error instanceof TypeError) throw new Error('Falha de conexão. Confira a internet e tente novamente.');
+    throw error;
+  } finally { clearTimeout(timer); }
+}
+function resetSearch() {
+  clearTimeout(expiry);
+  searchId++;
+  controller?.abort();
+  Object.assign(state,{items:[],suggestions:[],loading:false,complete:false,note:''});
+  clearSelection();
+  results.replaceChildren();
+  $('#search-button').disabled=!state.config?.search_ready;
+  $('#search-button').textContent='Buscar domínio';
+}
+async function search(raw) {
+  if (!state.config?.search_ready || state.checkout) return;
+  resetSearch();
+  const term=normalizeQuery(raw);
+  const [label,...parts]=term.split('.');
+  const suffix=parts.join('.');
+  if (!validLabel.test(label) || label.startsWith('xn--') || parts.some(part=>!validLabel.test(part))) {
+    results.append(element('p','Digite um nome de até 63 letras ou números. Use hífen apenas no meio. Exemplo: floresdamaria.com.','feedback error'));
+    query.focus();
+    return;
+  }
+  if (suffix && !state.config.tlds.includes(suffix)) {
+    results.append(element('h2','Extensão fora da busca'),
+      element('p','Não consultamos .'+suffix+' automaticamente. A disponibilidade de '+term+' não foi verificada.','hint'),
+      action('Buscar '+label+' em outras extensões',()=>{query.value=label;search(label)}));
+    if(parts.length===1 || suffix==='com.br') results.append(contact(term,'Consultar pelo WhatsApp'));
+    results.scrollIntoView({block:'nearest'});
+    return;
+  }
+  query.value=state.term=term;
+  const id=searchId;
+  $('#search-button').disabled=true;
+  $('#search-button').textContent='Consultando…';
+  results.append(element('p','Verificando '+term+'…','hint'));
+  try {
+    const data=await lookup(term);
+    if(id!==searchId) return;
+    if (!data.results?.length) throw new Error('Não recebemos a disponibilidade deste nome.');
+    state.items=data.results;
+    state.config.sales_ready=data.sales_ready===true;
+    renderResults();
+  } catch (error) {
+    if(id!==searchId) return;
+    results.replaceChildren(element('p',error.message,'feedback error'),action('Tentar novamente',()=>search(term)),contact(term,'Pedir ajuda'));
+  } finally {
+    if(id===searchId) {
+      $('#search-button').disabled=false;
+      $('#search-button').textContent='Buscar domínio';
+      if(results.getBoundingClientRect().top>innerHeight*.65) results.scrollIntoView({block:'start'});
+    }
+  }
+}
+query.addEventListener('input',resetSearch);
+$('#search-form').addEventListener('submit',event=>{event.preventDefault();search(query.value)});
+
 $('#continue-button').addEventListener('click', () => {
-  if (!state.user) { openAccount(); return; }
+  if (!state.selected || !state.config.sales_ready) return;
+  if (!state.user) { askLogin(state.selected); return; }
   $('#registrant-section').scrollIntoView({behavior:'smooth'}); $('#registrant-form input').focus({preventScroll:true});
 });
-$('#account-button').addEventListener('click', openAccount);
+$('#account-button').addEventListener('click', () => { $('#auth-context').textContent = ''; openAccount(); });
+$('#auth-dialog').addEventListener('close',()=>{
+  $('#auth-form input[name=password]').value='';
+  googleStarted=false;
+  $('#google-button').replaceChildren();
+  $('#reset-form').reset();
+  if(state.resetToken) {
+    state.resetToken=null;
+    $('#reset-form').hidden=true;
+    $('#auth-form').hidden=!state.config.email_ready;
+  }
+});
 $('#close-auth').addEventListener('click', () => $('#auth-dialog').close());
 async function signedIn(user) {
-  state.user = user; $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close();
-  $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); await loadOrders();
-  if (state.selected) $('#registrant-section').scrollIntoView({behavior:'smooth'});
+  state.user = user; $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
+  $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults(); await loadOrders();
+  if (state.selected && state.config.sales_ready) $('#registrant-section').scrollIntoView({behavior:'smooth'});
 }
 $('#auth-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; const action = event.submitter?.value || 'login';
@@ -100,7 +307,7 @@ $('#reset-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; busy(form, true);
   try {
     const data = await post('/auth/reset', {token: state.resetToken, password: new FormData(form).get('password')});
-    feedback('#auth-status', data.message); state.resetToken = null; form.reset(); form.hidden = true; $('#auth-form').hidden = false;
+    feedback('#auth-status', data.message); state.resetToken = null; googleSetup(); form.reset(); form.hidden = true; $('#auth-form').hidden = false;
   } catch (error) { feedback('#auth-status', error.message, true); }
   finally { busy(form, false); }
 });
@@ -109,18 +316,36 @@ $('#registrant-form').addEventListener('submit', async (event) => {
   const values = Object.fromEntries(new FormData(form)); const accepted = values.accepted_terms === 'on'; delete values.accepted_terms;
   for (const key of ['document','phone','zipcode']) values[key] = values[key].replace(/\D/g, '');
   try {
+    if (values.phone.length >= 12 && values.phone.startsWith('55')) values.phone=values.phone.slice(2);
+    if (values.document.length===14 && !values.company.trim()) {
+      form.elements.company.focus();
+      throw new Error('Informe a razão social para registrar em um CNPJ.');
+    }
     if (!state.selected || state.selected.quote_expires * 1000 <= Date.now()) throw new Error('A consulta expirou. Busque o nome novamente antes de continuar.');
+    state.checkout=true;
+    query.disabled=$('#search-button').disabled=true;
+    results.inert=true;
+    $('#logout').disabled=true;
     const data = await post('/checkout', {quote_id: state.selected.quote_id, registrant:values, accepted_terms:accepted}, {'Idempotency-Key':state.requestKey});
     const target = new URL(data.checkout_url);
     if (target.protocol !== 'https:' || !['www.mercadopago.com.br','sandbox.mercadopago.com.br'].includes(target.hostname)) throw new Error('Endereço de pagamento inválido. Fale com Karen.');
     window.location.assign(target.href);
-  } catch (error) { feedback('#checkout-status', error.message, true); if (error.status === 401) { state.user = null; openAccount(); } }
-  finally { busy(form, false); }
+  } catch (error) { feedback('#checkout-status', error.message, true); if (error.status === 401) { signOut(); openAccount(); } }
+  finally {
+    state.checkout=false;
+    query.disabled=$('#search-button').disabled=$('#logout').disabled=false;
+    results.inert=false;
+    if (state.selected && state.selected.quote_expires*1000<=Date.now()) { clearSelection(); renderResults(); }
+    busy(form,false);
+  }
 });
 async function loadOrders() {
-  if (!state.user) return;
+  const account=state.user;
+  if (!account) return;
   try {
-    const data = await api('/orders'); $('#orders-list').replaceChildren();
+    const data = await api('/orders');
+    if (account!==state.user) return;
+    $('#orders-list').replaceChildren();
     $('#orders-status').textContent = data.orders.length ? 'O registro só está concluído quando aparecer “Domínio registrado”.' : 'Você ainda não tem pedidos. Encontre seu primeiro domínio na busca acima.';
     for (const order of data.orders) {
       const card = element('article', '', 'order-card'); card.append(element('h3', order.domain), element('span', statuses[order.status] || 'Em acompanhamento', 'order-state'));
@@ -145,24 +370,49 @@ async function loadOrders() {
       support.href = 'https://wa.me/5547997336808?text=' + encodeURIComponent(`Olá, Karen! Preciso de ajuda com ${order.domain}. Pedido ${order.id}.`);
       support.target = '_blank'; support.rel = 'noopener noreferrer'; card.append(support); $('#orders-list').append(card);
     }
-  } catch (error) { $('#orders-status').textContent = error.message; }
+  } catch (error) {
+    if (account!==state.user) return;
+    if (error.status===401) { signOut(); return; }
+    $('#orders-status').textContent = error.message;
+  }
 }
 $('#refresh-orders').addEventListener('click', loadOrders);
+function signOut() {
+  state.user=null;
+  googleStarted=false;
+  $('#google-button').replaceChildren();
+  $('#my-domains').hidden=true;
+  $('#orders-list').replaceChildren();
+  $('#orders-status').textContent=$('#account-email').textContent='';
+  $('#account-button').textContent='Minha conta';
+  $('#registrant-form').reset();
+  clearSelection();
+  renderResults();
+}
 $('#logout').addEventListener('click', async () => {
-  try { await post('/auth/logout'); state.user = null; $('#my-domains').hidden = true; $('#orders-list').replaceChildren(); $('#account-button').textContent = 'Minha conta'; $('#registrant-form').reset(); updateSelection(); }
+  try { await post('/auth/logout'); signOut(); }
   catch (error) { $('#orders-status').textContent = error.message; }
 });
+let googleStarted=false;
 async function googleSetup() {
+  if (!state.config || googleStarted || state.resetToken || state.user) return;
+  googleStarted=true;
   if (!state.config.google_client_id) { $('#google-status').textContent = 'Acesso Google disponível após ativação da loja.'; return; }
   try {
     const {nonce} = await post('/auth/google/nonce');
-    await new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.onload = resolve; script.onerror = reject; document.head.append(script); });
+    if (!window.google?.accounts?.id) await new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.onload = resolve; script.onerror = reject; document.head.append(script); });
+    $('#google-status').textContent='';
+    $('#google-button').replaceChildren();
     google.accounts.id.initialize({client_id:state.config.google_client_id, nonce, callback: async ({credential}) => {
       try { await signedIn(await post('/auth/google', {credential})); }
-      catch (error) { feedback('#auth-status', error.message + ' Atualize a página para tentar Google novamente.', true); }
+      catch (error) {
+        feedback('#auth-status',error.message+' Tente entrar novamente.',true);
+        googleStarted=false;
+        googleSetup();
+      }
     }});
     google.accounts.id.renderButton($('#google-button'), {theme:'outline', size:'large', text:'continue_with', locale:document.documentElement.lang});
-  } catch { $('#google-status').textContent = 'Não foi possível carregar Google. Você pode entrar com e-mail e senha.'; }
+  } catch { googleStarted=false; $('#google-status').textContent = 'Não foi possível carregar Google. Você pode entrar com e-mail e senha.'; }
 }
 async function start() {
   const fragment = new URLSearchParams(location.hash.slice(1));
@@ -172,7 +422,13 @@ async function start() {
   try {
     state.config = await api('/config');
     $('#search-button').disabled = !state.config.search_ready;
-    $('#store-status').textContent = !state.config.search_ready ? 'Estamos preparando a compra de domínios. Por enquanto, fale com Karen para escolher seu endereço; nenhuma cobrança está disponível aqui.' : !state.config.sales_ready ? 'Você já pode consultar nomes. As compras estarão disponíveis em breve.' : state.config.test_mode ? 'Ambiente de testes: não use dados reais nem faça compras para uso definitivo.' : 'Escolha seu endereço. O preço anual e a renovação aparecem antes do pagamento.';
+    $('#store-help').hidden = state.config.search_ready;
+    if (state.config.search_ready) {
+      const extensions=state.config.tlds.map(t=>'.'+t);
+      $('#extension-hint').textContent = 'Digite o nome ou cole o endereço. Extensões consultadas: '+extensions.join(', ')+'.';
+      query.placeholder = 'Ex.: floresdamaria'+extensions[0];
+    }
+    $('#store-status').textContent = !state.config.search_ready ? 'Estamos preparando a compra de domínios. Por enquanto, fale com Karen para escolher seu endereço; nenhuma cobrança está disponível aqui.' : !state.config.sales_ready ? 'Consulta gratuita. Para solicitar o registro, escolha um domínio e fale com Karen no WhatsApp. O pagamento online está desativado.' : state.config.test_mode ? 'Ambiente de testes: não use dados reais nem faça compras para uso definitivo.' : 'Escolha seu endereço. O preço anual e a renovação aparecem antes do pagamento.';
     if (!state.config.email_ready) {
       $('#auth-form').hidden = true; $('#auth-status').textContent = 'O acesso por e-mail está em preparação. Fale com Karen se precisar de ajuda.';
     }
@@ -188,8 +444,13 @@ async function start() {
       if (state.user) $('#my-domains').scrollIntoView({behavior:'smooth'});
       else { openAccount(); feedback('#auth-status', 'Entre na sua conta para acompanhar a confirmação do pagamento e do registro.'); }
     }
-    await googleSetup();
-  } catch (error) { $('#store-status').textContent = error.message; }
+    if ($("#auth-dialog").open) googleSetup();
+  } catch {
+    $('#store-status').textContent='Não foi possível carregar a loja. Atualize a página ou peça ajuda pelo WhatsApp.';
+    $('#store-help').hidden=false;
+  }
 }
-start();
+if (location.hostname==='www.karenangelis.com') {
+  location.replace('https://karenangelis.com'+location.pathname+location.search+location.hash);
+} else start();
 setInterval(() => { if (state.user && !document.hidden) loadOrders(); }, 30000);

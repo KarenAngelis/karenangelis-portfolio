@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import re
 import string
 import tempfile
 import time
@@ -102,6 +103,55 @@ class DomainTests(unittest.TestCase):
         self.registrar.unknown=True
         data=self.client.get('/api/domains/search?q=exampletest').json()
         self.assertTrue(all(not item['available'] and 'quote_id' not in item for item in data['results']))
+
+    def test_search_does_not_wait_for_alternatives(self):
+        from unittest.mock import patch
+        with patch.object(self.registrar, 'availability', wraps=self.registrar.availability) as probe:
+            response = self.client.get('/api/domains/search?q=floresdamaria.com')
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()['suggestions'], [])
+            probe.assert_called_once_with('floresdamaria', ['com'])
+
+    def test_alternatives_respect_extension_and_partial_failures(self):
+        response = self.client.get('/api/domains/search?q=loja.com&alternatives=true').json()
+        self.assertTrue(response['suggestions'])
+        self.assertTrue(all(row['domain'].endswith('.com') for row in response['suggestions']))
+        self.assertEqual(response['results'], [])
+
+    def test_suggestions_are_quoted_and_only_from_provider_availability(self):
+        data = self.client.get('/api/domains/search?q=floresdamaria&alternatives=true').json()
+        self.assertTrue(data['suggestions'])
+        self.assertLessEqual(len(data['suggestions']), 8)
+        for item in data['suggestions']:
+            self.assertTrue(item['available'])
+            self.assertIn('quote_id', item)
+            self.assertNotEqual(item['domain'], 'floresdamaria.com')
+
+    def test_no_suggestions_when_registrar_cannot_confirm(self):
+        self.registrar.unknown = True
+        data = self.client.get('/api/domains/search?q=floresdamaria&alternatives=true').json()
+        self.assertEqual(data['suggestions'], [])
+
+    def test_failing_suggestion_candidate_is_skipped(self):
+        original = self.registrar.availability
+        def flaky(label, tlds):
+            if label.startswith('meu'):
+                raise ProviderError('timeout')
+            return original(label, tlds)
+        self.registrar.availability = flaky
+        response = self.client.get('/api/domains/search?q=floresdamaria&alternatives=true')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['incomplete'])
+        self.assertTrue(response.json()['suggestions'])
+        self.assertTrue(all(not item['domain'].startswith('meufloresdamaria') for item in response.json()['suggestions']))
+
+    def test_candidates_are_valid_distinct_and_never_the_original(self):
+        from suggestions import candidates
+        names = candidates('loja-ana', limit=6)
+        self.assertEqual(len(names), len(set(names)))
+        self.assertNotIn('loja-ana', names)
+        self.assertLessEqual(len(names), 6)
+        self.assertTrue(all(re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', name) for name in names))
 
     def test_domain_validation(self):
         self.assertEqual(split_domain('Example.COM.BR',self.settings.prices),('example',['com.br']))

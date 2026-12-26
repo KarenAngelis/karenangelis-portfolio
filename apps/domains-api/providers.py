@@ -28,7 +28,7 @@ class Registrar:
     def call(self, path, params, method='GET'):
         params = {'auth-userid': self.settings.reseller_id, 'api-key': self.settings.reseller_key, **params}
         try:
-            with httpx.Client(timeout=25) as client:
+            with httpx.Client(timeout=8 if path == 'domains/available' else 25) as client:
                 response = client.request(method, self.base + path + '.json',
                                           **({'params': params} if method == 'GET' else {'data': params}))
                 response.raise_for_status()
@@ -45,6 +45,8 @@ class Registrar:
         for tld in tlds:
             domain = f'{label}.{tld}'
             item = data.get(domain, {}) if isinstance(data, dict) else {}
+            if not isinstance(item, dict):
+                item = {}
             special = bool(item.get('costHash') or item.get('tm-claims-key'))
             status = item.get('status', 'unknown')
             result.append({'domain': domain, 'available': status == 'available' and not special,

@@ -14,6 +14,8 @@ o cliente sai temporariamente para a página segura do Mercado Pago e retorna à
 transparente embutido. Até 5 parcelas são solicitadas; elegibilidade, parcela mínima e juros dependem
 do meio de pagamento. Não anunciamos “5x sem juros”.
 
+A pesquisa principal consulta apenas o nome digitado. Quando o visitante pede alternativas, a API testa até seis variações (`meu{nome}`, `{nome}online`, `{nome}-oficial` etc., em `apps/domains-api/suggestions.py`). Só aparecem opções que o fornecedor confirmou como disponíveis, cada uma com cotação própria. A consulta opcional usa `alternatives=true` e preserva as extensões escolhidas. Com as vendas desligadas, o visitante pode consultar preços e abrir uma conversa sobre o nome escolhido, sem enviar dados do titular.
+
 Renovação e configuração de registros DNS são assistidas pelo atendimento nesta versão. Não há renovação
 automática, compra de vários anos, transferências, código EPP, editor de zona DNS, premium ou IDN.
 O painel apresenta a validade confirmada e os nameservers usados no pedido. Não confundir esses
