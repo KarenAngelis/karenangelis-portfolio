@@ -3,6 +3,12 @@ const money = (cents) => new Intl.NumberFormat('pt-BR', {style: 'currency', curr
 const state = {config: null, user: null, selected: null, items: [], suggestions: [], requestKey: null, resetToken: null};
 const statuses = {creating_checkout:'Preparando pagamento', awaiting_payment:'Aguardando pagamento', paid:'Pagamento recebido', registering:'Registrando domínio', registration_pending:'Aguardando confirmação do registro', active:'Domínio registrado', review_required:'Pedido em conferência', refund_pending:'Reembolso solicitado', refunded:'Reembolso confirmado', expired:'Pagamento expirado', checkout_failed:'Pagamento não iniciado', cancelled:'Pedido cancelado'};
 
+async function timedGet(path) {
+  const timerController=new AbortController();
+  const timeout=setTimeout(()=>timerController.abort(),12000);
+  try { return await api(path,{signal:timerController.signal}); }
+  finally { clearTimeout(timeout); }
+}
 async function api(path, options = {}) {
   const response = await fetch('/api/domains' + path, {credentials: 'same-origin', ...options,
     headers: {'Content-Type': 'application/json', ...options.headers}});
@@ -45,11 +51,12 @@ let controller;
 const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 function normalizeQuery(raw) {
   let name = raw.trim().toLowerCase();
-  if (name.split(/[?#]/)[0].includes('@')) return '';
+  if (name.replace(/^https?:\/\//,'').split(/[/?#]/)[0].includes('@')) return '';
   // Only send the host to the registrar. Never forward a pasted URL's path or query.
   if (/^https?:\/\//.test(name) || /^[^/?#]+\.[^/?#]+[/?#]/.test(name)) {
-    name = name.replace(/^https?:\/\//,'').split(/[/?#]/)[0].replace(/:\d+$/, '');
+    name = name.replace(/^https?:\/\//,'').split(/[/?#]/)[0];
   }
+  name = name.replace(/:\d+$/, '');
   if (name.startsWith('www.') && name.split('.').length > 2) name = name.slice(4);
   name = name.replace(/\.$/,'');
   if (!name.includes('.')) name = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
@@ -169,7 +176,9 @@ function renderResults() {
     more.disabled=state.loading;
     results.append(more);
   }
-  if (state.items.some(i=>i.available) || state.suggestions.length) results.append(element('p','A consulta vale por 10 minutos e não reserva o domínio.','hint'));
+  const offers=[...state.items,...state.suggestions].filter(i=>i.available);
+  if (offers.some(i=>i.quote_expires*1000>Date.now())) results.append(element('p','A consulta vale por 10 minutos e não reserva o domínio.','hint'));
+  else if (offers.length) results.append(element('p','A consulta venceu. Verifique novamente para atualizar a disponibilidade e o preço.','hint'));
   else results.append(contact(state.term,'Pedir ajuda pelo WhatsApp'));
   positionSummary();
 }
@@ -230,6 +239,16 @@ async function search(raw) {
     return;
   }
   if (suffix && !state.config.tlds.includes(suffix)) {
+    const endings = [...state.config.tlds,'com.br'].sort((a,b)=>b.length-a.length);
+    const ending = endings.find(t=>suffix.endsWith('.'+t));
+    if (ending) {
+      const parent = term.slice(0,-ending.length-1).split('.').pop()+'.'+ending;
+      results.append(element('h2','Você informou um subdomínio'),
+        element('p','Confira se o domínio que você quer consultar é '+parent+'.','hint'),
+        action('Buscar '+parent,()=>{query.value=parent;search(parent)}));
+      results.scrollIntoView({block:'nearest'});
+      return;
+    }
     results.append(element('h2','Extensão fora da busca'),
       element('p','Não consultamos .'+suffix+' automaticamente. A disponibilidade de '+term+' não foi verificada.','hint'),
       action('Buscar '+label+' em outras extensões',()=>{query.value=label;search(label)}));
@@ -271,6 +290,7 @@ $('#continue-button').addEventListener('click', () => {
 $('#account-button').addEventListener('click', () => { $('#auth-context').textContent = ''; openAccount(); });
 $('#auth-dialog').addEventListener('close',()=>{
   $('#auth-form input[name=password]').value='';
+  if (state.config?.email_ready) feedback('#auth-status','');
   googleStarted=false;
   $('#google-button').replaceChildren();
   $('#reset-form').reset();
@@ -339,14 +359,22 @@ $('#registrant-form').addEventListener('submit', async (event) => {
     busy(form,false);
   }
 });
+let ordersVersion=0;
+let lastOrders;
 async function loadOrders() {
   const account=state.user;
   if (!account) return;
+  const version=++ordersVersion;
   try {
-    const data = await api('/orders');
-    if (account!==state.user) return;
-    $('#orders-list').replaceChildren();
+    const data = await timedGet('/orders');
+    if (account!==state.user || version!==ordersVersion) return;
     $('#orders-status').textContent = data.orders.length ? 'O registro só está concluído quando aparecer “Domínio registrado”.' : 'Você ainda não tem pedidos. Encontre seu primeiro domínio na busca acima.';
+    // Preserve keyboard focus and expanded DNS instructions during background refresh.
+    const snapshot=JSON.stringify(data.orders);
+    if (snapshot===lastOrders) return;
+    const list=$('#orders-list');
+    const expanded=new Set([...list.querySelectorAll('details[open]')].map(node=>node.dataset.order));
+    const cards=document.createDocumentFragment();
     for (const order of data.orders) {
       const card = element('article', '', 'order-card'); card.append(element('h3', order.domain), element('span', statuses[order.status] || 'Em acompanhamento', 'order-state'));
       card.append(element('p', `Registro de 1 ano: ${money(order.amount)} · Renovação de referência: ${money(order.renewal)}/ano`));
@@ -359,7 +387,10 @@ async function loadOrders() {
         }
       }
       if (order.status === 'active') {
-        const details = element('details'); details.append(element('summary', 'Conectar ao site'));
+        const details = element('details');
+        details.dataset.order=order.id;
+        details.open=expanded.has(String(order.id));
+        details.append(element('summary', 'Conectar ao site'));
         details.append(element('p', 'Servidores DNS configurados para este domínio:'), element('pre', order.nameservers.join('\n')));
         details.append(element('p', 'Os registros A, CNAME, MX e TXT dependem da sua hospedagem. Peça ajuda para conectar sem alterar o e-mail da sua empresa.'));
         const copy = element('button', 'Copiar servidores DNS', 'button'); copy.type = 'button';
@@ -368,16 +399,19 @@ async function loadOrders() {
       }
       const support = element('a', order.status === 'active' ? 'Pedir ajuda ou renovar' : 'Falar sobre este pedido', 'support-link');
       support.href = 'https://wa.me/5547997336808?text=' + encodeURIComponent(`Olá, Karen! Preciso de ajuda com ${order.domain}. Pedido ${order.id}.`);
-      support.target = '_blank'; support.rel = 'noopener noreferrer'; card.append(support); $('#orders-list').append(card);
+      support.target = '_blank'; support.rel = 'noopener noreferrer'; card.append(support); cards.append(card);
     }
+    list.replaceChildren(cards);
+    lastOrders=snapshot;
   } catch (error) {
-    if (account!==state.user) return;
+    if (account!==state.user || version!==ordersVersion) return;
     if (error.status===401) { signOut(); return; }
     $('#orders-status').textContent = error.message;
   }
 }
 $('#refresh-orders').addEventListener('click', loadOrders);
 function signOut() {
+  lastOrders=undefined;
   state.user=null;
   googleStarted=false;
   $('#google-button').replaceChildren();
@@ -395,12 +429,13 @@ $('#logout').addEventListener('click', async () => {
 });
 let googleStarted=false;
 async function googleSetup() {
-  if (!state.config || googleStarted || state.resetToken || state.user) return;
+  if (!$('#auth-dialog').open || !state.config || googleStarted || state.resetToken || state.user) return;
   googleStarted=true;
   if (!state.config.google_client_id) { $('#google-status').textContent = 'Acesso Google disponível após ativação da loja.'; return; }
   try {
     const {nonce} = await post('/auth/google/nonce');
     if (!window.google?.accounts?.id) await new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.onload = resolve; script.onerror = reject; document.head.append(script); });
+    if (!$('#auth-dialog').open || state.user) return;
     $('#google-status').textContent='';
     $('#google-button').replaceChildren();
     google.accounts.id.initialize({client_id:state.config.google_client_id, nonce, callback: async ({credential}) => {
@@ -414,13 +449,19 @@ async function googleSetup() {
     google.accounts.id.renderButton($('#google-button'), {theme:'outline', size:'large', text:'continue_with', locale:document.documentElement.lang});
   } catch { googleStarted=false; $('#google-status').textContent = 'Não foi possível carregar Google. Você pode entrar com e-mail e senha.'; }
 }
-async function start() {
+function start() {
   const fragment = new URLSearchParams(location.hash.slice(1));
   const verifyToken = fragment.get('verify'); state.resetToken = fragment.get('reset');
   // Remove bearer tokens from the address bar before loading any third-party script.
   if (verifyToken || state.resetToken) history.replaceState(null, '', location.pathname + location.search);
+  loadStore(verifyToken);
+}
+async function loadStore(verifyToken) {
+  $('#retry-store').onclick=null;
+  $('#retry-store').hidden=true;
+  $('#store-status').textContent='Verificando a disponibilidade da loja…';
   try {
-    state.config = await api('/config');
+    state.config = await timedGet('/config');
     $('#search-button').disabled = !state.config.search_ready;
     $('#store-help').hidden = state.config.search_ready;
     if (state.config.search_ready) {
@@ -432,7 +473,8 @@ async function start() {
     if (!state.config.email_ready) {
       $('#auth-form').hidden = true; $('#auth-status').textContent = 'O acesso por e-mail está em preparação. Fale com Karen se precisar de ajuda.';
     }
-    try { await signedIn(await api('/me')); } catch { /* Signed out is expected. */ }
+    try { await signedIn(await timedGet('/me')); } catch { /* Signed out is expected. */ }
+    $('#account-button').disabled=false;
     if (verifyToken) {
       $('#auth-dialog').showModal();
       try { feedback('#auth-status', (await post('/auth/verify', {token:verifyToken})).message); }
@@ -446,11 +488,19 @@ async function start() {
     }
     if ($("#auth-dialog").open) googleSetup();
   } catch {
-    $('#store-status').textContent='Não foi possível carregar a loja. Atualize a página ou peça ajuda pelo WhatsApp.';
+    $('#retry-store').onclick=()=>loadStore(verifyToken);
+    $('#retry-store').hidden=false;
+    $('#store-status').textContent='Não foi possível carregar a loja. Confira a conexão e tente novamente ou peça ajuda pelo WhatsApp.';
     $('#store-help').hidden=false;
   }
 }
 if (location.hostname==='www.karenangelis.com') {
   location.replace('https://karenangelis.com'+location.pathname+location.search+location.hash);
 } else start();
+window.addEventListener('pageshow',event=>{
+  if (!event.persisted) return;
+  if (state.selected && state.selected.quote_expires*1000<=Date.now()) clearSelection();
+  renderResults();
+  loadOrders();
+});
 setInterval(() => { if (state.user && !document.hidden) loadOrders(); }, 30000);

@@ -8,7 +8,7 @@
   
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/dominios/dominios.css?v=busca3">
-  <script type="module" src="/dominios/dominios.js?v=busca3"></script>
+  <script type="module" src="/dominios/dominios.js?v=busca4"></script>
 
 <link rel="canonical" href="https://karenangelis.com/dominios/">
 <meta property="og:title" content="Consulta e registro de domínios | Karen Angelis">
@@ -30,7 +30,7 @@
 <link rel="stylesheet" href="/assets/i18n.css"><link rel="stylesheet" href="/assets/studio.css"><script type="module" src="/assets/i18n.js"></script></head>
 <body class="domain-page">
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-  <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis, página inicial">ka<span>✳</span></a><nav aria-label="Navegação principal"><a href="/empresas/">Preciso de um site</a><a href="#como-funciona">Como funciona</a><button class="account-link" id="account-button" type="button">Minha conta</button></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
+  <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis, página inicial">ka<span>✳</span></a><nav aria-label="Navegação principal"><a href="/empresas/">Preciso de um site</a><a href="#como-funciona">Como funciona</a><button class="account-link" id="account-button" disabled type="button">Minha conta</button></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
   <main id="conteudo">
     <section class="domain-hero">
       <p class="eyebrow"><span class="dot"></span> O ENDEREÇO DO SEU NEGÓCIO</p>
@@ -38,6 +38,7 @@
       <p class="domain-intro">Confira se o endereço está disponível e compare os valores de registro e renovação.</p>
       <form id="search-form" class="domain-search"><label for="domain-query">Qual nome você quer para seu site?</label><div class="search-row"><input id="domain-query" aria-describedby="extension-hint" name="q" type="search" placeholder="Ex.: floresdamaria.com" maxlength="253" autocomplete="off" autocapitalize="none" spellcheck="false" required><button class="button lime" id="search-button" type="submit" disabled>Buscar domínio</button></div><p class="hint"><span id="extension-hint">Digite o nome ou cole o endereço do site.</span></p></form>
       <p id="store-status" class="store-status" role="status">Verificando a disponibilidade da loja…</p>
+      <button class="button" type="button" id="retry-store" hidden>Tentar carregar novamente</button>
       <a id="store-help" class="button lime store-help" href="https://wa.me/5547997336808?text=Ol%C3%A1%2C%20Karen!%20Quero%20escolher%20um%20dom%C3%ADnio." target="_blank" rel="noopener noreferrer" hidden>Falar com a Karen pelo WhatsApp</a>
     </section>
     <section class="domain-workspace" id="escolha" aria-label="Escolha e compra do domínio">
