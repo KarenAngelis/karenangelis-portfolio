@@ -5598,5 +5598,15 @@
     "en-US": "Inspect routes and parameters in OpenAPI format.",
     "it-IT": "Esamina percorsi e parametri in formato OpenAPI.",
     "pt-PT": "Consulte as rotas e os parâmetros no formato OpenAPI."
+  },
+  "Anterior": {
+    "pt-PT": "Anterior",
+    "en-US": "Previous",
+    "it-IT": "Precedente"
+  },
+  "Próximo": {
+    "pt-PT": "Seguinte",
+    "en-US": "Next",
+    "it-IT": "Avanti"
   }
 }
