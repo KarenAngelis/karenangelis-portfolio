@@ -47,3 +47,11 @@ summary{cursor:pointer;padding:16px 0;border-top:1px solid var(--line);font-weig
   article{gap:12px}svg{width:40px;height:40px;padding:7px}
   #title{font-size:1.55rem}
 }
+#chosen{font-weight:700;color:var(--lime);margin-top:0}
+article.selected{border-top:2px solid var(--lime);outline:none}
+.offer{margin-top:24px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.offer h3{margin:0;font-size:1.2rem}
+.offer p{font-size:.96rem;margin:10px 0}
+.offer .recheck{margin-top:10px;width:100%;font-size:.95rem}
+.offer button{white-space:normal}
+@media(max-width:540px){#session:not([hidden])~.layout article{display:block}#session:not([hidden])~.layout svg{display:none}.offer{padding:16px}}

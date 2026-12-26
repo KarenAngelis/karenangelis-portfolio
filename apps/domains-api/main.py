@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from config import Settings
 from library import download
+import shop
 from models import Credentials, EmailInput, TokenInput, ResetInput, GoogleInput, CheckoutInput, split_domain
 from providers import Registrar, Payments, ProviderError
 from security import digest, password_hash, password_matches, issue_token, consume_token, send_account_mail
@@ -57,7 +58,7 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
     async def protect(request, call_next):
         # Same-origin JSON mutations + SameSite cookies prevent CSRF, including login CSRF.
         if request.method == 'POST':
-            if request.url.path != PREFIX + '/webhooks/mercadopago':
+            if request.url.path not in (PREFIX + '/webhooks/mercadopago', shop.HOOK):
                 if request.headers.get('origin') != settings.origin:
                     return JSONResponse({'detail': 'Origem da solicitação inválida.'}, status_code=403)
                 if request.headers.get('content-type', '').split(';')[0] != 'application/json':
@@ -335,6 +336,7 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
             raise HTTPException(400, 'Pagamento não corresponde ao pedido.') from None
         return {'received': True}
 
+    shop.register(app, store, settings, payments, current_user, limit)
     return app
 
 

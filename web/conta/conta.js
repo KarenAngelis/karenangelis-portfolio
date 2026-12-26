@@ -10,12 +10,25 @@ const modes = {
 };
 let mode, token, config;
 let authenticated = false;
+const query = new URLSearchParams(location.search);
+const cards = [...document.querySelectorAll('article[data-slug]')];
+let choice = query.get('skill');
+try {
+  if (!choice && location.hash) choice = localStorage.getItem('ka-skill');
+  if (cards.some(card => card.dataset.slug === choice)) localStorage.setItem('ka-skill',choice);
+} catch {}
+const selected = cards.find(card => card.dataset.slug === choice);
+if (selected) {
+  $('#chosen').hidden = false;
+  $('#chosen').textContent = selected.querySelector('h2').textContent + ' · Entre para comparar as versões.';
+  selected.parentNode.prepend(selected);
+}
 
 async function api(path, body, file = false) {
   let response;
   try {
     response = await fetch('/api/domains/' + path, body ? {
-    signal:AbortSignal.timeout(25000), method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+      signal:AbortSignal.timeout(30000), method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
     } : {cache:'no-store', signal:AbortSignal.timeout(15000)});
   } catch {
     throw new Error('Sem conexão com o servidor. Verifique a internet e tente novamente.');
@@ -61,7 +74,7 @@ async function busy(button, action) {
   if (button === $('#submit')) $('#links').inert = true;
   status.textContent = 'Aguarde…';
   try { await action(); }
-  catch (error) { status.textContent = error.message; }
+  catch (error) { if (error.code === 401 && authenticated) location.reload(); else status.textContent = error.message; }
   finally {
     button.disabled = false;
     if (button === $('#submit')) $('#links').inert = false;
@@ -80,36 +93,110 @@ form.onsubmit = event => {
   });
 };
 
-function signedIn(user) {
+async function signedIn(user) {
   if (authenticated) return;
   authenticated = true;
+  try { localStorage.removeItem('ka-skill'); } catch {}
   form.reset();
   $('#access').hidden = true;
   $('#session').hidden = false;
   $('#email').textContent = user.email;
-  $('#intro').textContent = 'Escolha uma skill e baixe o ZIP para Claude ou Codex, ou o texto para usar em outra IA.';
+  $('#intro').textContent = 'Use o ZIP no Claude ou Codex, ou o TXT em outra IA. As edições Essenciais são gratuitas.';
   $('#session').after(status);
   status.textContent = '';
-  for (const card of document.querySelectorAll('article')) {
-    const group = document.createElement('div');
-    group.className = 'actions';
-    for (const format of ['zip','txt']) {
-      const button = document.createElement('button');
-      button.textContent = 'Baixar ' + format.toUpperCase();
-      button.setAttribute('aria-label', button.textContent + ' · ' + card.querySelector('h2').textContent);
-      button.onclick = () => busy(button, () => download(card.dataset.slug, format));
-      group.append(button);
-    }
-    card.lastElementChild.append(group);
+for (const card of cards) {
+    card.lastElementChild.append(downloads(card, false));
   }
+  try {
+    const payment = query.get('payment_id') || query.get('collection_id');
+    const order = query.get('pedido');
+    if (order && payment && payment !== 'null') {
+      const params = new URLSearchParams({payment_id:payment, reference:order});
+      const result = await api('library/confirm?' + params, {});
+      status.textContent = result.status === 'approved' ? 'Pagamento aprovado. Sua versão completa está disponível.'
+        : 'Pagamento ainda não aprovado. Confira o status no Mercado Pago.';
+    }
+  } catch { status.textContent = 'Não foi possível confirmar o pagamento. Confira sua biblioteca antes de comprar novamente.'; }
+  if (query.has('pedido')) history.replaceState(null, '', selected ? '?skill=' + selected.dataset.slug : location.pathname);
+  try {
+    const catalog = await api('library');
+    for (const card of cards) renderOffer(card, catalog[card.dataset.slug]);
+    if (selected) {
+      selected.classList.add('selected');
+      selected.setAttribute('tabindex','-1');
+      selected.focus({preventScroll:true});
+      if (!status.textContent) selected.scrollIntoView({block:'nearest'});
+    }
+  } catch { status.textContent = 'Não foi possível consultar as versões completas. Atualize a página.'; }
 }
 
-async function download(slug, format) {
+function downloads(card, paid) {
+  const group = document.createElement('div');
+  group.className = 'actions';
+  for (const format of ['zip','txt']) {
+    const button = document.createElement('button');
+    button.textContent = 'Baixar ' + format.toUpperCase();
+    button.setAttribute('aria-label', button.textContent + ' · ' + card.querySelector('h2').textContent + (paid ? ' completa' : ' essencial'));
+    button.onclick = () => busy(button, () => download(card.dataset.slug, format, paid));
+    group.append(button);
+  }
+  return group;
+}
+
+function renderOffer(card, product) {
+  const slug = card.dataset.slug;
+  const title = card.querySelector('h2').textContent;
+  const box = document.createElement('div');
+  box.className = 'offer';
+  const heading = document.createElement('h3');
+  heading.textContent = product.owned ? 'Versão completa · Liberada' : 'Versão completa';
+  const description = document.createElement('p');
+  description.textContent = slug === 'orcamento-inteligente'
+    ? 'Compare até três propostas, calcule margem e desconto máximo, e prepare mensagens de acompanhamento.'
+    : 'Compare lotes, confira documentos da empresa, acompanhe retificações e monte uma matriz de riscos com responsáveis.';
+  box.append(heading, description);
+  if (product.owned) box.append(downloads(card, true));
+  else if (product.pending || !product.available) {
+    const note = document.createElement('p');
+    note.textContent = product.pending ? 'Pagamento em análise. Atualize esta página após a aprovação.' : 'Compra temporariamente indisponível.';
+    box.append(note);
+  } else {
+    const price = (product.price / 100).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
+    const terms = document.createElement('p');
+    terms.textContent = price + ' · Compra única. Baixe o ZIP e o TXT aqui após a aprovação. Não inclui assinatura de IA.';
+    const button = document.createElement('button');
+    button.className = 'primary';
+    button.textContent = 'Comprar pelo Mercado Pago';
+    button.setAttribute('aria-label', button.textContent + ' · ' + title + ' · ' + price);
+    button.onclick = () => busy(button, async () => {
+      const {url} = await api('library/' + slug + '/buy', {});
+      const target = new URL(url);
+      if (target.origin !== 'https://www.mercadopago.com.br') throw new Error('Checkout indisponível.');
+      location.assign(target.href);
+    });
+    box.append(terms, button);
+  }
+  if (!product.owned && (product.started || product.pending)) {
+    const refresh = document.createElement('button');
+    refresh.textContent = 'Já paguei · Conferir pagamento';
+    refresh.className = 'recheck';
+    refresh.onclick = () => busy(refresh, async () => {
+      const result = await api('library/' + slug + '/refresh', {});
+      if (result.owned) return location.reload();
+      refresh.textContent = 'Sem aprovação ainda · Conferir de novo';
+      status.textContent = 'Aguarde a confirmação do Mercado Pago. Se já pagou, não faça outra compra.';
+    });
+    box.append(refresh);
+  }
+  card.lastElementChild.append(box);
+}
+async function download(slug, format, paid) {
   try {
-    const blob = await api('skills/' + slug + '/' + format, null, true);
+    const path = paid ? 'library/' + slug + '/download/' : 'skills/' + slug + '/';
+    const blob = await api(path + format, null, true);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = slug + '.' + format;
+    a.download = slug + (paid ? '-completa.' : '.') + format;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     status.textContent = '';
@@ -151,7 +238,7 @@ async function googleLogin() {
 
 async function start() {
   const params = new URLSearchParams(location.hash.slice(1));
-  if (location.hash) history.replaceState(null, '', location.pathname);
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   $('#access').append(status);
   config = await api('config');
   if (params.has('reset')) {
