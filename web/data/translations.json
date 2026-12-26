@@ -4197,7 +4197,7 @@
   "Contato": {
     "en-US": "Contact",
     "it-IT": "Contatti",
-    "pt-PT": "Contato"
+    "pt-PT": "Contacto"
   },
   "Português": {
     "en-US": "Portuguese",
@@ -5508,5 +5508,45 @@
     "en-US": "View selected work",
     "it-IT": "Vedi i progetti selezionati",
     "pt-PT": "Ver projetos selecionados"
+  },
+  "Tema claro": {
+    "en-US": "Light theme",
+    "it-IT": "Tema chiaro",
+    "pt-PT": "Tema claro"
+  },
+  "Alternar tema claro e escuro": {
+    "en-US": "Toggle light and dark themes",
+    "it-IT": "Cambia tema chiaro o scuro",
+    "pt-PT": "Alternar tema claro e escuro"
+  },
+  "Domínios": {
+    "en-US": "Domains",
+    "it-IT": "Domini",
+    "pt-PT": "Domínios"
+  },
+  "Site Essencial a partir de R$ 500": {
+    "en-US": "Essential website from R$ 500",
+    "it-IT": "Sito essenziale a partire da R$ 500",
+    "pt-PT": "Site Essencial a partir de R$ 500"
+  },
+  "Ver pacote e pedir orçamento": {
+    "en-US": "View package and request a quote",
+    "it-IT": "Vedi il pacchetto e richiedi un preventivo",
+    "pt-PT": "Ver pacote e pedir orçamento"
+  },
+  "Vídeo de 15 segundos sobre o Site Essencial": {
+    "en-US": "15-second video about the Essential website",
+    "it-IT": "Video di 15 secondi sul sito essenziale",
+    "pt-PT": "Vídeo de 15 segundos sobre o Site Essencial"
+  },
+  "Um site para o seu negócio": {
+    "en-US": "A website for your business",
+    "it-IT": "Un sito per la tua attività",
+    "pt-PT": "Um site para o seu negócio"
+  },
+  "Mostre seus serviços e receba pedidos de orçamento pelo WhatsApp.": {
+    "en-US": "Show your services and receive quote requests on WhatsApp.",
+    "it-IT": "Presenta i tuoi servizi e ricevi richieste di preventivo su WhatsApp.",
+    "pt-PT": "Apresente os seus serviços e receba pedidos de orçamento pelo WhatsApp."
   }
 }

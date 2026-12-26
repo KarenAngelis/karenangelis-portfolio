@@ -32,3 +32,34 @@ compact.addEventListener('change', () => {
   if (moveFocus) toggle.focus();
 });
 setOpen(false);
+
+document.addEventListener('click', event => {
+  if (compact.matches && !navigation.hidden && !navigation.contains(event.target)
+      && !toggle.contains(event.target)) setOpen(false);
+});
+
+const anchors = [...navigation.querySelectorAll('a[href^="#"]')];
+const sections = anchors.map(link => document.getElementById(link.hash.slice(1)));
+let pending = false;
+function markSection() {
+  pending = false;
+  const line = Math.min(innerHeight * 0.4, 200);
+  const active = sections.findIndex(section => {
+    const box = section?.getBoundingClientRect();
+    return box && box.top <= line && box.bottom > line;
+  });
+  anchors.forEach((link, i) => {
+    if (active === i) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+function scheduleUpdate() {
+  if (!pending) requestAnimationFrame(markSection);
+  pending = true;
+}
+if (anchors.length) {
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  window.addEventListener('load', scheduleUpdate);
+  scheduleUpdate();
+}
