@@ -5349,21 +5349,6 @@
     "it-IT": "Conteggio delle visite",
     "pt-PT": "Contagem de visitas"
   },
-  "Black Friday": {
-    "en-US": "Black Friday",
-    "it-IT": "Black Friday",
-    "pt-PT": "Black Friday"
-  },
-  "BLACK FRIDAY": {
-    "en-US": "BLACK FRIDAY",
-    "it-IT": "BLACK FRIDAY",
-    "pt-PT": "BLACK FRIDAY"
-  },
-  "Sites simples a partir de R$ 200": {
-    "en-US": "Simple websites from R$ 200",
-    "it-IT": "Siti semplici a partire da R$ 200",
-    "pt-PT": "Sites simples a partir de R$ 200"
-  },
   "Um site para": {
     "en-US": "A website for",
     "it-IT": "Un sito per",
@@ -5383,31 +5368,6 @@
     "en-US": "Simple websites from",
     "it-IT": "Siti semplici a partire da",
     "pt-PT": "Sites simples a partir de"
-  },
-  "R$ 200": {
-    "en-US": "R$ 200",
-    "it-IT": "R$ 200",
-    "pt-PT": "R$ 200"
-  },
-  "Ver a oferta Black Friday": {
-    "en-US": "See the Black Friday offer",
-    "it-IT": "Scopri l’offerta Black Friday",
-    "pt-PT": "Ver a oferta Black Friday"
-  },
-  "60% de desconto no preço inicial": {
-    "en-US": "60% off the starting price",
-    "it-IT": "60% di sconto sul prezzo di partenza",
-    "pt-PT": "60% de desconto no preço inicial"
-  },
-  "Site Essencial a partir de R$ 200": {
-    "en-US": "Essential Website from R$ 200",
-    "it-IT": "Sito Essenziale a partire da R$ 200",
-    "pt-PT": "Site Essencial a partir de R$ 200"
-  },
-  "Ver oferta": {
-    "en-US": "See offer",
-    "it-IT": "Scopri l’offerta",
-    "pt-PT": "Ver oferta"
   },
   "Criação de sites": {
     "en-US": "Website design",
@@ -5438,5 +5398,15 @@
     "en-US": "Full stack development",
     "it-IT": "Sviluppo full stack",
     "pt-PT": "Desenvolvimento full stack"
+  },
+  "R$ 500": {
+    "en-US": "R$ 500",
+    "it-IT": "R$ 500",
+    "pt-PT": "R$ 500"
+  },
+  "Ver serviços para empresas": {
+    "en-US": "Explore business services",
+    "it-IT": "Scopri i servizi per le imprese",
+    "pt-PT": "Ver serviços para empresas"
   }
 }
