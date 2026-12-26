@@ -103,11 +103,79 @@ def check(browser, url, width):
     print(width, "OK")
 
 
+def check_tabs(browser, url):
+    context = browser.new_context()
+    active = "first@example.org"
+    pending = []
+
+    def respond(route):
+        nonlocal active
+        endpoint = route.request.url.split("?")[0].split("/")[-1]
+        if endpoint == "config":
+            return route.fulfill(json=dict(search_ready=True, sales_ready=True,
+                                           tlds=["com"], email_ready=True))
+        if endpoint == "login":
+            active = "second@example.org"
+        if not active:
+            return route.fulfill(status=401, json={})
+        if endpoint in ("me", "login"):
+            return route.fulfill(json=dict(email=active))
+        if endpoint == "search":
+            return route.fulfill(json=dict(sales_ready=True, results=[
+                dict(domain="exemplo.com", available=True, annual_cents=100, renewal_cents=100,
+                     quote_id="x"*24, quote_expires=time.time()+600)]))
+        if endpoint == "checkout":
+            pending.append(route)
+            return
+        if endpoint == "logout":
+            active = None
+            return route.fulfill(json={})
+        if endpoint == "orders":
+            return route.fulfill(json=dict(orders=[]))
+        route.abort()
+
+    context.route("https://**/*", lambda route: route.abort())
+    context.route("**/api/domains/**", respond)
+    first, second = context.new_page(), context.new_page()
+    for page in (first, second):
+        page.goto(url)
+        expect(page.locator("#account-email")).to_have_text(active)
+    first.locator("#domain-query").fill("exemplo.com")
+    first.locator("#search-button").click()
+    first.locator(".result-price button").click()
+    form = first.locator("#registrant-form")
+    for field, value in dict(name="Nome de Teste", document="11111111111", address="Rua Exemplo 123",
+                             city="Curitiba", zipcode="80000-000", phone="47999999999").items():
+        form.locator(f"[name={field}]").fill(value)
+    form.locator("[name=state]").select_option("PR")
+    form.locator("[name=accepted_terms]").check()
+    with first.expect_request("**/api/domains/checkout"):
+        first.locator("#checkout-button").click()
+    assert pending[0].request.headers["x-account-email"] == "first%40example.org"
+    second.locator("#logout").click()
+    expect(second.locator("#my-domains")).to_be_hidden()
+    expect(first.locator("#my-domains")).to_be_hidden(timeout=3000)
+    second.locator("#account-button").click()
+    second.locator("#auth-form input[name=email]").fill("second@example.org")
+    second.locator("#auth-form input[name=password]").fill("teste-de-fluxo")
+    second.locator("button[value=login]").click()
+    expect(first.locator("#account-email")).to_have_text("second@example.org")
+    pending.pop().fulfill(json=dict(checkout_url="https://sandbox.mercadopago.com.br/test"))
+    expect(first.locator("#session-notice")).to_be_visible()
+    expect(first.locator("#domain-query")).to_be_enabled()
+    expect(form.locator("[name=name]")).to_have_value("")
+    expect(form.locator("[name=accepted_terms]")).not_to_be_checked()
+    expect(first).to_have_url(url)
+    context.close()
+    print("tabs OK")
+
+
 if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), StaticSite) as server, sync_playwright() as playwright:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = playwright.chromium.launch(channel="chrome")
         try:
+            check_tabs(browser, f"http://127.0.0.1:{server.server_port}/dominios/")
             for width in (320, 390, 1366):
                 check(browser, f"http://127.0.0.1:{server.server_port}/dominios/", width)
         finally:

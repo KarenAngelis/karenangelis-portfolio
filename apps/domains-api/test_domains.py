@@ -184,6 +184,20 @@ class DomainTests(unittest.TestCase):
         self.store.execute('UPDATE quotes SET expires=0')
         self.assertEqual(self.post('/checkout',body,**{'Idempotency-Key':'purchase-key-123456'}).status_code,409)
 
+    def test_stale_tab_cannot_mix_accounts(self):
+        stale = {'X-Account-Email': 'other%40example.com'}
+        url = '/api/domains/orders'
+        self.assertEqual(self.client.get(url, headers=stale).status_code, 412)
+        quote = self.client.get('/api/domains/search?q=exampletest.com').json()['results'][0]
+        body = {'quote_id': quote['quote_id'], 'registrant': self.contact, 'accepted_terms': True}
+        self.assertEqual(self.post('/checkout', body, **stale, **{'Idempotency-Key':'purchase-key-123456'}).status_code, 412)
+        self.assertEqual(self.payments.checkouts, 0)
+        self.assertEqual(self.post('/auth/logout', **stale).status_code, 412)
+        current = {'X-Account-Email': 'owner%40example.com'}
+        self.assertEqual(self.client.get(url, headers=current).json()['orders'], [])
+        self.assertEqual(self.post('/auth/logout', **current).status_code, 200)
+        self.assertEqual(self.client.get(url).status_code, 401)
+
     def test_checkout_idempotency(self):
         order=self.checkout()
         result=self.post('/checkout',self.body,**{'Idempotency-Key':'purchase-key-123456'})

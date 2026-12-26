@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from urllib.parse import unquote
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -105,6 +106,11 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
                          (digest(token), int(time.time())))
         if not user:
             raise HTTPException(401, 'Entre na sua conta para continuar.')
+        # A different tab can replace the shared login cookie. This optional
+        # precondition never selects the user, which comes from the session.
+        expected = request.headers.get('x-account-email')
+        if expected is not None and unquote(expected) != user['email']:
+            raise HTTPException(412, 'A conta mudou em outra aba. Confira a conta antes de continuar.')
         return user
 
     def session(response, request, user_id):
@@ -273,6 +279,8 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
 
     @app.post(PREFIX + '/auth/logout')
     def logout(request: Request, response: Response):
+        if 'x-account-email' in request.headers:
+            current_user(request)
         store.execute('DELETE FROM sessions WHERE token=?', (digest(request.cookies.get(COOKIE, '')),))
         response.delete_cookie(COOKIE, path=PREFIX)
         return {'message': 'Você saiu da conta.'}

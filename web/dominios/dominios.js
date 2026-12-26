@@ -3,10 +3,15 @@ const money = (cents) => new Intl.NumberFormat('pt-BR', {style: 'currency', curr
 const state = {config: null, user: null, selected: null, items: [], suggestions: [], requestKey: null, resetToken: null};
 const statuses = {creating_checkout:'Preparando pagamento', awaiting_payment:'Aguardando pagamento', paid:'Pagamento recebido', registering:'Registrando domínio', registration_pending:'Aguardando confirmação do registro', active:'Domínio registrado', review_required:'Pedido em conferência', refund_pending:'Reembolso solicitado', refunded:'Reembolso confirmado', expired:'Pagamento expirado', checkout_failed:'Pagamento não iniciado', cancelled:'Pedido cancelado'};
 
-async function timedGet(path) {
+const sessionEvents=typeof BroadcastChannel==='function' ? new BroadcastChannel('ka-domain-account') : null;
+let sessionVersion=0;
+function accountHeaders() {
+  return {'X-Account-Email':encodeURIComponent(state.user.email)};
+}
+async function timedGet(path,headers={}) {
   const timerController=new AbortController();
   const timeout=setTimeout(()=>timerController.abort(),12000);
-  try { return await api(path,{signal:timerController.signal}); }
+  try { return await api(path,{signal:timerController.signal,headers}); }
   finally { clearTimeout(timeout); }
 }
 async function api(path, options = {}) {
@@ -312,6 +317,9 @@ $('#auth-dialog').addEventListener('close',()=>{
 });
 $('#close-auth').addEventListener('click', () => $('#auth-dialog').close());
 function signedIn(user, interactive=true) {
+  sessionVersion++;
+  if (state.user && user.email!==state.user.email) signOut();
+  if (interactive) sessionEvents?.postMessage('changed');
   state.user = user; $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
   $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
   $('#orders-status').textContent='Carregando pedidos…';
@@ -359,6 +367,7 @@ $('#reset-form').addEventListener('submit', async (event) => {
   try {
     const data = await post('/auth/reset', {token: state.resetToken, password: new FormData(form).get('password')});
     state.resetToken=null;
+    sessionEvents?.postMessage('changed');
     form.reset();
     form.hidden=true;
     if (state.user) {
@@ -373,7 +382,11 @@ $('#reset-form').addEventListener('submit', async (event) => {
   finally { busy(form, false); }
 });
 $('#registrant-form').addEventListener('submit', async (event) => {
-  event.preventDefault(); const form = event.currentTarget; busy(form, true); feedback('#checkout-status', 'Conferindo o domínio e preparando o pagamento…');
+  event.preventDefault();
+  if (!state.user || state.checkout) return;
+  const account=state.user;
+  $('#session-notice').hidden=true;
+  const form = event.currentTarget; busy(form, true); feedback('#checkout-status', 'Conferindo o domínio e preparando o pagamento…');
   const values = Object.fromEntries(new FormData(form)); const accepted = values.accepted_terms === 'on'; delete values.accepted_terms;
   for (const key of ['document','phone','zipcode']) values[key] = values[key].replace(/\D/g, '');
   try {
@@ -387,12 +400,27 @@ $('#registrant-form').addEventListener('submit', async (event) => {
     query.disabled=$('#search-button').disabled=true;
     results.inert=true;
     $('#logout').disabled=true;
-    const data = await post('/checkout', {quote_id: state.selected.quote_id, registrant:values, accepted_terms:accepted}, {'Idempotency-Key':state.requestKey});
+    const data = await post('/checkout', {quote_id: state.selected.quote_id, registrant:values, accepted_terms:accepted}, {...accountHeaders(),'Idempotency-Key':state.requestKey});
+    if (account!==state.user) return;
+    // Confirm the cookie still matches before leaving for the payment provider.
+    await timedGet('/me',accountHeaders());
+    if (account!==state.user) return;
     const target = new URL(data.checkout_url);
     if (target.protocol !== 'https:' || !['www.mercadopago.com.br','sandbox.mercadopago.com.br'].includes(target.hostname)) throw new Error('Endereço de pagamento inválido. Fale com Karen.');
     window.location.assign(target.href);
-  } catch (error) { feedback('#checkout-status', error.message, true); if (error.status === 401) { signOut(); openAccount(); } }
-  finally {
+  } catch (error) {
+    if (account!==state.user) return;
+    if (error.status===401) signOut();
+    else if (error.status===412) syncAccount(true);
+    else feedback('#checkout-status',error.status || !state.checkout ? error.message :
+      'Não foi possível confirmar o pagamento. Confira Meus domínios antes de tentar novamente.',true);
+  } finally {
+    if (account!==state.user) {
+      const notice=$('#session-notice');
+      notice.textContent='A sessão mudou. O pagamento não foi aberto. Confira os pedidos na conta anterior antes de tentar novamente.';
+      notice.hidden=false;
+      notice.focus();
+    }
     state.checkout=false;
     query.disabled=$('#search-button').disabled=$('#logout').disabled=false;
     results.inert=false;
@@ -407,7 +435,7 @@ async function loadOrders() {
   if (!account) return;
   const version=++ordersVersion;
   try {
-    const data = await timedGet('/orders');
+    const data = await timedGet('/orders',accountHeaders());
     if (account!==state.user || version!==ordersVersion) return;
     $('#orders-status').textContent = data.orders.length ? 'O registro só está concluído quando aparecer “Domínio registrado”.' : 'Você ainda não tem pedidos. Encontre seu primeiro domínio na busca acima.';
     // Preserve keyboard focus and expanded DNS instructions during background refresh.
@@ -447,11 +475,27 @@ async function loadOrders() {
   } catch (error) {
     if (account!==state.user || version!==ordersVersion) return;
     if (error.status===401) { signOut(); return; }
+    if (error.status===412) { syncAccount(true); return; }
     $('#orders-status').textContent = error.message;
   }
 }
 $('#refresh-orders').addEventListener('click', loadOrders);
+async function syncAccount(changed=false) {
+  if (!state.config) return;
+  if (changed && state.user) signOut();
+  const version=++sessionVersion;
+  try {
+    const user=await timedGet('/me');
+    if (version!==sessionVersion) return;
+    if (state.user?.email===user.email) loadOrders();
+    else signedIn(user,false);
+  } catch (error) {
+    if (version===sessionVersion && state.user && error.status===401) signOut();
+  }
+}
+sessionEvents?.addEventListener('message',()=>syncAccount(true));
 function signOut() {
+  sessionVersion++;
   lastOrders=undefined;
   state.user=null;
   googleStarted=false;
@@ -461,12 +505,24 @@ function signOut() {
   $('#orders-status').textContent=$('#account-email').textContent='';
   $('#account-button').textContent='Minha conta';
   $('#registrant-form').reset();
-  clearSelection();
+  if (state.config?.sales_ready) clearSelection();
+  else updateSelection();
   renderResults();
 }
 $('#logout').addEventListener('click', async () => {
-  try { await post('/auth/logout'); signOut(); }
-  catch (error) { $('#orders-status').textContent = error.message; }
+  if (!state.user || state.checkout) return;
+  $('#logout').disabled=true;
+  const account=state.user;
+  try {
+    await post('/auth/logout',{},accountHeaders());
+    if (account!==state.user) return;
+    signOut();
+    sessionEvents?.postMessage('changed');
+  } catch (error) {
+    if (error.status===412) syncAccount(true);
+    else if (error.status===401) signOut();
+    else $('#orders-status').textContent = error.message;
+  } finally { $('#logout').disabled=false; }
 });
 let googleStarted=false;
 async function googleSetup() {
@@ -514,7 +570,7 @@ async function loadStore(verifyToken) {
     if (!state.config.email_ready) {
       $('#auth-form').hidden = true; $('#auth-status').textContent = 'O acesso por e-mail está em preparação. Fale com Karen se precisar de ajuda.';
     }
-    try { signedIn(await timedGet('/me'),false); } catch { /* Signed out is expected. */ }
+    await syncAccount();
     $('#account-button').disabled=false;
     if (verifyToken) {
       $('#auth-dialog').showModal();
@@ -542,6 +598,9 @@ window.addEventListener('pageshow',event=>{
   if (!event.persisted) return;
   if (state.selected && state.selected.quote_expires*1000<=Date.now()) clearSelection();
   renderResults();
-  loadOrders();
+  syncAccount();
+});
+document.addEventListener('visibilitychange',()=>{
+  if (!document.hidden && state.config && !state.checkout) syncAccount();
 });
 setInterval(() => { if (state.user && !document.hidden) loadOrders(); }, 30000);
