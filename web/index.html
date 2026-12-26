@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/catalog.css?v=studio2"><script type="module" src="/assets/catalog.js?v=studio2"></script></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=studio3"><script type="module" src="/assets/catalog.js?v=studio3"></script></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -36,7 +36,7 @@
 <section id="skills-ia" aria-labelledby="skills-heading">
   <p class="eyebrow">Biblioteca de IA</p>
   <h2 id="skills-heading">Skills para o seu trabalho</h2>
-  <p class="catalog-lead">Explore imagens, sites em 3D e vídeos. Adapte os prompts ou teste as ferramentas de trabalho sem cadastro.</p>
+  <p class="catalog-lead">Personalize sites em 3D, salve imagens e crie vídeos com música. Experimente sem cadastro.</p>
   <div class="catalog-tools" hidden>
     <div id="categories" role="group" aria-label="Filtrar por área"></div>
     <label class="catalog-search">
@@ -45,6 +45,38 @@
     </label>
   </div>
   <div class="catalog-grid">
+    <article data-category="Sites" data-example="perfumaria-3d" data-terms="personalizar prompt perfume perfumaria-3d">
+      <a class="creative-cover studio" href="/demos/studio/?modelo=perfume" aria-label="Personalizar · Perfumaria 3D"><img loading="lazy" src="/demos/studio/perfume.webp" alt=""></a>
+      <div class="skill-copy">
+        <small>Sites · Gratuita</small>
+        <h3>Perfumaria 3D</h3><p>Aplique sua marca no frasco, mude o acabamento e gire para escolher o ângulo da foto.</p>
+        <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=perfume">Editar site 3D</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=perfumaria-3d" aria-label="Baixar skill de Perfumaria 3D">Baixar skill</a></div>
+      </div>
+    </article>
+    <article data-category="Vídeos" data-example="convite-animado" data-terms="personalizar prompt convite convite-animado">
+      <a class="creative-cover studio" href="/demos/studio/?modelo=convite" aria-label="Personalizar · Convite animado"><img loading="lazy" src="/demos/studio/convite.webp" alt=""></a>
+      <div class="skill-copy">
+        <small>Vídeos · Gratuita</small>
+        <h3>Convite animado</h3><p>Escolha nomes, data, local e música para um convite floral de oito segundos.</p>
+        <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=convite">Criar vídeo</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=convite-animado" aria-label="Baixar skill de Convite animado">Baixar skill</a></div>
+      </div>
+    </article>
+    <article data-category="Sites" data-example="fones-3d" data-terms="personalizar prompt fones fones-3d">
+      <a class="creative-cover studio" href="/demos/studio/?modelo=fones" aria-label="Personalizar · Fones em 3D"><img loading="lazy" src="/demos/studio/fones.webp" alt=""></a>
+      <div class="skill-copy">
+        <small>Sites · Gratuita</small>
+        <h3>Fones em 3D</h3><p>Personalize as conchas do fone com seu nome e compare as cores por todos os lados.</p>
+        <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=fones">Editar site 3D</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=fones-3d" aria-label="Baixar skill de Fones em 3D">Baixar skill</a></div>
+      </div>
+    </article>
+    <article data-category="Vídeos" data-example="oferta-animada" data-terms="personalizar prompt oferta oferta-animada">
+      <a class="creative-cover studio" href="/demos/studio/?modelo=oferta" aria-label="Personalizar · Oferta animada"><img loading="lazy" src="/demos/studio/oferta.webp" alt=""></a>
+      <div class="skill-copy">
+        <small>Vídeos · Gratuita</small>
+        <h3>Oferta animada</h3><p>Monte um anúncio vertical com seu destaque, produto, chamada e trilha sonora.</p>
+        <div class="skill-footer"><a class="edit-link" href="/demos/studio/?modelo=oferta">Criar vídeo</a><button type="button" hidden>Ver prompt</button><a href="/conta/?skill=oferta-animada" aria-label="Baixar skill de Oferta animada">Baixar skill</a></div>
+      </div>
+    </article>
     <article data-category="Sites" data-example="configurador-3d" data-terms="prompt Sites aura design iluminação produto">
       <button type="button" class="creative-cover lamp" aria-label="Personalizar · Luminária em 3D" hidden><img loading="lazy" src="/demos/aura/lamphero.webp" alt=""></button>
       <div class="skill-copy">
@@ -206,6 +238,26 @@
         <button class="save-art" type="button">Salvar PNG</button>
       </div>
       <label>Prompt para adaptar<textarea rows="4" spellcheck="false">Crie um rótulo vertical com sol circular e montanhas em camadas. Use uma marca em serifa, uma linha para o tipo de produto e uma ilustração panorâmica na metade inferior. Mostre em uma caixa em perspectiva. Preserve a grafia do nome. Use luz lateral suave e sombra realista.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="perfumaria-3d" hidden>
+      <a class="site-preview" href="/demos/studio/?modelo=perfume"><img src="/demos/studio/perfume.webp" alt="Exemplo de Perfumaria 3D"><span>Editar site 3D</span></a>
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma vitrine responsiva de perfume com frasco de cantos arredondados, tampa canelada e placa de metal. Confirme marca, frase e cores. Modele corpo, gargalo e tampa em escala coerente. Aplique o nome à face frontal como textura com contraste alto. Preserve os detalhes metálicos ao trocar a cor. Ofereça giro por toque e teclado. Confira que a tampa e a base aparecem em todos os ângulos. Exporte a imagem com o nome escolhido e ofereça uma alternativa estática sem aceleração gráfica.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="convite-animado" hidden>
+      <a class="site-preview" href="/demos/studio/?modelo=convite"><img src="/demos/studio/convite.webp" alt="Exemplo de Convite animado"><span>Criar vídeo</span></a>
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Anime um convite vertical com flores que se abrem nas bordas, moldura fina e título em serifa. Peça os nomes, a data, o local e a chamada final. Não invente informações. Em oito segundos, abra as flores no primeiro segundo, mostre os detalhes no segundo e mantenha a chamada de confirmação visível a partir do terceiro. Preserve o centro livre e verifique acentos e nomes longos. Proponha uma trilha original suave e uma versão silenciosa. Confira o arquivo exportado com e sem som.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="fones-3d" hidden>
+      <a class="site-preview" href="/demos/studio/?modelo=fones"><img src="/demos/studio/fones.webp" alt="Exemplo de Fones em 3D"><span>Editar site 3D</span></a>
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Construa uma página de áudio com fones 3D, arco acolchoado, conchas ajustadas e placas laterais metálicas. Pergunte pela marca, frase e paleta. Modele um arco contínuo, hastes e conchas espelhadas. Posicione o logotipo nas duas faces externas sem inverter as letras. Separe materiais rígidos das almofadas. Permita girar por controle de teclado e arraste, sem bloquear a rolagem vertical. Confira vista frontal, lateral e traseira em celular e computador e salve uma imagem personalizada. Não invente atributos técnicos.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="oferta-animada" hidden>
+      <a class="site-preview" href="/demos/studio/?modelo=oferta"><img src="/demos/studio/oferta.webp" alt="Exemplo de Oferta animada"><span>Criar vídeo</span></a>
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma peça de oito segundos com um selo que pulsa no ritmo da música e raios gráficos em rotação. Confirme oferta, condições e chamada. Não crie descontos, urgência ou prazos. Use o primeiro segundo para o benefício e o segundo para o produto. Mantenha a ação final até o último quadro. Preserve margem para os controles das redes sociais e evite flashes. Teste a leitura sem áudio e escolha uma trilha original. Ao exportar, confira a duração e se o preço e as condições permanecem legíveis.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <form id="orcamento" hidden>

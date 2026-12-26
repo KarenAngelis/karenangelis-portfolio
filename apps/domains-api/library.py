@@ -8,7 +8,8 @@ from fastapi import HTTPException, Response
 ROOT = Path('/skills')
 FREE = {'orcamento-inteligente', 'analista-de-editais', 'foto-de-produto', 'site-de-produto', 'video-de-produto',
         'arquitetura-editorial', 'configurador-3d', 'vinheta-musical',
-        'capa-de-disco', 'rotulo-de-cafe'}
+        'capa-de-disco', 'rotulo-de-cafe',
+        'perfumaria-3d', 'convite-animado', 'fones-3d', 'oferta-animada'}
 
 
 def ready(slug):

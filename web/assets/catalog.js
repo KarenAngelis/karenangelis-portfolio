@@ -161,9 +161,11 @@ for (const card of cards) {
   function openExample() {
     for (const other of dialog.querySelectorAll('form,.creative-demo')) other.hidden = other !== panel;
     find('#demo-title').textContent = card.querySelector('h3').textContent;
-    account.href = card.querySelector('.skill-footer a').href;
+    account.href = card.querySelector('.skill-footer a:not(.edit-link)').href;
     account.textContent = creative ? 'Baixar skill grátis' : 'Comparar versões na conta';
-    disclosure.textContent = resetArt
+    disclosure.textContent = card.querySelector('.edit-link')
+      ? 'Abra o editor pela imagem ou adapte o prompt para usar na sua IA.'
+      : resetArt
       ? 'Personalize o nome e as cores para atualizar a imagem e o prompt. A edição do texto é livre.'
       : creative
       ? 'Exemplo fictício. Edite e copie o prompt para usar na sua IA. A prévia é fixa.'

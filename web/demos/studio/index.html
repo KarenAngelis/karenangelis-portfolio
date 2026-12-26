@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estúdio criativo · Karen Angelis</title>
+<link rel="stylesheet" href="style.css">
+<header><a href="/#skills-ia">Karen Angelis</a><nav aria-label="Modelos"></nav></header>
+<main>
+<section class="stage">
+  <div id="brand"><small id="line"></small><h1></h1></div>
+  <canvas></canvas>
+  <span id="hint"></span>
+</section>
+<section class="tools">
+  <small id="kind"></small>
+  <h2></h2>
+  <form>
+    <label><span id="what"></span><input required name="titleText" maxlength="22" autocomplete="off"></label>
+    <label><span id="detail"></span><input required name="subtitle" maxlength="36" autocomplete="off"></label>
+    <fieldset><legend>Paleta</legend><div id="colors"></div></fieldset>
+    <div id="movie" hidden>
+      <label>Chamada final<input name="ending" maxlength="30"></label>
+      <label>Trilha original<select name="song"><option>Eletrônica</option><option>Piano suave</option><option>Sem música</option></select></label>
+      <label>Posição no vídeo<input type="range" name="time" min="0" max="8" step=".01" value="0"></label>
+    </div>
+    <label id="turn">Rotação<input name="angle" type="range" min="-180" max="180" value="0"></label>
+    <div class="buttons"><button id="play" type="button">Reproduzir</button><button id="save" type="button"></button><button type="reset">Restaurar</button></div>
+  </form>
+  <p role="status"></p>
+  <a id="account">Baixar skill gratuita na conta</a>
+</section>
+</main>
+<footer><a href="/#skills-ia">Voltar às skills</a><span>Exemplo fictício · Edição no seu navegador</span></footer>
+<script type="module" src="editor.js"></script>
+</html>

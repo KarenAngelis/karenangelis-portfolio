@@ -96,3 +96,9 @@ html:has(#skill-demo[open]){overflow:hidden}
 .art-controls{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
 .art-controls label{flex:1 1 115px;min-width:0}
 .art-controls input,.art-controls select{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:6px;padding:8px;border-radius:10px;border:1px solid var(--line);font:400 16px var(--font);background:var(--panel);color:var(--text)}
+
+#skills-ia a.creative-cover.studio{display:block;aspect-ratio:1.85;height:auto;background:var(--panel)}
+.creative-cover.studio img{object-fit:contain}
+#skills-ia .skill-footer .edit-link{background:var(--lime);color:var(--bg);border-color:transparent}
+#skills-ia .edit-link+button{color:var(--text);background:var(--bg);border-color:var(--line)}
+#skills-ia .edit-link~a{padding-inline:0;border-color:transparent;text-decoration:underline;text-underline-offset:4px}
