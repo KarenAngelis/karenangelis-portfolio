@@ -5448,5 +5448,65 @@
     "en-US": "Choose a project to visit its website.",
     "it-IT": "Scegli un progetto per visitare il sito.",
     "pt-PT": "Escolha um projeto para visitar o site."
+  },
+  "Projetos selecionados": {
+    "en-US": "Selected work",
+    "it-IT": "Progetti selezionati",
+    "pt-PT": "Projetos selecionados"
+  },
+  "Minha atuação na WEG": {
+    "en-US": "My work at WEG",
+    "it-IT": "Il mio lavoro in WEG",
+    "pt-PT": "O meu trabalho na WEG"
+  },
+  "Contribuo para a interface de monitoramento e manutenção de ativos industriais.": {
+    "en-US": "I contribute to the interface for monitoring and maintaining industrial assets.",
+    "it-IT": "Contribuisco all’interfaccia per il monitoraggio e la manutenzione di impianti industriali.",
+    "pt-PT": "Contribuo para a interface de monitorização e manutenção de ativos industriais."
+  },
+  "Participo do desenvolvimento de uma plataforma de qualidade e melhoria contínua.": {
+    "en-US": "I help develop a platform for quality and continuous improvement.",
+    "it-IT": "Collaboro allo sviluppo di una piattaforma per la qualità e il miglioramento continuo.",
+    "pt-PT": "Participo no desenvolvimento de uma plataforma de qualidade e melhoria contínua."
+  },
+  "Ver experiência e tecnologias": {
+    "en-US": "View experience and technologies",
+    "it-IT": "Vedi esperienza e tecnologie",
+    "pt-PT": "Ver experiência e tecnologias"
+  },
+  "Sites e aplicações": {
+    "en-US": "Websites and apps",
+    "it-IT": "Siti e applicazioni",
+    "pt-PT": "Sites e aplicações"
+  },
+  "Aplicativo e plataforma de assinaturas": {
+    "en-US": "App and subscription platform",
+    "it-IT": "App e piattaforma di abbonamenti",
+    "pt-PT": "Aplicação e plataforma de subscrições"
+  },
+  "Atendimento e automação de conversas": {
+    "en-US": "Customer support and chat automation",
+    "it-IT": "Assistenza clienti e automazione delle conversazioni",
+    "pt-PT": "Atendimento e automação de conversas"
+  },
+  "Site institucional de logística": {
+    "en-US": "Logistics company website",
+    "it-IT": "Sito aziendale di logistica",
+    "pt-PT": "Site institucional de logística"
+  },
+  "Busca de professores particulares": {
+    "en-US": "Private tutor search",
+    "it-IT": "Ricerca di insegnanti privati",
+    "pt-PT": "Pesquisa de professores particulares"
+  },
+  "Videoaulas de matemática e exatas": {
+    "en-US": "Math and science video lessons",
+    "it-IT": "Videolezioni di matematica e scienze",
+    "pt-PT": "Videoaulas de matemática e ciências"
+  },
+  "Ver projetos selecionados": {
+    "en-US": "View selected work",
+    "it-IT": "Vedi i progetti selezionati",
+    "pt-PT": "Ver projetos selecionados"
   }
 }
