@@ -20,7 +20,7 @@ try {
 const selected = cards.find(card => card.dataset.slug === choice);
 if (selected) {
   $('#chosen').hidden = false;
-  $('#chosen').textContent = selected.querySelector('h2').textContent + ' · Entre para comparar as versões.';
+  $('#chosen').textContent = selected.querySelector('h2').textContent + (selected.hasAttribute('data-free') ? ' · Entre para baixar a skill gratuita.' : ' · Entre para comparar as versões.');
   selected.parentNode.prepend(selected);
 }
 
@@ -120,7 +120,9 @@ for (const card of cards) {
   if (query.has('pedido')) history.replaceState(null, '', selected ? '?skill=' + selected.dataset.slug : location.pathname);
   try {
     const catalog = await api('library');
-    for (const card of cards) renderOffer(card, catalog[card.dataset.slug]);
+    for (const card of cards) {
+      if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
+    }
     if (selected) {
       selected.classList.add('selected');
       selected.setAttribute('tabindex','-1');

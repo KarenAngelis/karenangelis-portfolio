@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from fastapi import HTTPException, Response
 
 ROOT = Path('/skills')
-FREE = {'orcamento-inteligente', 'analista-de-editais'}
+FREE = {'orcamento-inteligente', 'analista-de-editais', 'foto-de-produto', 'site-de-produto', 'video-de-produto'}
 
 
 def ready(slug):

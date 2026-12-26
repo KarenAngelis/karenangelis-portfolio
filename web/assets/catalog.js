@@ -23,7 +23,7 @@ function filter() {
     const content = normalize(card.textContent + ' ' + (card.dataset.terms || ''));
     return words.every(word => content.includes(word));
   });
-  const size = compact.matches ? 2 : 4;
+  const size = compact.matches ? 3 : 6;
   const count = Math.ceil(matches.length / size);
   page = Math.min(page, Math.max(0, count - 1));
   const visible = matches.slice(page * size, (page + 1) * size);
@@ -113,25 +113,74 @@ function tender(form) {
 }
 
 const examples = {orcamento:quote, edital:tender};
+const disclosure = find('#demo-disclosure');
+const originalDisclosure = disclosure.textContent;
+const account = find('#demo-account');
+const reset = find('#demo-reset');
+const video = dialog.querySelector('video');
 for (const card of cards) {
   const key = card.dataset.example;
-  const render = examples[key];
-  const form = document.getElementById(key);
-  if (!form || !Object.hasOwn(examples,key)) continue;
-  const button = card.querySelector('.skill-footer button');
-  button.hidden = false;
-  form.onsubmit = event => event.preventDefault();
-  form.oninput = () => render(form);
-  button.onclick = () => {
-    for (const other of dialog.querySelectorAll('form')) other.hidden = other !== form;
+  const panel = document.getElementById(key);
+  if (!panel || !dialog.contains(panel)) continue;
+  const creative = panel.classList.contains('creative-demo');
+  if (!creative && !Object.hasOwn(examples,key)) continue;
+  const input = panel.querySelector('textarea');
+  const feedback = panel.querySelector('.copy-state');
+  function restore() {
+    if (creative) {
+      input.value = input.defaultValue;
+      feedback.textContent = '';
+    } else {
+      panel.reset();
+      examples[key](panel);
+    }
+  }
+  if (creative) {
+    input.oninput = () => { feedback.textContent = ''; };
+    panel.querySelector('.copy-prompt').onclick = async () => {
+      if (!input.value.trim()) {
+        feedback.textContent = 'Escreva um prompt para copiar.';
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(input.value);
+        feedback.textContent = 'Prompt copiado!';
+      } catch {
+        input.focus();
+        input.select();
+        feedback.textContent = 'Texto selecionado. Use Copiar no seu dispositivo.';
+      }
+    };
+  } else {
+    panel.onsubmit = event => event.preventDefault();
+    panel.oninput = () => examples[key](panel);
+  }
+  function openExample() {
+    for (const other of dialog.querySelectorAll('form,.creative-demo')) other.hidden = other !== panel;
     find('#demo-title').textContent = card.querySelector('h3').textContent;
-    find('#demo-account').href = card.querySelector('.skill-footer a').href;
-    find('#demo-reset').onclick = () => { form.reset(); render(form); };
-    render(form);
+    account.href = card.querySelector('.skill-footer a').href;
+    account.textContent = creative ? 'Baixar skill grátis' : 'Comparar versões na conta';
+    disclosure.textContent = creative
+      ? 'Campanha fictícia da Sola. Edite e copie o prompt para usar na sua IA. A prévia é fixa.'
+      : originalDisclosure;
+    reset.onclick = restore;
+    if (!creative) examples[key](panel);
+    dialog.classList.toggle('film',panel.contains(video));
     dialog.showModal();
     dialog.scrollTop = 0;
-  };
+    if (panel.contains(video)) {
+      video.currentTime = 0;
+      video.play().catch(()=>{
+        if (dialog.open && !panel.hidden) disclosure.textContent = 'Use os controles do vídeo para iniciar. Se não carregar, abra o MP4 abaixo.';
+      });
+    }
+  }
+  for (const button of card.querySelectorAll('button')) {
+    button.hidden = false;
+    button.onclick = openExample;
+  }
 }
+dialog.addEventListener('close',()=>video.pause());
 find('#demo-close').onclick = () => dialog.close();
 dialog.addEventListener('click', event => {
   const box = dialog.getBoundingClientRect();

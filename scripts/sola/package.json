@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"build":"esbuild viewer.js --bundle --format=esm --minify --outfile=../../web/demos/sola/viewer.js"},"devDependencies":{"esbuild":"0.28.2","three":"0.188.0"}}

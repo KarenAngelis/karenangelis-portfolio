@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sola · Demonstração 3D por Karen Angelis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff4d9;color:#043d33;font:16px Arial,sans-serif}
+header,section,footer{padding-inline:6%}header,footer,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:20px;border-bottom:1px solid #08453638}
+b{font:bold 44px/1 Arial;letter-spacing:-4px}
+a,button{color:inherit;font:600 15px/1.1 Arial;text-decoration:none}
+button,a.cta{padding:14px 22px;border-radius:50px;cursor:pointer;display:inline-block;border:1px solid currentColor}
+a.cta{background:#043d33;color:#fff4d9}button{background:#fff4d9}
+a:hover{text-decoration:underline}button:hover{background:white}
+section{display:grid;grid-template-columns:1fr 1.1fr;gap:5%;align-items:center;padding-block:4vw}
+h1,h2{font-weight:900;letter-spacing:-.079em;line-height:.91;margin:24px 0}
+h1{font-size:clamp(68px,8.6vw,148px)}h2{font-size:clamp(42px,5vw,90px)}
+h1 span{color:#cd3f12}p{line-height:1.55;max-width:36ch;font-size:clamp(17px,1.4vw,23px)}
+small{letter-spacing:.12em;text-transform:uppercase;font-weight:bold}
+.stage{background:radial-gradient(ellipse at 40% 45%,#ffca55,#ff8237 58%,#fc531f);border-radius:32px;overflow:hidden;position:relative;isolation:isolate}
+.stage img,canvas{display:block;width:100%;height:clamp(460px,41vw,740px);object-fit:cover}
+canvas{touch-action:pan-y;cursor:grab;position:absolute;top:0;left:0;z-index:1}
+canvas[hidden]{display:none}canvas:active{cursor:grabbing}canvas:focus-visible{outline:4px solid #043d33;outline-offset:-6px}
+.ready img{visibility:hidden}
+.controls{display:none;padding:0 22px 20px;position:relative;z-index:2}
+.ready .controls{display:flex}.controls span{font-weight:700;flex:1;min-width:116px;font-size:.94rem}
+#sabor{background:#043d33;color:#fff4d9}
+#sabor img{width:100%;border-radius:22px}
+footer{padding-block:26px}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:26px;padding-block:34px}h1{font-size:clamp(64px,15vw,94px)}.stage img,canvas{height:100vw;max-height:500px}.controls{gap:8px;padding:0 12px 14px;justify-content:center}.controls span{flex-basis:100%;text-align:center}button{padding:12px 15px}}
+</style>
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<header><b>sola</b><a href="/#skills-ia">Voltar às skills</a></header>
+<main>
+<section>
+<div><small>Refrigerante cítrico · 330 ml</small>
+<h1>Tem sol<br><span>na lata.</span></h1>
+<p>Laranja, toranja e aquele toque de borbulhas. Abra o verão com Sola.</p>
+<a href="#sabor" class="cta">Conheça o sabor</a></div>
+<div class="stage">
+<img src="sola.webp" alt="Lata de Sola entre frutas cítricas">
+<canvas tabindex="0" role="img" aria-label="Lata de Sola em 3D. Arraste ou use as teclas esquerda e direita para girar."></canvas>
+<div class="controls"><span>Arraste para girar</span><button id="spin">Girar 90°</button><button id="motion">Pausar</button></div>
+</div>
+</section>
+<section id="sabor">
+<img src="sola.webp" alt="Lata gelada de Sola com laranja e toranja em fundo coral" loading="lazy">
+<div><small>O sabor</small><h2>Doce, cítrico e borbulhante.</h2><p>A doçura da laranja encontra o toque levemente amargo da toranja. Sirva bem gelado com uma rodela de laranja.</p></div>
+</section>
+</main>
+<footer><span>Marca fictícia · Demonstração de Karen Angelis</span><a href="/#skills-ia">Ver mais exemplos</a></footer>
+</body></html>

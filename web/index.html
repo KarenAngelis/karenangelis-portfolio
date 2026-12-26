@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/catalog.css?v=demo1"><script type="module" src="/assets/catalog.js"></script></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=sola1"><script type="module" src="/assets/catalog.js?v=sola1"></script></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -36,7 +36,7 @@
 <section id="skills-ia" aria-labelledby="skills-heading">
   <p class="eyebrow">Biblioteca de IA</p>
   <h2 id="skills-heading">Skills para o seu trabalho</h2>
-  <p class="catalog-lead">Uma skill dá instruções à sua IA para executar uma tarefa. Teste um exemplo aqui, sem cadastro.</p>
+  <p class="catalog-lead">Veja como uma ideia vira foto, site 3D e vídeo. Adapte os prompts ou teste as ferramentas de trabalho sem cadastro.</p>
   <div class="catalog-tools" hidden>
     <div id="categories" role="group" aria-label="Filtrar por área"></div>
     <label class="catalog-search">
@@ -45,6 +45,30 @@
     </label>
   </div>
   <div class="catalog-grid">
+    <article data-category="Imagens" data-example="foto-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Imagens">
+      <button type="button" class="creative-cover sola" aria-label="Ver foto · Foto de produto" hidden><img loading="lazy" src="/demos/sola/sola.webp" alt=""></button>
+      <div class="skill-copy">
+        <small>Imagens · Gratuita</small>
+        <h3>Foto de produto</h3><p>Crie uma direção de arte com luz, textura e enquadramento para destacar sua marca.</p>
+        <div class="skill-footer"><button type="button" hidden>Ver foto</button><a href="/conta/?skill=foto-de-produto">Baixar skill</a></div>
+      </div>
+    </article>
+    <article data-category="Sites" data-example="site-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Sites">
+      <button type="button" class="creative-cover site" aria-label="Explorar site · Site interativo em 3D" hidden><img loading="lazy" src="/demos/sola/site.webp" alt=""></button>
+      <div class="skill-copy">
+        <small>Sites · Gratuita</small>
+        <h3>Site interativo em 3D</h3><p>Monte uma página de produto com uma lata que gira por toque, mouse ou teclado.</p>
+        <div class="skill-footer"><button type="button" hidden>Explorar site</button><a href="/conta/?skill=site-de-produto">Baixar skill</a></div>
+      </div>
+    </article>
+    <article data-category="Vídeos" data-example="video-de-produto" data-terms="prompt campanha marketing anúncio 3d sola Vídeos">
+      <button type="button" class="creative-cover poster" aria-label="Assistir vídeo · Anúncio em vídeo" hidden><img loading="lazy" src="/demos/sola/poster.webp" alt=""></button>
+      <div class="skill-copy">
+        <small>Vídeos · Gratuita</small>
+        <h3>Anúncio em vídeo</h3><p>Planeje um anúncio vertical com cenas, locução em português, trilha e legendas.</p>
+        <div class="skill-footer"><button type="button" hidden>Assistir vídeo</button><a href="/conta/?skill=video-de-produto">Baixar skill</a></div>
+      </div>
+    </article>
     <article data-category="Comercial" data-terms="vendas proposta serviços preço margem orçamento whatsapp" data-example="orcamento">
       <div class="sample" aria-hidden="true">
         <div class="sample-sheet">
@@ -89,11 +113,26 @@
   <div id="catalog-pages" hidden>
     <button type="button">Anterior</button><span></span><button type="button">Próxima</button>
   </div>
-  <p class="catalog-note">Em “Saber mais”, entre para baixar a edição gratuita ou comprar a completa pelo Mercado Pago. ZIP para Claude e Codex, TXT para outras IAs.</p>
+  <p class="catalog-note">Copie os prompts sem cadastro. Na sua conta, baixe as skills em ZIP para Claude e Codex ou TXT para outras IAs. As versões completas pagas usam o Mercado Pago.</p>
   <dialog id="skill-demo" aria-labelledby="demo-title" aria-describedby="demo-disclosure">
     <div class="demo-header"><small>Exemplo interativo</small><button type="button" id="demo-close" autofocus>Fechar</button></div>
     <h3 id="demo-title"></h3>
     <p id="demo-disclosure">Simulação com dados fictícios, sem envio à IA. O resultado na sua IA pode variar.</p>
+    <div class="creative-demo" id="foto-de-produto" hidden>
+      <img src="/demos/sola/sola.webp" alt="Foto publicitária da lata Sola entre laranjas e toranjas">
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma fotografia publicitária horizontal em 16:9 de uma lata gelada de 330 ml da marca fictícia Sola. Embalagem marfim com letras minúsculas verde-escuras, um sol laranja e uma folha. Lata levemente inclinada à direita, com gotas de condensação, toranja rosa, fatias de laranja e folhas verdes. Fundo coral, luz lateral forte, sombras nítidas. Mostre a lata inteira, sem textos fora do rótulo.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="site-de-produto" hidden>
+      <a class="site-preview" href="/demos/sola/" target="_blank" rel="noopener"><img src="/demos/sola/site.webp" alt="Prévia do site da marca fictícia Sola"><span>Abrir site e girar a lata em 3D</span></a>
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma página responsiva para a bebida fictícia Sola. Use fundo creme, verde-escuro e laranja. À esquerda, o título “Tem sol na lata.” e um botão “Conheça o sabor”. À direita, uma lata 3D em WebGL com fatias de laranja e bolhas. Permita girar a embalagem por arraste ou teclado e pausar a animação. No celular, empilhe as colunas. Inclua uma foto estática quando o 3D estiver indisponível.</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
+    <div class="creative-demo" id="video-de-produto" hidden>
+      <video controls playsinline preload="none" poster="/demos/sola/poster.webp" src="/demos/sola/sola.mp4" aria-label="Vídeo de oito segundos da marca fictícia Sola"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/sola/sola.vtt"></video><a class="direct-video" href="/demos/sola/sola.mp4" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
+      <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Produza um anúncio 3D de oito segundos em 9:16 para a bebida fictícia Sola. Comece com uma lata marfim girando sobre um sol laranja. Mostre fatias cítricas e bolhas em movimento sobre fundo verde. Desacelere para revelar o rótulo. Termine com “Abra o verão”. Use uma trilha leve, legendas e voz feminina brasileira dizendo “Tem sol na lata. Tem laranja, toranja e aquele toque de borbulhas. Sola. Abra o verão.”</textarea></label>
+      <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
+    </div>
     <form id="orcamento" hidden>
       <div class="demo-input"><small>Pedido do cliente</small><p id="demo-order"></p></div>
       <div class="demo-fields">
