@@ -72,3 +72,26 @@ function enableRow(row) {
 }
 
 document.querySelectorAll('#conteudo :is(.lab-grid,.api-deck,.team-grid,.work-index ul,#soft-skills,#project-list)').forEach(enableRow);
+
+const guide = [...document.querySelectorAll('.chapter-index a')];
+const screens = guide.map(link => document.querySelector(link.hash));
+const header = document.querySelector('header.nav');
+const measure = new ResizeObserver(() => {
+  if (!header.querySelector('[aria-expanded="true"]')) {
+    document.documentElement.style.setProperty('--bar', header.offsetHeight + 'px');
+  }
+});
+measure.observe(header);
+
+function followScreen() {
+  const line = innerHeight * .45;
+  const index = screens.findIndex(screen => screen.getBoundingClientRect().bottom > line);
+  if (index < 0 || guide[index].hasAttribute('aria-current')) return;
+  guide.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll',followScreen,{passive:true});
+window.addEventListener('resize',followScreen);
+followScreen();

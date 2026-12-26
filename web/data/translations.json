@@ -2450,9 +2450,9 @@
     "pt-PT": "Validação de pagamentos"
   },
   "Colaboração": {
+    "pt-PT": "Colaboração",
     "en-US": "Collaboration",
-    "it-IT": "Collaborazione",
-    "pt-PT": "Colaboração"
+    "it-IT": "Collaborazione"
   },
   "Desenvolver em um projeto compartilhado, conectando as entregas técnicas à experiência educacional.": {
     "en-US": "Developing a shared project, connecting technical deliveries to the educational experience.",
@@ -5285,9 +5285,9 @@
     "pt-PT": "Método HTTP"
   },
   "Início": {
+    "pt-PT": "Início",
     "en-US": "Home",
-    "it-IT": "Home",
-    "pt-PT": "Início"
+    "it-IT": "Inizio"
   },
   "áreas": {
     "en-US": "areas",
@@ -5608,5 +5608,35 @@
     "pt-PT": "Seguinte",
     "en-US": "Next",
     "it-IT": "Avanti"
+  },
+  "Demonstrações": {
+    "pt-PT": "Demonstrações",
+    "en-US": "Demos",
+    "it-IT": "Dimostrazioni"
+  },
+  "Navegar pelas telas": {
+    "pt-PT": "Navegar pelos ecrãs",
+    "en-US": "Navigate sections",
+    "it-IT": "Naviga tra le sezioni"
+  },
+  "LABORATÓRIO ABERTO": {
+    "pt-PT": "LABORATÓRIO ABERTO",
+    "en-US": "OPEN LAB",
+    "it-IT": "LABORATORIO APERTO"
+  },
+  "POR DENTRO DO CÓDIGO": {
+    "pt-PT": "POR DENTRO DO CÓDIGO",
+    "en-US": "INSIDE THE CODE",
+    "it-IT": "DENTRO IL CODICE"
+  },
+  "QUEM CONSTRÓI": {
+    "pt-PT": "QUEM CONSTRÓI",
+    "en-US": "ABOUT ME",
+    "it-IT": "CHI SONO"
+  },
+  "Ver projetos": {
+    "pt-PT": "Ver projetos",
+    "en-US": "View projects",
+    "it-IT": "Vedi progetti"
   }
 }
