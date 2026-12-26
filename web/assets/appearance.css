@@ -185,3 +185,11 @@ header.nav .theme-switch:hover { border-color: var(--lime); }
   .portfolio header.nav .theme-switch span { width: 24px; }
   .portfolio .nav .language-picker { gap: 0; }
 }
+header.nav nav .account-link {
+  border: 1px solid var(--lime);
+  color: var(--lime);
+  border-radius: 24px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+header.nav nav .account-link:hover { background:var(--lime); color:var(--bg); }

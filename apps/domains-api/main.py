@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from config import Settings
+from library import download
 from models import Credentials, EmailInput, TokenInput, ResetInput, GoogleInput, CheckoutInput, split_domain
 from providers import Registrar, Payments, ProviderError
 from security import digest, password_hash, password_matches, issue_token, consume_token, send_account_mail
@@ -235,6 +236,11 @@ def create_app(settings=None, store=None, registrar=None, payments=None, worker=
         store.execute('DELETE FROM sessions WHERE token=?', (digest(request.cookies.get(COOKIE, '')),))
         response.delete_cookie(COOKIE, path=PREFIX)
         return {'message': 'Você saiu da conta.'}
+
+    @app.get(PREFIX + '/skills/{slug}/{format_name}')
+    def skill(request: Request, slug: str, format_name: str):
+        current_user(request)
+        return download(slug, format_name)
 
     @app.get(PREFIX + '/me')
     def me(request: Request):

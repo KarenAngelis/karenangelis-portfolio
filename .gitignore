@@ -19,3 +19,6 @@ stats.sqlite3
 *.sqlite3-shm
 *.sqlite3-wal
 __pycache__/
+
+# Account-only catalog (distributed separately)
+private-skills/

@@ -38,6 +38,7 @@ services:
         required: false
     volumes:
       - domains_data:/data
+      - ./private-skills:/skills:ro
   stats-api:
     build:
       context: .

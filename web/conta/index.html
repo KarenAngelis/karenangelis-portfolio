@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d19">
+  <meta name="referrer" content="strict-origin">
+  <meta name="robots" content="noindex">
+  <title>Minha conta · Skills de IA | Karen Angelis</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/appearance.css">
+  <link rel="stylesheet" href="conta.css">
+  <script src="/assets/appearance.js"></script>
+  <script type="module" src="conta.js"></script>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="/" aria-label="Karen Angelis, início">ka<span>✳</span></a>
+  <a class="back" href="/">Portfólio</a>
+  <button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button>
+</header>
+<main>
+  <section id="session" hidden>
+    <strong id="email"></strong><a href="/dominios/">Meus domínios</a><button id="logout">Sair</button>
+  </section>
+  <div class="layout">
+    <section class="catalog">
+      <p class="tag">Karen Angelis · Biblioteca de IA</p>
+      <h1>Minhas <em>skills</em></h1>
+      <p id="intro">Crie sua conta gratuita e baixe duas ferramentas para usar com Claude, Codex ou sua IA de preferência.</p>
+      <div class="cards">
+        <article data-slug="orcamento-inteligente">
+          <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M9 5h22l8 8v30H9z M30 5v10h9M15 17h8M15 25h17M15 33h10"/></svg>
+          <div><small>Comercial · Gratuita</small><h2>Orçamento Inteligente</h2>
+          <p>Transforme um pedido de WhatsApp em uma proposta com valores, pendências e resposta para o cliente.</p></div>
+        </article>
+        <article data-slug="analista-de-editais">
+          <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M18 40H8V6h28v12M14 14h15M14 21h8M35 35l8 8"/><circle cx="29" cy="29" r="9"/></svg>
+          <div><small>Licitações · Gratuita</small><h2>Analista de Editais</h2>
+          <p>Organize prazos e documentos por etapa, com referências para conferir cada exigência no edital.</p></div>
+        </article>
+      </div>
+      <details><summary>Como usar as skills?</summary>
+        <p><b>Claude</b> · Na área de Skills, escolha a opção de enviar uma skill e selecione o ZIP sem descompactar. A disponibilidade depende das configurações da sua conta.</p>
+        <p><b>Codex</b> · Extraia a pasta do ZIP dentro de <code>.agents/skills/</code> no projeto. O arquivo SKILL.md deve ficar dentro da pasta da skill.</p>
+        <p><b>ChatGPT, Gemini e outras IAs</b> · Abra o TXT, copie as instruções para uma conversa e acrescente o seu pedido.</p>
+        <p>Remova dados confidenciais antes de compartilhar informações com a IA. Confira os cálculos e as referências antes de usar o resultado.</p>
+      </details>
+    </section>
+    <section id="access" aria-labelledby="title">
+      <h2 id="title">Acesse sua conta</h2>
+      <div id="social" hidden><div id="google"></div><p>ou use seu e-mail</p></div>
+      <form id="auth" hidden>
+        <label id="mail">E-mail<input type="email" name="email" maxlength="254" required autocomplete="email" placeholder="voce@exemplo.com"></label>
+        <label id="pass">Senha<input type="password" name="password" required minlength="12" maxlength="128" autocomplete="current-password" placeholder="Mínimo de 12 caracteres"></label>
+        <button class="primary" id="submit">Entrar</button>
+      </form>
+      <div id="links" hidden>
+        <button data-mode="register">Criar conta gratuita</button>
+        <button data-mode="forgot">Esqueci minha senha</button>
+        <button data-mode="resend">Reenviar confirmação</button>
+        <button data-mode="login">Voltar para o login</button>
+      </div>
+      <p id="hint">Use a mesma conta da área de domínios.</p>
+    </section>
+  </div>
+  <p id="status" role="status" aria-live="polite">Verificando acesso…</p>
+  <noscript>Ative o JavaScript para acessar a biblioteca.</noscript>
+</main>
+</body></html>
