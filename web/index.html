@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css">
-<link rel="stylesheet" href="/assets/catalog.css"></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=demo1"><script type="module" src="/assets/catalog.js"></script></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav"><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -36,22 +36,97 @@
 <section id="skills-ia" aria-labelledby="skills-heading">
   <p class="eyebrow">Biblioteca de IA</p>
   <h2 id="skills-heading">Skills para o seu trabalho</h2>
-  <p class="catalog-lead">Experimente a edição Essencial grátis com sua conta. Use o ZIP no Claude ou Codex e o texto no ChatGPT, Gemini e outras IAs.</p>
+  <p class="catalog-lead">Uma skill dá instruções à sua IA para executar uma tarefa. Teste um exemplo aqui, sem cadastro.</p>
+  <div class="catalog-tools" hidden>
+    <div id="categories" role="group" aria-label="Filtrar por área"></div>
+    <label class="catalog-search">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" placeholder="Buscar uma skill" aria-label="Buscar por nome ou tarefa" maxlength="100">
+    </label>
+  </div>
   <div class="catalog-grid">
-    <article>
-      <div class="skill-label"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M9 5h22l8 8v30H9z M30 5v10h9M15 17h8M15 25h17M15 33h10"/></svg>Comercial</div>
-      <h3>Orçamento Inteligente</h3>
-      <p>Cole o pedido do WhatsApp e sua tabela de preços. A skill separa o que falta confirmar, calcula o subtotal e escreve a resposta ao cliente.</p>
-      <div class="skill-footer"><div>Versão completa<strong>R$ 29,90</strong></div><a class="button lime" href="/conta/?skill=orcamento-inteligente" aria-label="Saber mais sobre Orçamento Inteligente">Saber mais</a></div>
+    <article data-category="Comercial" data-terms="vendas proposta serviços preço margem orçamento whatsapp" data-example="orcamento">
+      <div class="sample" aria-hidden="true">
+        <div class="sample-sheet">
+          <small>Proposta de serviço</small>
+          <div>Instalação de ar-condicionado</div>
+          <div class="sample-line"><span>2 × R$ 350,00</span><b>R$ 700,00</b></div>
+        </div>
+      </div>
+      <div class="skill-copy">
+        <small>Comercial</small>
+        <h3>Orçamento Inteligente</h3>
+        <p>Transforme um pedido de WhatsApp e sua tabela de preços em uma proposta. Veja o subtotal, o que falta confirmar e uma resposta para o cliente.</p>
+        <div class="skill-pricing">Essencial grátis <span>Completa por <b>R$ 29,90</b></span></div>
+        <div class="skill-footer">
+          <button type="button" hidden aria-label="Testar exemplo de Orçamento Inteligente">Testar exemplo</button>
+          <a href="/conta/?skill=orcamento-inteligente" aria-label="Saber mais sobre Orçamento Inteligente">Saber mais</a>
+        </div>
+      </div>
     </article>
-    <article>
-      <div class="skill-label"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M18 40H8V6h28v12M14 14h15M14 21h8M35 35l8 8"/><circle cx="29" cy="29" r="9"/></svg>Licitações</div>
-      <h3>Analista de Editais</h3>
-      <p>Envie o edital e os anexos à sua IA. A skill organiza os prazos, lista os documentos exigidos e indica onde conferir cada regra.</p>
-      <div class="skill-footer"><div>Versão completa<strong>R$ 59,90</strong></div><a class="button lime" href="/conta/?skill=analista-de-editais" aria-label="Saber mais sobre Analista de Editais">Saber mais</a></div>
+    <article data-category="Licitações" data-terms="licitação edital documentos prazos lotes requisitos" data-example="edital">
+      <div class="sample" aria-hidden="true">
+        <div class="sample-sheet">
+          <small>Edital 08/2027 · Lote 2</small>
+          <div>Documentos para habilitação</div>
+          <div class="sample-line"><span>2 de 3 conferidos</span><b>1 pendente</b></div>
+        </div>
+      </div>
+      <div class="skill-copy">
+        <small>Licitações</small>
+        <h3>Analista de Editais</h3>
+        <p>Organize um edital e seus anexos em uma lista de prazos e documentos. Confira a fonte de cada exigência e identifique pendências por lote.</p>
+        <div class="skill-pricing">Essencial grátis <span>Completa por <b>R$ 59,90</b></span></div>
+        <div class="skill-footer">
+          <button type="button" hidden aria-label="Testar exemplo de Analista de Editais">Testar exemplo</button>
+          <a href="/conta/?skill=analista-de-editais" aria-label="Saber mais sobre Analista de Editais">Saber mais</a>
+        </div>
+      </div>
     </article>
   </div>
-  <p class="catalog-note">Acesse sua conta para comparar as versões. A compra da edição completa é única, pelo Mercado Pago.</p>
+  <p id="catalog-result" role="status"></p>
+  <button id="catalog-clear" type="button" hidden>Limpar filtros</button>
+  <div id="catalog-pages" hidden>
+    <button type="button">Anterior</button><span></span><button type="button">Próxima</button>
+  </div>
+  <p class="catalog-note">Em “Saber mais”, entre para baixar a edição gratuita ou comprar a completa pelo Mercado Pago. ZIP para Claude e Codex, TXT para outras IAs.</p>
+  <dialog id="skill-demo" aria-labelledby="demo-title" aria-describedby="demo-disclosure">
+    <div class="demo-header"><small>Exemplo interativo</small><button type="button" id="demo-close" autofocus>Fechar</button></div>
+    <h3 id="demo-title"></h3>
+    <p id="demo-disclosure">Simulação com dados fictícios, sem envio à IA. O resultado na sua IA pode variar.</p>
+    <form id="orcamento" hidden>
+      <div class="demo-input"><small>Pedido do cliente</small><p id="demo-order"></p></div>
+      <div class="demo-fields">
+        <label>Unidades<input name="quantity" type="number" value="2" min="1" max="99" required></label>
+        <label>Preço unitário (R$)<input name="price" inputmode="decimal" value="350,00" maxlength="10" required></label>
+      </div>
+      <label class="demo-option"><input type="checkbox" name="extra" checked> O cliente também pediu limpeza, sem preço definido</label>
+      <div class="demo-output" aria-live="polite" aria-atomic="true">
+        <small>Resposta sugerida · Essencial</small>
+        <strong id="demo-total"></strong><p id="demo-message"></p>
+      </div>
+      <p><b>Na edição completa</b>, compare até três propostas, calcule sua margem e prepare mensagens de acompanhamento.</p>
+    </form>
+    <form id="edital" hidden>
+      <div class="demo-input"><small>Trecho fictício · Edital 08/2027</small>
+        <p>Item 4. Enviar a proposta até 12/05/2027 às 9h, horário de Brasília.</p>
+        <p>Item 7. Apresentar contrato social, certidão municipal e atestado de 100 unidades para o lote 2 ou 75 para o lote 1.</p>
+      </div>
+      <div class="demo-fields">
+        <label>Lote<select name="lot"><option value="100">Lote 2</option><option value="75">Lote 1</option></select></label>
+        <label>Unidades no atestado<input type="number" name="units" value="80" min="0" max="99999" required></label>
+      </div>
+      <div class="demo-output" aria-live="polite" aria-atomic="true">
+        <small>Conferência por lote · Completa</small>
+        <strong id="demo-check"></strong>
+        <p>Prazo · 12/05/2027 às 9h de Brasília (item 4).</p>
+        <p>Contrato social e certidão municipal localizados no exemplo.</p>
+        <p id="demo-gap"></p>
+      </div>
+      <p><b>A edição gratuita</b> organiza prazos, documentos e fontes. A completa também compara lotes, analisa retificações e aponta riscos. Revise o edital antes de decidir.</p>
+    </form>
+    <div class="demo-footer"><button type="button" id="demo-reset">Restaurar exemplo</button><a id="demo-account" href="/conta/">Comparar versões na conta</a></div>
+  </dialog>
 </section>
 <section id="sites" aria-labelledby="work-heading">
  <div class="ka-heading"><h2 id="work-heading">Projetos selecionados</h2><a class="button ka-secondary" href="/laboratorio/#projetos">Ver todos os projetos</a></div>
