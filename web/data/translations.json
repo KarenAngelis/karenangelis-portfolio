@@ -5418,5 +5418,35 @@
     "en-US": "View live websites",
     "it-IT": "Vedi i siti pubblicati",
     "pt-PT": "Ver sites publicados"
+  },
+  "01 / NA WEB": {
+    "en-US": "01 / ON THE WEB",
+    "it-IT": "01 / SUL WEB",
+    "pt-PT": "01 / NA WEB"
+  },
+  "02 / LABORATÓRIO ABERTO": {
+    "en-US": "02 / OPEN LAB",
+    "it-IT": "02 / LABORATORIO APERTO",
+    "pt-PT": "02 / LABORATÓRIO ABERTO"
+  },
+  "Sites": {
+    "en-US": "Websites",
+    "it-IT": "Siti",
+    "pt-PT": "Sites"
+  },
+  "Sites que": {
+    "en-US": "Websites",
+    "it-IT": "Siti che ho",
+    "pt-PT": "Sites que"
+  },
+  "desenvolvi.": {
+    "en-US": "I built.",
+    "it-IT": "sviluppato.",
+    "pt-PT": "desenvolvi."
+  },
+  "Escolha um projeto para visitar o site.": {
+    "en-US": "Choose a project to visit its website.",
+    "it-IT": "Scegli un progetto per visitare il sito.",
+    "pt-PT": "Escolha um projeto para visitar o site."
   }
 }
