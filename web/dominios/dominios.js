@@ -159,6 +159,8 @@ function scheduleExpiry() {
 function renderResults() {
   scheduleExpiry();
   if (!state.items.length) return;
+  // Moving the summary back inside mobile results temporarily detaches its focused link.
+  const focused = summary.contains(document.activeElement) ? document.activeElement : null;
   results.replaceChildren(element('h2','Resultado da consulta'));
   for (const item of state.items) results.append(resultRow(item));
   if (!state.items.some(i=>i.available)) {
@@ -167,7 +169,7 @@ function renderResults() {
     if (!taken) results.append(action('Tentar novamente',()=>search(state.term)));
   }
   if (state.suggestions.length) {
-    results.append(element('h2','Outros nomes disponíveis'));
+    results.append(element('h2','Sugestões de nomes'));
     state.suggestions.forEach(item=>results.append(resultRow(item)));
   }
   if (state.note) results.append(element('p',state.note,'hint'));
@@ -181,6 +183,7 @@ function renderResults() {
   else if (offers.length) results.append(element('p','A consulta venceu. Verifique novamente para atualizar a disponibilidade e o preço.','hint'));
   else results.append(contact(state.term,'Pedir ajuda pelo WhatsApp'));
   positionSummary();
+  if (focused?.isConnected && document.activeElement!==focused) focused.focus({preventScroll:true});
 }
 async function alternatives() {
   if (state.loading) return;
@@ -193,14 +196,19 @@ async function alternatives() {
     if (id!==searchId) return;
     state.suggestions=data.suggestions || [];
     state.complete=!data.incomplete;
-    if (!state.suggestions.length) state.note=data.incomplete?'Não foi possível consultar todas as sugestões.':'Nenhuma outra opção foi confirmada. Experimente outro nome.';
+    if (data.incomplete) state.note=state.suggestions.length
+      ? 'Resultado parcial. Não foi possível conferir todas as sugestões.'
+      : 'Não foi possível consultar todas as sugestões.';
+    else if (!state.suggestions.length) state.note='Nenhuma outra opção foi confirmada. Experimente outro nome.';
   } catch (error) {
     if (id===searchId) state.note=error.message;
   } finally {
     if (id===searchId) {
       state.loading=false;
       renderResults();
-      results.querySelector('h2:nth-of-type(2)')?.scrollIntoView({block:'nearest'});
+      if (!state.selected && document.activeElement===document.body) {
+        results.querySelector('h2:nth-of-type(2)')?.scrollIntoView({block:'nearest'});
+      }
     }
   }
 }
@@ -288,7 +296,9 @@ $('#continue-button').addEventListener('click', () => {
   $('#registrant-section').scrollIntoView({behavior:'smooth'}); $('#registrant-form input').focus({preventScroll:true});
 });
 $('#account-button').addEventListener('click', () => { $('#auth-context').textContent = ''; openAccount(); });
+let authView=0;
 $('#auth-dialog').addEventListener('close',()=>{
+  authView++;
   $('#auth-form input[name=password]').value='';
   if (state.config?.email_ready) feedback('#auth-status','');
   googleStarted=false;
@@ -301,25 +311,46 @@ $('#auth-dialog').addEventListener('close',()=>{
   }
 });
 $('#close-auth').addEventListener('click', () => $('#auth-dialog').close());
-async function signedIn(user) {
+function signedIn(user, interactive=true) {
   state.user = user; $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
-  $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults(); await loadOrders();
-  if (state.selected && state.config.sales_ready) $('#registrant-section').scrollIntoView({behavior:'smooth'});
+  $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
+  $('#orders-status').textContent='Carregando pedidos…';
+  loadOrders();
+  if (interactive) {
+    const target=state.selected && state.config.sales_ready ? $('#registrant-section') : $('#my-domains');
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
 }
 $('#auth-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; const action = event.submitter?.value || 'login';
   const values = Object.fromEntries(new FormData(form)); busy(form, true); feedback('#auth-status', 'Aguarde…');
   try {
     const data = await post('/auth/' + action, values);
-    if (action === 'login') { form.reset(); await signedIn(data); } else feedback('#auth-status', data.message);
+    if (action === 'login') { form.reset(); signedIn(data); } else feedback('#auth-status', data.message);
   } catch (error) { feedback('#auth-status', error.message, true); }
   finally { busy(form, false); }
 });
 async function sendEmail(kind) {
   const email = $('#auth-form input[name=email]');
-  if (!email.reportValidity()) return;
-  try { const data = await post('/auth/email?kind=' + kind, {email:email.value}); feedback('#auth-status', data.message); }
-  catch (error) { feedback('#auth-status', error.message, true); }
+  if (email.readOnly || !email.reportValidity()) return;
+  const view=authView;
+  const form=email.form;
+  busy(form,true);
+  email.readOnly=true;
+  feedback('#auth-status','Solicitando o e-mail…');
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),15000);
+  try {
+    const data=await api('/auth/email?kind='+kind,{method:'POST',body:JSON.stringify({email:email.value}),signal:controller.signal});
+    if (view===authView) feedback('#auth-status',data.message);
+  } catch (error) {
+    const message=error.status ? error.message : 'Não foi possível confirmar o envio. Confira sua caixa de entrada antes de tentar novamente.';
+    if (view===authView) feedback('#auth-status',message,true);
+  } finally {
+    clearTimeout(timer);
+    email.readOnly=false;
+    busy(form,false);
+  }
 }
 $('#forgot-password').addEventListener('click', () => sendEmail('reset'));
 $('#resend-verification').addEventListener('click', () => sendEmail('verify'));
@@ -327,7 +358,17 @@ $('#reset-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; busy(form, true);
   try {
     const data = await post('/auth/reset', {token: state.resetToken, password: new FormData(form).get('password')});
-    feedback('#auth-status', data.message); state.resetToken = null; googleSetup(); form.reset(); form.hidden = true; $('#auth-form').hidden = false;
+    state.resetToken=null;
+    form.reset();
+    form.hidden=true;
+    if (state.user) {
+      // A reset invalidates sessions for the reset address only.
+      try { await timedGet('/me'); }
+      catch (error) { if (error.status===401) signOut(); }
+    }
+    feedback('#auth-status',data.message);
+    $('#auth-form').hidden=!state.config.email_ready;
+    googleSetup();
   } catch (error) { feedback('#auth-status', error.message, true); }
   finally { busy(form, false); }
 });
@@ -439,7 +480,7 @@ async function googleSetup() {
     $('#google-status').textContent='';
     $('#google-button').replaceChildren();
     google.accounts.id.initialize({client_id:state.config.google_client_id, nonce, callback: async ({credential}) => {
-      try { await signedIn(await post('/auth/google', {credential})); }
+      try { signedIn(await post('/auth/google', {credential})); }
       catch (error) {
         feedback('#auth-status',error.message+' Tente entrar novamente.',true);
         googleStarted=false;
@@ -473,7 +514,7 @@ async function loadStore(verifyToken) {
     if (!state.config.email_ready) {
       $('#auth-form').hidden = true; $('#auth-status').textContent = 'O acesso por e-mail está em preparação. Fale com Karen se precisar de ajuda.';
     }
-    try { await signedIn(await timedGet('/me')); } catch { /* Signed out is expected. */ }
+    try { signedIn(await timedGet('/me'),false); } catch { /* Signed out is expected. */ }
     $('#account-button').disabled=false;
     if (verifyToken) {
       $('#auth-dialog').showModal();

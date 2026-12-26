@@ -72,3 +72,6 @@
  #results .domain-summary .chosen-domain{font-size:18px}
  #results #assisted p{margin:12px 0;font-size:15px}
 }
+.domain-page #my-domains,.domain-page #buyer-email{overflow-wrap:anywhere}
+.domain-page .panel-heading>div,.domain-page .order-card{min-width:0;max-width:100%}
+.domain-page .orders-list{grid-template-columns:minmax(0,1fr)}
