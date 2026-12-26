@@ -10,6 +10,29 @@ const modes = {
 };
 let mode, token, config;
 let authenticated = false;
+const sessions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('ka-domain-account') : null;
+let accountEmail;
+let changingSession = false;
+function refreshSession() {
+  if (changingSession || mode==='reset' || !config) return;
+  changingSession=true;
+  $('#session').hidden=true;
+  $('.layout').hidden=true;
+  location.reload();
+}
+sessions?.addEventListener('message',refreshSession);
+async function checkAccount() {
+  if (!authenticated || changingSession) return false;
+  try {
+    const user=await api('me');
+    if (user.email===accountEmail) return true;
+    refreshSession();
+  } catch (error) {
+    if ([401,412].includes(error.code)) refreshSession();
+  }
+}
+document.addEventListener('visibilitychange',()=>{ if (!document.hidden) checkAccount(); });
+
 const query = new URLSearchParams(location.search);
 const cards = [...document.querySelectorAll('article[data-slug]')];
 let choice = query.get('skill');
@@ -26,12 +49,23 @@ if (selected) {
 
 async function api(path, body, file = false) {
   let response;
+  const timeout=new AbortController();
+  const timer=setTimeout(()=>timeout.abort(),body?30000:15000);
   try {
-    response = await fetch('/api/domains/' + path, body ? {
-      signal:AbortSignal.timeout(30000), method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
-    } : {cache:'no-store', signal:AbortSignal.timeout(15000)});
+    const headers=authenticated ? {'X-Account-Email':encodeURIComponent(accountEmail)} : {};
+    const options={headers,cache:'no-store',signal:timeout.signal};
+    if (body) {
+      headers['Content-Type']='application/json';
+      options.method='POST';
+      options.body=JSON.stringify(body);
+    }
+    response=await fetch('/api/domains/'+path,options);
   } catch {
     throw new Error('Sem conexão com o servidor. Verifique a internet e tente novamente.');
+  } finally { clearTimeout(timer); }
+  if (authenticated && [401,412].includes(response.status)) {
+    refreshSession();
+    throw new Error('Sua sessão mudou. Atualizando a biblioteca…');
   }
   if (file && response.ok) return response.blob();
   const data = await response.json().catch(() => null);
@@ -45,6 +79,7 @@ async function api(path, body, file = false) {
 
 function show(next, message = '') {
   mode = next;
+  if (next!=='reset') token=undefined;
   $('#title').textContent = modes[next][0];
   $('#submit').textContent = modes[next][1];
   form.hidden = $('#links').hidden = false;
@@ -88,6 +123,7 @@ form.onsubmit = event => {
   if (action === 'reset') body.token = token;
   busy($('#submit'), async () => {
     const data = await api('auth/' + modes[action][2], body);
+    if (action === 'login' || action === 'reset') sessions?.postMessage('changed');
     if (action === 'login') return signedIn(data);
     show('login', data.message);
   });
@@ -96,6 +132,7 @@ form.onsubmit = event => {
 async function signedIn(user) {
   if (authenticated) return;
   authenticated = true;
+  accountEmail=user.email;
   try { localStorage.removeItem('ka-skill'); } catch {}
   form.reset();
   $('#access').hidden = true;
@@ -104,7 +141,7 @@ async function signedIn(user) {
   $('#intro').textContent = 'Use o ZIP no Claude ou Codex, ou o TXT em outra IA. As edições Essenciais são gratuitas.';
   $('#session').after(status);
   status.textContent = '';
-for (const card of cards) {
+  for (const card of cards) {
     card.lastElementChild.append(downloads(card, false));
   }
   try {
@@ -174,6 +211,9 @@ function renderOffer(card, product) {
       const {url} = await api('library/' + slug + '/buy', {});
       const target = new URL(url);
       if (target.origin !== 'https://www.mercadopago.com.br') throw new Error('Checkout indisponível.');
+      if (!await checkAccount() || changingSession) {
+        throw new Error('Não foi possível confirmar a conta. Confira sua biblioteca antes de tentar novamente.');
+      }
       location.assign(target.href);
     });
     box.append(terms, button);
@@ -210,6 +250,7 @@ async function download(slug, format, paid) {
 
 $('#logout').onclick = () => busy($('#logout'), async () => {
   await api('auth/logout', {});
+  sessions?.postMessage('changed');
   location.reload();
 });
 
@@ -227,7 +268,11 @@ async function googleLogin() {
     const {nonce} = await api('auth/google/nonce', {});
     google.accounts.id.initialize({client_id:config.google_client_id, nonce,
       callback: async ({credential}) => {
-        try { signedIn(await api('auth/google', {credential})); }
+        try {
+          const user=await api('auth/google',{credential});
+          sessions?.postMessage('changed');
+          await signedIn(user);
+        }
         catch (error) { status.textContent = error.message + ' Para tentar com Google de novo, atualize a página.'; }
       }
     });
@@ -238,9 +283,10 @@ async function googleLogin() {
   }
 }
 
+const params = new URLSearchParams(location.hash.slice(1));
+const originalHash=location.hash;
+if (originalHash) history.replaceState(null, '', location.pathname + location.search);
 async function start() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   $('#access').append(status);
   config = await api('config');
   if (params.has('reset')) {
@@ -259,4 +305,21 @@ async function start() {
   googleLogin();
 }
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-start().catch(error => show('login', error.message));
+async function connect() {
+  status.textContent='Verificando acesso…';
+  try { await start(); }
+  catch (error) {
+    status.textContent=error.message+' ';
+    const retry=document.createElement('button');
+    retry.type='button';
+    retry.textContent='Tentar novamente';
+    retry.onclick=connect;
+    status.append(retry);
+  }
+}
+window.addEventListener('hashchange',()=>{
+  if (/^#(verify|reset)=/.test(location.hash)) location.reload();
+});
+if (location.hostname==='www.karenangelis.com') {
+  location.replace('https://karenangelis.com'+location.pathname+location.search+originalHash);
+} else connect();

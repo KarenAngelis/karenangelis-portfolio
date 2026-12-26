@@ -5,7 +5,7 @@ import zipfile
 from urllib.request import urlopen
 
 base = "https://karenangelis.com"
-for path, marker in [("/", "Ideias ganham"), ("/demos/trends/", "Buscar notícias"), ("/app/?version=kotlin", "app-root")]:
+for path, marker in [("/", "Skills para o seu trabalho"), ("/demos/trends/", "Buscar notícias"), ("/app/?version=kotlin", "app-root")]:
     with urlopen(base + path, timeout=20) as response:
         text = response.read().decode()
         assert response.status == 200 and marker in text, path
@@ -28,10 +28,10 @@ assert profile["education"][0]["title"] == "Análise e Desenvolvimento de Sistem
 assert profile["whatsapp"] == "https://wa.me/5547997336808"
 with urlopen(base, timeout=20) as response:
     home = response.read().decode()
-    assert "Linguagens e bases" in home and "JavaScript" in home and "scenario-chooser" in home and "https://wa.me/5547997336808" in home
-    for technology in ["Python", "JavaScript", "TypeScript", "Dart", "Kotlin", "Go", "SQL", "HTML", "CSS", "React", "Next.js", "FastAPI", "Flutter", "Spring Boot", "Express", "Node.js", "PostgreSQL", "Docker", "Kubernetes / Rancher", "VPS", "CI/CD"]:
-        assert technology in home, technology
-print("OK skills + infrastructure + dynamic UI + WhatsApp")
+    for marker in ('id="ka-title"', 'id="skills-ia"', 'id="sites"', 'id="contato"', '/laboratorio/', '/dominios/', '/conta/'):
+        assert marker in home, marker
+    assert home.count('data-example=') >= 16
+print("OK home + catalog + navigation")
 with urlopen(base + "/api/news?geo=BR&q=Python&limit=2", timeout=20) as response:
     news = json.load(response)
     assert news["mode"] == "news" and news["query"] == "Python"
@@ -50,5 +50,5 @@ for entry in career:
             assert len(response.read()) > 100
 print("OK 8 career pages + official logos")
 with urlopen("https://www.karenangelis.com", timeout=20) as response:
-    assert "Ideias ganham" in response.read().decode()
+    assert "Skills para o seu trabalho" in response.read().decode()
 print("OK www + TLS")

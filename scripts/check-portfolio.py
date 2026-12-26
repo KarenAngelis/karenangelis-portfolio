@@ -1,0 +1,176 @@
+"""Browser regressions using Chrome, Python Playwright and a temporary local server."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import threading
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+
+
+class StaticSite(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(WEB), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+
+def catalog(page, base):
+    page.goto(base)
+    search = page.locator("#skills-ia input[type=search]")
+    search.fill("orcamento")
+    page.locator("#catalog-clear").click()
+    expect(search).to_have_value("")
+    page.locator("#catalog-pages button").last.click()
+    first = page.locator("article[data-example]:visible").first.get_attribute("data-example")
+    page.set_viewport_size({"width": 390, "height": 844})
+    expect(page.locator(f'article[data-example="{first}"]')).to_be_visible()
+    page.locator("#catalog-pages button").first.click()
+    page.locator("#catalog-pages button").first.click()
+    seen = set()
+    while True:
+        for card in page.locator("article[data-example]:visible").all():
+            key = card.get_attribute("data-example")
+            card.locator(".skill-footer button").first.click()
+            expect(page.locator("#skill-demo")).to_be_visible()
+            expect(page.locator("#" + key)).to_be_visible()
+            assert page.locator("#demo-account").get_attribute("href").endswith(
+                card.locator(".skill-footer a:not(.edit-link)").get_attribute("href"))
+            page.locator("#demo-close").click()
+            seen.add(key)
+        more = page.locator("#catalog-pages button").last
+        if more.is_disabled():
+            break
+        more.click()
+    assert len(seen) == page.locator("article[data-example]").count()
+    print("catalog", len(seen))
+
+
+def sessions(context, base):
+    account, domains = context.new_page(), context.new_page()
+    active = True
+    unavailable = True
+
+    def respond(route):
+        nonlocal active
+        key = route.request.url.split("/")[-1]
+        if key == "config":
+            if unavailable:
+                return route.abort()
+            return route.fulfill(json=dict(search_ready=True, sales_ready=False,
+                                           email_ready=True, tlds=["com"]))
+        if key == "me" and active:
+            return route.fulfill(json=dict(email="test@example.org"))
+        if key == "logout":
+            active = False
+            return route.fulfill(json={})
+        if key == "orders":
+            return route.fulfill(json=dict(orders=[]))
+        if key == "library":
+            assert route.request.headers["x-account-email"] == "test%40example.org"
+            return route.fulfill(json={})
+        return route.fulfill(status=401, json={})
+
+    context.route("**/api/domains/**", respond)
+    account.goto(base + "conta/?skill=caneca-3d")
+    expect(account.locator("#status button")).to_be_visible()
+    unavailable = False
+    account.locator("#status button").click()
+    expect(account.locator(".selected")).to_have_attribute("data-slug", "caneca-3d")
+    domains.goto(base + "dominios/")
+    domains.locator("#logout").click()
+    expect(account.locator("#submit")).to_be_visible()
+    expect(account.locator("#session")).to_be_hidden()
+    expect(account.locator(".actions")).to_have_count(0)
+    print("sessions OK")
+
+
+def news(page, base):
+    calls = []
+
+    def respond(route):
+        calls.append(route.request.url)
+        if len(calls) == 1:
+            return route.abort()
+        route.fulfill(json=dict(items=[dict(title="Teste", publisher="Exemplo")]))
+
+    page.route("**/api/news?*", respond)
+    page.goto(base + "demos/trends/")
+    page.fill("#topic", "Python")
+    page.click("#load")
+    page.click("#retry-search")
+    expect(page.locator(".result-card")).to_contain_text("Teste")
+    expect(page.locator("#retry-search")).to_be_hidden()
+    assert len(calls) == 2 and calls[0] == calls[1]
+    print("news OK")
+
+
+def dashboard(page, base):
+    pending = []
+    requests = []
+
+    def respond(route):
+        days = int(route.request.url.split("=")[-1])
+        requests.append(days)
+        if days == 30:
+            pending.append(route)
+            return
+        if days == 90 and requests.count(90) == 1:
+            return route.abort()
+        totals = dict(views=days, visitors=1, clicks=0)
+        route.fulfill(json=dict(totals=totals, daily=[dict(day="2026-01-01", **totals)],
+                                clicks=[], pages=[], referrers=[], languages=[], devices=[]))
+
+    page.route("**/api/stats/summary?*", respond)
+    with page.expect_request("**/api/stats/summary?days=30"):
+        page.goto(base + "painel/")
+    page.select_option("#panel-days", "7")
+    expect(page.locator("#total-views")).to_have_text("7")
+    pending.pop().abort()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.wait_for_timeout(450)
+    expect(page.locator("#panel-error")).to_be_hidden()
+    assert requests == [30, 7], requests
+    page.select_option("#panel-days", "90")
+    expect(page.locator("#panel-retry")).to_be_visible()
+    expect(page.locator("#panel-data")).to_be_hidden()
+    page.locator("#panel-retry").click()
+    expect(page.locator("#total-views")).to_have_text("90")
+    print("dashboard OK")
+
+
+def offline(browser, base):
+    context = browser.new_context()
+    page = context.new_page()
+    page.goto(base + "app/?version=kotlin", wait_until="domcontentloaded")
+    page.wait_for_function("!document.querySelector('#splash')", timeout=45000)
+    page.wait_for_function("""async () => {
+        const keys = await (await caches.open('resume-app-v2')).keys();
+        return keys.filter(r => r.url.endsWith('.wasm')).length >= 2;
+    }""")
+    context.set_offline(True)
+    page.reload(wait_until="domcontentloaded")
+    page.wait_for_function("document.querySelector('#app-root')?.shadowRoot?.querySelector('canvas')")
+    context.close()
+    print("offline OK")
+
+
+if __name__ == "__main__":
+    with ThreadingHTTPServer(("127.0.0.1", 0), StaticSite) as server, sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
+        url = f"http://127.0.0.1:{server.server_port}/"
+        try:
+            context = browser.new_context(reduced_motion="reduce")
+            context.set_default_timeout(7000)
+            context.route("https://**/*", lambda route: route.abort())
+            catalog(context.new_page(), url)
+            news(context.new_page(), url)
+            dashboard(context.new_page(), url)
+            sessions(context, url)
+            offline(browser, url)
+        finally:
+            browser.close()
+            server.shutdown()

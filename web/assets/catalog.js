@@ -32,7 +32,7 @@ function filter() {
   for (const button of categories.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === area));
   }
-  clear.hidden = matches.length > 0;
+  clear.hidden = !area && !search.value;
   result.textContent = matches.length === 0 ? 'Nenhuma skill encontrada. Tente outra palavra ou categoria.'
     : area || search.value ? (matches.length === 1 ? '1 skill encontrada' : matches.length + ' skills encontradas') : '';
   pages.hidden = count < 2;
@@ -72,7 +72,11 @@ pages.onclick = event => {
   find('.catalog-grid article:not([hidden]) :is(button:not([hidden]),a)').focus({preventScroll:true});
   find('.catalog-tools').scrollIntoView({block:'start'});
 };
-compact.addEventListener('change', () => { page = 0; filter(); });
+compact.addEventListener('change', () => {
+  // Keep the first visible item in view when the number of cards per page changes.
+  page = compact.matches ? page * 2 : Math.floor(page / 2);
+  filter();
+});
 window.addEventListener('portfolio-language',filter);
 find('.catalog-tools').hidden = false;
 filter();
