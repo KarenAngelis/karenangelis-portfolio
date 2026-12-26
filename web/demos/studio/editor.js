@@ -78,7 +78,7 @@ function update() {
     frame(canvas,invite,colors(),words(),+time.value);
   } else {
     $('h1').textContent=brand;
-    $('h1').style.fontSize='min('+Math.min(10,125/brand.length)+'cqw,12cqh)';
+    $('h1').style.fontSize='min('+Math.min(10,125/brand.length)+'cqw,64px)';
     $('#line').textContent=detail;
     render?.(brand,colors(),+angle.value);
   }

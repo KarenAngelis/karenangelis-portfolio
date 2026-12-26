@@ -8,7 +8,7 @@ nav a,button{font:600 14px Arial;color:inherit;text-decoration:none;background:t
 [aria-current],#save{background:#bef9df;color:#131423;border-color:transparent}
 button:hover,nav a:hover{border-color:#bef9df}
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;margin:0 4vw;border:1px solid #393845;border-radius:28px;overflow:hidden;background:#1d1c27}
-.stage{position:relative;min-height:560px;background:radial-gradient(ellipse at 40% 38%,var(--light),var(--bg));color:var(--ink);overflow:hidden;container-type:size}
+.stage{position:relative;min-height:560px;background:radial-gradient(ellipse at 40% 38%,var(--light),var(--bg));color:var(--ink);overflow:hidden;container-type:inline-size}
 #brand{position:absolute;top:6%;width:100%;text-align:center;pointer-events:none;padding:0 4%}
 h1,h2{margin:0;line-height:1.1;letter-spacing:-.045em;overflow-wrap:anywhere}
 h1{font:bold 10cqw/1.1 Arial}
