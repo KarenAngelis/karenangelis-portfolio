@@ -5408,5 +5408,15 @@
     "en-US": "Explore business services",
     "it-IT": "Scopri i servizi per le imprese",
     "pt-PT": "Ver serviços para empresas"
+  },
+  "Desenvolvo sites, aplicativos e APIs. Explore meus projetos ou teste o código aqui mesmo.": {
+    "en-US": "I build websites, apps and APIs. Explore my projects or try the code right here.",
+    "it-IT": "Sviluppo siti, app e API. Esplora i miei progetti o prova il codice qui.",
+    "pt-PT": "Desenvolvo sites, aplicações e APIs. Explore os meus projetos ou teste o código aqui mesmo."
+  },
+  "Ver sites publicados": {
+    "en-US": "View live websites",
+    "it-IT": "Vedi i siti pubblicati",
+    "pt-PT": "Ver sites publicados"
   }
 }
