@@ -101,8 +101,18 @@ def confirm(store, payments, settings, payment_id, user_id=None, reference=None)
     if status not in {'approved','authorized','pending','in_process','in_mediation','rejected',
                       'cancelled','refunded','charged_back'}:
         raise HTTPException(400, 'Estado de pagamento inválido.')
-    if data.get('transaction_amount_refunded'):
+    try:
+        cents = Decimal(str(data.get('transaction_amount_refunded') or 0)) * 100
+        if not 0 <= cents <= order['amount'] or cents != cents.to_integral_value():
+            raise ValueError()
+    except (InvalidOperation, ValueError):
+        raise HTTPException(400, 'Valor de devolução inválido.') from None
+    if cents == order['amount'] and status != 'charged_back':
         status = 'refunded'
+    elif status == 'refunded' and cents:
+        status = 'approved'  # A partial return preserves the license.
+    if status in ('refunded','charged_back'):
+        cents = order['amount']
     now = int(time.time())
     with store.connection() as db:
         db.execute('BEGIN IMMEDIATE')
@@ -112,6 +122,12 @@ def confirm(store, payments, settings, payment_id, user_id=None, reference=None)
             AND NOT (status IN ('approved','in_mediation') AND excluded.status IN
                 ('pending','authorized','in_process','cancelled','rejected'))""",
             (payment_id, order['id'], status, now))
+        if cents:
+            changed = db.execute('''INSERT INTO skill_refunds VALUES(?,?)
+                ON CONFLICT(payment_id) DO UPDATE SET cents=excluded.cents
+                WHERE excluded.cents > skill_refunds.cents''', (payment_id, int(cents)))
+            if changed.rowcount:
+                db.execute('UPDATE skill_payments SET updated=? WHERE payment_id=?', (now,payment_id))
         # An access right follows the strongest remaining payment, even after a duplicate refund.
         best = db.execute("""SELECT * FROM skill_payments WHERE order_id=? ORDER BY
             CASE WHEN status='approved' THEN 0 WHEN status='in_mediation' THEN 1
@@ -135,7 +151,7 @@ def reconcile(store, payments, settings, uid, slug):
         store.execute('DELETE FROM skill_checks WHERE order_id=? AND payment_id=?',
                       (check['order_id'], check['payment_id']))
     for row in store.all("""SELECT * FROM skill_orders WHERE user_id=? AND slug=?
-            AND status IN ('open','pending','in_process','authorized','in_mediation','rejected','cancelled','creating')
+            AND status IN ('expired','open','pending','in_process','authorized','in_mediation','rejected','cancelled','creating')
             ORDER BY created""", (uid, slug)):
         age = int(time.time()) - row['created']
         if row['status'] == 'creating' and age < TTL:
@@ -169,6 +185,8 @@ def register(app, store, settings, payments, current_user, limit):
 
     store.execute("""CREATE TABLE IF NOT EXISTS skill_payments(
         payment_id TEXT PRIMARY KEY,order_id TEXT REFERENCES skill_orders(id),status TEXT,updated INTEGER)""")
+    store.execute('''CREATE TABLE IF NOT EXISTS skill_refunds(
+        payment_id TEXT PRIMARY KEY REFERENCES skill_payments(payment_id), cents INTEGER NOT NULL)''')
     store.execute('CREATE INDEX IF NOT EXISTS skill_attempts ON skill_payments(order_id)')
     store.execute("""INSERT OR IGNORE INTO skill_payments SELECT payment_id,id,status,created
                      FROM skill_orders WHERE payment_id IS NOT NULL""")
@@ -184,6 +202,18 @@ def register(app, store, settings, payments, current_user, limit):
         for slug, (_, price) in PRODUCTS.items():
             rows = store.all("""SELECT id,amount,created,status,payment_id FROM skill_orders
                 WHERE user_id=? AND slug=? ORDER BY created DESC,rowid DESC""", (uid, slug))
+            attempts = {}
+            for payment in store.all('''SELECT p.order_id,p.payment_id,p.status,p.updated,
+                    CASE WHEN p.status IN ('refunded','charged_back') THEN o.amount
+                         ELSE coalesce(r.cents,0) END refunded
+                    FROM skill_payments p JOIN skill_orders o ON o.id=p.order_id
+                    LEFT JOIN skill_refunds r ON r.payment_id=p.payment_id
+                    WHERE o.user_id=? AND o.slug=? ORDER BY p.updated DESC''', (uid,slug)):
+                attempts.setdefault(payment.pop('order_id'), []).append(payment)
+            approvals = sum(p['status']=='approved' for group in attempts.values() for p in group)
+            for row in rows:
+                row['payments'] = attempts.get(row['id'], [])
+                row['duplicate'] = approvals > 1 and row['status']=='approved'
             needs_check = any(row['status'] in ('open','creating') and row['created'] <= time.time()-TTL for row in rows)
             for row in rows:
                 if row['status'] in ('open','creating') and row['created'] <= time.time()-TTL:

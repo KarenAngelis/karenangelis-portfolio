@@ -32,7 +32,7 @@ function issues(r){
 }
 const pending=r=>['pending','authorized','in_process','in_mediation'].includes(r.payment);
 const approved=r=>r.payment==='approved';
-const refunded=r=>['refunded','charged_back'].includes(r.payment);
+const refunded=r=>r.refunded>0;
 const match={'Conferir':issues,'Aprovados':approved,'Pendentes':pending,'Devoluções':refunded,'Renovações':validity};
 function render(){
   const q=$('#find').value.trim().toLowerCase();
@@ -42,21 +42,38 @@ function render(){
       (!$('#to').value||day<=$('#to').value) && (!$('#queue').value||match[$('#queue').value](r)) &&
       [r.id,r.item,r.title,r.email,r.payment_id].join(' ').toLowerCase().includes(q);
   });
-  const sum=fn=>brl(data.filter(fn).reduce((n,r)=>n+r.amount,0));
+  const sum=fn=>brl(data.filter(fn).reduce((n,r)=>n+(fn===refunded?r.refunded:r.amount),0));
   $('.metrics').replaceChildren();
   for(const [title,n] of [['Aprovados',sum(approved)],['Em análise ou disputa',sum(pending)],['Devoluções',sum(refunded)],['Pedidos a conferir',new Set(data.filter(issues).map(r=>r.id)).size]]){
     const el=node('div',title);
     el.append(node('strong',n));
     $('.metrics').append(el);
   }
-  $('#count').textContent=new Set(data.map(r=>r.id)).size+' pedidos · '+data.length+' registros';
+  const renewals=$('#queue').value==='Renovações';
+  const groups=new Map();
+  for(const row of data){
+    const key=row.kind+'-'+row.id;
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(row);
+  }
+  $('#count').textContent=groups.size+' pedidos · '+data.length+' registros';
   $('#ledger').replaceChildren();
   const forms=new Set();
-  for(const r of data){
+  for(const r of renewals ? Array.from(groups.values(),group=>group[0]) : data){
     const el=node('article','');
     el.append(node('small',r.kind+' · '+date(r.updated||r.created)),node('h2',r.title||r.item),node('p',r.email),
-      node('p','Pedido '+r.id+' · '+(validity(r)||label(r.status))),
-      node('p',(r.payment?label(r.payment):'Sem pagamento')+' · '+brl(r.amount)+' · '+(r.payment_id||'Sem referência financeira')));
+      node('p','Pedido '+r.id+' · '+(validity(r)||label(r.status))));
+    if(renewals){
+      const history=node('details','');
+      history.append(node('summary','Histórico do domínio'));
+      for(const entry of groups.get(r.kind+'-'+r.id)){
+        history.append(node('p',date(entry.updated||entry.created)+' · '+label(entry.payment)+' · '+brl(entry.amount)+' · '+(entry.payment_id||'Sem referência')));
+      }
+      el.append(history);
+    }else{
+      el.append(node('p',(r.payment?label(r.payment):'Sem pagamento')+' · '+brl(r.amount)+' · '+(r.payment_id||'Sem referência financeira')));
+      if(r.refunded)el.append(node('p','Devolvido '+brl(r.refunded)+' · Saldo '+brl(r.amount-r.refunded)));
+    }
     if(r.expires) el.append(node('p','Validade '+new Date(r.expires*1000).toLocaleDateString('pt-BR',{timeZone:'UTC'})));
     if(issues(r))el.append(node('small',issues(r)));
     if(r.kind==='Assistido' && !forms.has(r.id)){

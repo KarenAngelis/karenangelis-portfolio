@@ -82,15 +82,19 @@ def register(app, store, current_user, limit):
         admin(request)
         rows = store.all("""SELECT t.*,u.email FROM (
           SELECT 'Skill' kind,o.user_id,o.id,o.slug item,o.created,o.amount,o.status,NULL expires,
-             p.payment_id,p.status payment,p.updated FROM skill_orders o LEFT JOIN skill_payments p ON p.order_id=o.id
+             p.payment_id,p.status payment,p.updated,coalesce(r.cents,0) refunded
+             FROM skill_orders o LEFT JOIN skill_payments p ON p.order_id=o.id
+             LEFT JOIN skill_refunds r ON r.payment_id=p.payment_id
           UNION ALL SELECT 'Domínio',o.user_id,o.id,o.domain,o.created,o.amount,o.status,o.expires,
-             p.payment_id,p.status,p.updated FROM orders o LEFT JOIN payment_events p ON p.order_id=o.id
+             p.payment_id,p.status,p.updated,0 FROM orders o LEFT JOIN payment_events p ON p.order_id=o.id
           UNION ALL SELECT 'Assistido',o.user_id,o.id,o.domain,o.created,coalesce(p.amount,0),o.status,o.expires,
-             p.reference,CASE WHEN p.action IN ('paid','renewed') THEN 'approved' ELSE p.action END,p.created
+             p.reference,CASE WHEN p.action IN ('paid','renewed') THEN 'approved' ELSE p.action END,p.created,0
              FROM assisted o LEFT JOIN receipts p ON p.order_id=o.id
         ) t JOIN users u ON u.id=t.user_id ORDER BY coalesce(t.updated,t.created) DESC""")
         seen = {}
         for row in rows:
+            if row['payment'] in ('refunded','charged_back'):
+                row['refunded'] = row['amount']
             if row['kind']=='Skill':
                 row['title'] = PRODUCTS.get(row['item'], (row['item'],))[0]
             if row['kind']=='Skill' and row['payment']=='approved':

@@ -1,0 +1,80 @@
+"""Run from the repository root with Chrome, Playwright and domains-api dependencies."""
+import sys,tempfile,threading,time
+from pathlib import Path
+sys.path.insert(0,str(Path('apps/domains-api').resolve()))
+import main,library,uvicorn
+from security import digest
+from fastapi.staticfiles import StaticFiles
+from playwright.sync_api import sync_playwright,expect
+
+tmp=tempfile.TemporaryDirectory()
+library.ROOT=Path(tmp.name)
+base='http://127.0.0.1:8859'
+app=main.create_app(main.Settings(db=tmp.name+'/db',origin=base),worker=False)
+db=app.state.store
+now=int(time.time())
+for u in ['owner','client']:
+    db.execute('INSERT INTO users(id,email,verified) VALUES(?,?,1)',(u,u+'@example.org'))
+    db.execute('INSERT INTO sessions VALUES(?,?,?)',(digest(u),u,now+3600))
+db.execute("INSERT INTO managers VALUES('owner')")
+for i,(slug,amount) in enumerate([('orcamento-inteligente',2990),('analista-de-editais',5990)]):
+    db.execute("INSERT INTO skill_orders VALUES(?, 'owner',?,?,?,'approved',NULL,?)",('k'*31+str(i),slug,amount,now,str(i)))
+    db.execute("INSERT INTO skill_payments VALUES(?,?,'approved',?)",(str(i),'k'*31+str(i),now))
+db.execute("INSERT INTO assisted VALUES('old','owner','example.com','active',?,2000,?)",(now-86400,now-100))
+db.execute("INSERT INTO assisted VALUES('new','owner','request.com.br','requested',?,0,NULL)",(now,))
+db.execute("INSERT INTO orders(id,user_id,domain,amount,renewal,registrant,status,created,updated,idempotency,checkout_url) VALUES('abc','owner','test.com',9000,9100,'{}','awaiting_payment',?,?,1,'https://www.mercadopago.com.br/')",(now-1840,now))
+db.execute("INSERT INTO payment_events VALUES('345','abc','rejected',?)",(now,))
+app.mount('/',StaticFiles(directory='web',html=True))
+threading.Thread(target=uvicorn.run,args=(app,),kwargs=dict(host='127.0.0.1',port=8859,log_level='error'),daemon=True).start()
+with sync_playwright() as p:
+    browser=p.chromium.launch(channel='chrome',headless=True)
+    db.execute("insert into skill_payments values('999',?,'approved',?)",('k'*31+'0',now))
+    db.execute("update assisted set status='active',amount=6000,expires=? where id='new'",(now+864000,))
+    for i,action in enumerate(['paid','active','renewed']):
+        db.execute("insert into receipts values(?, 'new','owner',?,?,?,?)",('rec'+str(i),action,0 if i==1 else 3000,now+864000,now+i))
+    db.execute("insert into skill_refunds values('0',500)")
+    for w in [390,1366,320]:
+        ctx=browser.new_context(viewport={'width':w,'height':830},is_mobile=w<500,has_touch=w<500)
+        ctx.add_cookies([dict(name='ka_domain_session',value='owner',url=base)])
+        page=ctx.new_page()
+        page.set_default_timeout(9000)
+        page.route('https://**/*',lambda r:r.abort())
+        page.goto(base+'/gestao/')
+        page.wait_for_selector('#ledger article')
+        expect(page.locator('.metrics')).to_contain_text('5,00')
+        expect(page.locator('#ledger')).to_contain_text('24,90')
+        page.select_option('#queue','Renovações')
+        expect(page.locator('#ledger article')).to_have_count(2)
+        expect(page.locator('#ledger summary:text("Histórico do domínio")')).to_have_count(2)
+        page.goto(base+'/conta/')
+        page.wait_for_selector('.offer button')
+        page.click('#history')
+        expect(page.locator('#records')).to_contain_text('Pagamento 999')
+        expect(page.locator('#records')).to_contain_text('24,90')
+        expect(page.locator('#records')).to_contain_text('duplicada')
+        page.click('[data-view=free]')
+        page.goto(base+'/dominios/#my-domains')
+        page.wait_for_selector('#domain-filter')
+        page.fill('#domain-filter','nonexistent')
+        expect(page.locator('#no-orders-found')).to_be_visible()
+        page.click('#clear-filter')
+        expect(page.locator('.order-card:visible')).to_have_count(3)
+        page.fill('#domain-filter','abc')
+        expect(page.locator('.order-card:visible')).to_have_count(1)
+        page.goto(base+'/conta/')
+        page.route('**/api/domains/library',lambda route:route.fulfill(status=503,json={'detail':'Offline'}))
+        page.reload()
+        page.wait_for_selector('#intro button')
+        page.click('#purchased')
+        expect(page.locator('#empty')).to_be_hidden()
+        expect(page.locator('#purchased strong')).not_to_have_text('0')
+        page.unroute('**/api/domains/library')
+        page.route('**/api/domains/library',lambda route:route.fulfill(json={slug:dict(price=2990 if slug.startswith('orc') else 5990,available=True,started=slug.startswith('orc'),orders=[],owned=False) for slug in ('orcamento-inteligente','analista-de-editais')}))
+        page.route('**/api/domains/library/confirm?*',lambda route:route.fulfill(status=503,json={'detail':'offline'}))
+        page.goto(base+'/conta/?skill=orcamento-inteligente&pedido=teste&payment_id=123')
+        page.wait_for_selector('.offer')
+        expect(page.locator('[data-slug=analista-de-editais] .offer .primary')).to_be_visible()
+        expect(page.locator('[data-slug=orcamento-inteligente] .offer .primary')).to_have_count(0)
+        print(w, 'OK')
+        ctx.close()
+    browser.close()

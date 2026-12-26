@@ -170,6 +170,7 @@ async function signedIn(user) {
   if (!uncertain && query.has('pedido')) history.replaceState(null, '', selected ? '?skill=' + selected.dataset.slug : location.pathname);
   try {
     catalog = await api('library');
+    libraryReady=true;
     for (const card of cards) {
       if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
     }
@@ -203,6 +204,8 @@ function downloads(card, paid) {
 function renderOffer(card, product) {
   const slug = card.dataset.slug;
   const title = card.querySelector('h2').textContent;
+  const returnedSlug=Object.keys(catalog).find(key=>catalog[key].orders?.some(o=>o.id===query.get('pedido')));
+  const waiting=uncertain && slug===(returnedSlug || choice);
   const box = document.createElement('div');
   box.className = 'offer';
   const heading = document.createElement('h3');
@@ -212,10 +215,11 @@ function renderOffer(card, product) {
     ? 'Compare até três propostas, calcule margem e desconto máximo, e prepare mensagens de acompanhamento.'
     : 'Compare lotes, confira documentos da empresa, compare o prazo original com o corrigido e identifique o impacto por lote e monte uma matriz de riscos com responsáveis.';
   box.append(heading, description);
+  if(product.orders?.some(o=>o.duplicate)) box.append(node('p','Possível cobrança duplicada. Confira Meus pedidos e fale com o suporte.'));
   if (product.owned) box.append(downloads(card, true));
-  else if (uncertain || product.pending || product.needsCheck || !product.available) {
+  else if (waiting || product.pending || product.needsCheck || !product.available) {
     const note = document.createElement('p');
-    note.textContent = uncertain ? 'Confirme o pagamento no aviso acima.' : product.needsCheck ? 'Confira o pedido anterior antes de comprar de novo.' : product.pending ? label(product.state) : 'Compra temporariamente indisponível.';
+    note.textContent = waiting ? 'Confirme o pagamento no aviso acima.' : product.needsCheck ? 'Confira o pedido anterior antes de comprar de novo.' : product.pending ? label(product.state) : 'Compra temporariamente indisponível.';
     box.append(note);
   } else {
     const price = (product.price / 100).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
@@ -236,7 +240,7 @@ function renderOffer(card, product) {
     });
     box.append(terms, button);
   }
-  if (!product.owned && (product.started || product.pending || product.needsCheck)) {
+  if (!product.owned && (product.started || product.pending || product.needsCheck || product.orders?.some(o=>o.status==='expired'))) {
     const refresh = document.createElement('button');
     refresh.textContent = 'Já paguei · Conferir pagamento';
     refresh.className = 'recheck';
@@ -349,7 +353,7 @@ if (location.hostname==='www.karenangelis.com') {
   location.replace('https://karenangelis.com'+location.pathname+location.search+originalHash);
 } else queueMicrotask(connect);
 
-let catalog={}, uncertain=false, googleTimer, view='all';
+let catalog={}, libraryReady=false, uncertain=false, googleTimer, view='all';
 function help(id) {
   const a=node('a','Falar com suporte');
   a.href='https://wa.me/5547997336808?text='+encodeURIComponent('Preciso de ajuda com o pedido '+id);
@@ -389,19 +393,25 @@ function display(){
     $('.cards').append(card);
     if(!card.hidden) hits++;
   }
-  $('#purchased strong').textContent=cards.filter(owned).length;
-  $('#history strong').textContent=orders.length;
+  $('#purchased strong').textContent=libraryReady?cards.filter(owned).length:'—';
+  $('#history strong').textContent=libraryReady?orders.length:'—';
   const records=$('#records');
   records.hidden=view!=='orders';
   records.replaceChildren();
   if(view==='orders') for(const row of orders.sort((a,b)=>b.created-a.created)){
-    if(!clean(row.title+' '+row.id+' '+(row.payment_id||'')).includes(term)) continue;
+    const payments=row.payments||[];
+    if(!clean([row.title,row.id,row.payment_id,...payments.map(p=>p.payment_id)].join(' ')).includes(term)) continue;
     hits++;
     const record=node('article','');
     const info=node('div','');
     info.append(node('small',label(row.status)),node('h2',row.title+' · Completa'),
-      node('p',date(row.created)+' · '+brl(row.amount)+' · Pedido '+row.id),
-      node('p',row.payment_id?'Pagamento '+row.payment_id:'Sem pagamento confirmado'));
+      node('p',date(row.created)+' · '+brl(row.amount)+' · Pedido '+row.id));
+    if(row.duplicate) info.append(node('strong','Possível cobrança duplicada. Há uma única licença. Fale com o suporte.'));
+    if(!payments.length) info.append(node('p',row.payment_id?'Pagamento '+row.payment_id:'Sem pagamento confirmado'));
+    for(const p of payments){
+      info.append(node('p','Pagamento '+p.payment_id+' · '+label(p.status)));
+      if(p.refunded) info.append(node('p','Devolvido '+brl(p.refunded)+' · Saldo '+brl(row.amount-p.refunded)));
+    }
     const jump=node('button',row.status==='approved'?'Baixar versão completa':'Ver skill e pagamento');
     jump.onclick=()=>{switchTo('all');row.card.scrollIntoView({block:'center'});};
     info.append(jump,help(row.id));
@@ -411,6 +421,10 @@ function display(){
   $('#empty').hidden=hits!==0;
 }
 function switchTo(next){
+  if(!libraryReady && ['orders','paid'].includes(next)){
+    $('#intro').scrollIntoView({block:'center'});
+    return;
+  }
   view=next;
   $('#filter').value='';
   $('#filter').placeholder=view==='orders'?'Buscar skill, pedido ou pagamento':'Buscar skill';

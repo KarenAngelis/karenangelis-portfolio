@@ -455,8 +455,18 @@ $('#registrant-form').addEventListener('submit', async (event) => {
 });
 function filterOrders(){
   const term=$('#domain-filter').value.trim().toLowerCase();
-  for(const card of document.querySelectorAll('.order-card')) card.hidden=!card.textContent.toLowerCase().includes(term);
+  let hits=0;
+  for(const card of document.querySelectorAll('.order-card')){
+    card.hidden=!card.dataset.search.includes(term);
+    if(!card.hidden) hits++;
+  }
+  $('#no-orders-found').hidden=!term || hits>0;
 }
+$('#clear-filter').onclick=()=>{
+  $('#domain-filter').value='';
+  filterOrders();
+  $('#domain-filter').focus();
+};
 $('#domain-filter').oninput=filterOrders;
 let ordersVersion=0;
 let lastOrders;
@@ -487,6 +497,7 @@ async function loadOrders() {
     const cards=document.createDocumentFragment();
     for (const order of data.orders) {
       const card=element('article','','order-card');
+      card.dataset.search=(order.domain+' '+order.id).toLowerCase();
       const waiting=order.status==='awaiting_payment';
       const stateText=waiting && order.attempt ? (order.checkout_url?'Pedido aberto':'Pedido em conferência')
         : validity(order) || statuses[order.status] || label(order.status);
@@ -564,6 +575,7 @@ sessionEvents?.addEventListener('message',()=>syncAccount(true));
 function signOut() {
   sessionVersion++;
   $('#domain-filter').value='';
+  $('#no-orders-found').hidden=true;
   lastOrders=undefined;
   state.user=null;
   googleStarted=false;

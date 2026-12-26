@@ -184,3 +184,34 @@ class ShopTests(unittest.TestCase):
         for slug, price in prices.items():
             self.client.post('/api/domains/library/'+slug+'/buy',json={})
             self.assertEqual(self.pay.call.call_args.args[2]['items'][0]['unit_price'],price/100)
+
+    def test_late_approval_after_expired_search(self):
+        self.buy()
+        self.db.execute('UPDATE skill_orders SET created=1')
+        self.pay.call.return_value = {'results': []}
+        self.assertFalse(self.client.post(self.path+'/refresh', json={}).json()['owned'])
+        self.pay.call.return_value = {'results': [{'id':123}]}
+        self.assertEqual(self.client.post(self.path+'/buy', json={}).status_code,409)
+        self.assertEqual(self.client.get(self.file).status_code,200)
+
+    def test_partial_refund_and_duplicate_customer_history(self):
+        self.buy()
+        self.db.execute("INSERT INTO managers VALUES('alice')")
+        self.pay.valid_signature.return_value = True
+        for amount in (5,5,3):
+            self.pay.payment.return_value['transaction_amount_refunded'] = amount
+            self.assertEqual(self.client.post(self.hook).status_code,200)
+        self.assertEqual(self.client.get(self.file).status_code,200)
+        row = self.client.get('/api/domains/sales').json()['rows'][0]
+        self.assertEqual((row['amount'],row['refunded']),(2990,500))
+        self.pay.payment.return_value.update(id=456,transaction_amount_refunded=0)
+        self.assertEqual(self.client.post(self.hook.replace('123','456')).status_code,200)
+        order = self.client.get('/api/domains/library').json()[self.slug]['orders'][0]
+        self.assertTrue(order['duplicate'])
+        self.assertEqual({p['payment_id']:p['refunded'] for p in order['payments']},{'123':500,'456':0})
+        for pid in (456,123):
+            self.pay.payment.return_value.update(id=pid,transaction_amount_refunded=29.9)
+            self.assertEqual(self.client.post(self.hook.replace('123',str(pid))).status_code,200)
+        self.assertEqual(self.client.get(self.file).status_code,403)
+        self.client.cookies.set('ka_domain_session','bob')
+        self.assertFalse(self.client.get('/api/domains/library').json()[self.slug]['orders'])
