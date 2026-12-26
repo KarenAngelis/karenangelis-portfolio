@@ -3835,8 +3835,8 @@
     "pt-PT": "Produto web e aplicação Flutter/Dart, com autenticação, conteúdo por utilizador, IA, assinaturas e testes de regras comerciais."
   },
   "Visitar aplicação": {
-    "en-US": "Visit application",
-    "it-IT": "Visita l'applicazione",
+    "en-US": "Visit app",
+    "it-IT": "Visita l’app",
     "pt-PT": "Visitar aplicação"
   },
   "Produto de atendimento e integrações com interface web, Python, dados persistentes, workers, OAuth e operação em VPS.": {
@@ -5635,8 +5635,1603 @@
     "it-IT": "CHI SONO"
   },
   "Ver projetos": {
-    "pt-PT": "Ver projetos",
     "en-US": "View projects",
-    "it-IT": "Vedi progetti"
+    "it-IT": "Vedi progetti",
+    "pt-PT": "Ver projetos"
+  },
+  "Serviços": {
+    "en-US": "Services",
+    "it-IT": "Servizi",
+    "pt-PT": "Serviços"
+  },
+  "Desenvolvedora Full Stack": {
+    "en-US": "Full-stack developer",
+    "it-IT": "Sviluppatrice full stack",
+    "pt-PT": "Desenvolvedora Full Stack"
+  },
+  "Crio sites, aplicativos e sistemas que resolvem problemas reais.": {
+    "en-US": "I build websites, apps and software that solve real problems.",
+    "it-IT": "Creo siti, app e software che risolvono problemi reali.",
+    "pt-PT": "Crio sites, aplicações e sistemas que resolvem problemas reais."
+  },
+  "Falar no WhatsApp": {
+    "en-US": "Chat on WhatsApp",
+    "it-IT": "Scrivimi su WhatsApp",
+    "pt-PT": "Falar pelo WhatsApp"
+  },
+  "Pedir orçamento": {
+    "en-US": "Request a quote",
+    "it-IT": "Chiedi un preventivo",
+    "pt-PT": "Pedir orçamento"
+  },
+  "Conversar pelo WhatsApp": {
+    "en-US": "Chat on WhatsApp",
+    "it-IT": "Contattami su WhatsApp",
+    "pt-PT": "Conversar pelo WhatsApp"
+  },
+  "Ver todos os projetos": {
+    "en-US": "View all projects",
+    "it-IT": "Tutti i progetti",
+    "pt-PT": "Ver todos os projetos"
+  },
+  "Abrir laboratório": {
+    "en-US": "Open the lab",
+    "it-IT": "Apri il laboratorio",
+    "pt-PT": "Abrir laboratório"
+  },
+  "Outras experiências": {
+    "en-US": "More experience",
+    "it-IT": "Altre esperienze",
+    "pt-PT": "Outras experiências"
+  },
+  "Consultar domínio": {
+    "en-US": "Check a domain",
+    "it-IT": "Cerca un dominio",
+    "pt-PT": "Consultar domínio"
+  },
+  "Experimente o terminal, teste APIs e veja o código dos projetos.": {
+    "en-US": "Try the terminal, test APIs and explore the project code.",
+    "it-IT": "Prova il terminale, testa le API ed esplora il codice dei progetti.",
+    "pt-PT": "Experimente o terminal, teste APIs e veja o código dos projetos."
+  },
+  "Qual é o seu projeto?": {
+    "en-US": "What are you building?",
+    "it-IT": "Qual è il tuo progetto?",
+    "pt-PT": "Qual é o seu projeto?"
+  },
+  "Conte o que você precisa, para quem e em que prazo.": {
+    "en-US": "Tell me what you need, who it’s for and when you need it.",
+    "it-IT": "Dimmi di cosa hai bisogno, per chi e in quali tempi.",
+    "pt-PT": "Conte o que você precisa, para quem e em que prazo."
+  },
+  "Sites, aplicativos e integrações sob medida": {
+    "en-US": "Custom websites, apps and integrations",
+    "it-IT": "Siti, app e integrazioni su misura",
+    "pt-PT": "Sites, aplicativos e integrações sob medida"
+  },
+  "Tecnologias que utilizo": {
+    "en-US": "Technologies I use",
+    "it-IT": "Tecnologie che uso",
+    "pt-PT": "Tecnologias que utilizo"
+  },
+  "Consultoria em gestão e certificações ISO": {
+    "en-US": "Management and ISO certification consulting",
+    "it-IT": "Consulenza gestionale e certificazioni ISO",
+    "pt-PT": "Consultoria em gestão e certificações ISO"
+  },
+  "Recomendação de produtos": {
+    "en-US": "Product recommendations",
+    "it-IT": "Consigli sui prodotti",
+    "pt-PT": "Recomendação de produtos"
+  },
+  "Vídeo em português com legendas": {
+    "en-US": "Video in Portuguese with captions",
+    "it-IT": "Video in portoghese con sottotitoli",
+    "pt-PT": "Vídeo em português com legendas"
+  },
+  "Desenvolvi o site e o app para reunir assinaturas, acesso e conteúdo personalizado em um só lugar.": {
+    "en-US": "I built a website and app that bring subscriptions, sign-in and personalized content together.",
+    "it-IT": "Ho sviluppato sito e app per riunire abbonamenti, accesso e contenuti personalizzati.",
+    "pt-PT": "Desenvolvi o site e o app para reunir assinaturas, acesso e conteúdo personalizado em um só lugar."
+  },
+  "Criei uma interface de atendimento e integrei serviços para automatizar conversas com clientes.": {
+    "en-US": "I built a support interface and connected services to automate customer conversations.",
+    "it-IT": "Ho creato un’interfaccia per l’assistenza e integrato servizi per automatizzare le conversazioni con i clienti.",
+    "pt-PT": "Criei uma interface de atendimento e integrei serviços para automatizar conversas com clientes."
+  },
+  "Organizei os serviços de consultoria em gestão e certificações ISO em um site com agendamento de conversa.": {
+    "en-US": "I organized management and ISO certification consulting services on a site with call booking.",
+    "it-IT": "Ho organizzato i servizi di consulenza gestionale e certificazione ISO in un sito con prenotazione di colloqui.",
+    "pt-PT": "Organizei os serviços de consultoria em gestão e certificações ISO em um site com agendamento de conversa."
+  },
+  "Criei a página que apresenta o professor, as disciplinas e o caminho para agendar aulas particulares.": {
+    "en-US": "I built the page introducing the teacher, subjects and private lesson booking.",
+    "it-IT": "Ho creato la pagina che presenta il docente, le materie e la prenotazione delle lezioni private.",
+    "pt-PT": "Criei a página que apresenta o professor, as disciplinas e o caminho para agendar aulas particulares."
+  },
+  "Desenvolvi uma plataforma para estudar por prova e encontrar a resolução em vídeo de cada questão.": {
+    "en-US": "I built a platform for studying past exams and finding a video solution for each question.",
+    "it-IT": "Ho sviluppato una piattaforma per studiare le prove e trovare la soluzione video di ogni domanda.",
+    "pt-PT": "Desenvolvi uma plataforma para estudar por prova e encontrar a resolução em vídeo de cada questão."
+  },
+  "Laboratório de desenvolvimento": {
+    "en-US": "Development lab",
+    "it-IT": "Laboratorio di sviluppo",
+    "pt-PT": "Laboratório de desenvolvimento"
+  },
+  "Explore o código, faça consultas e teste as interfaces que desenvolvi.": {
+    "en-US": "Explore the code, run queries and try the interfaces I built.",
+    "it-IT": "Esplora il codice, esegui richieste e prova le interfacce che ho sviluppato.",
+    "pt-PT": "Explore o código, faça consultas e teste as interfaces que desenvolvi."
+  },
+  "Laboratório de desenvolvimento | Karen Angelis": {
+    "en-US": "Development lab | Karen Angelis",
+    "it-IT": "Laboratorio di sviluppo | Karen Angelis",
+    "pt-PT": "Laboratório de desenvolvimento | Karen Angelis"
+  },
+  "Domínio contratado à parte. A consulta está disponível. Compras em breve.": {
+    "en-US": "Domains are separate. You can check availability now. Purchases are coming soon.",
+    "it-IT": "Dominio a parte. Puoi verificare la disponibilità. Acquisti prossimamente.",
+    "pt-PT": "Domínio contratado à parte. A consulta está disponível. Compras em breve."
+  },
+  "Compras em breve": {
+    "en-US": "Purchases coming soon",
+    "it-IT": "Acquisti prossimamente",
+    "pt-PT": "Compras em breve"
+  },
+  "Por enquanto, a consulta não reserva o nome e não gera cobrança.": {
+    "en-US": "Checking a domain does not reserve it or cost anything.",
+    "it-IT": "La ricerca è gratuita e non prenota il nome.",
+    "pt-PT": "Por enquanto, a consulta não reserva o nome e não gera cobrança."
+  },
+  "Tire suas dúvidas": {
+    "en-US": "Ask a question",
+    "it-IT": "Chiedi informazioni",
+    "pt-PT": "Tire suas dúvidas"
+  },
+  "Fale comigo pelo WhatsApp para escolher um endereço para seu site.": {
+    "en-US": "Contact me on WhatsApp for help choosing a web address.",
+    "it-IT": "Scrivimi su WhatsApp per scegliere un indirizzo web.",
+    "pt-PT": "Fale comigo pelo WhatsApp para escolher um endereço para seu site."
+  },
+  "Criação de sites para pequenas empresas | Karen Angelis": {
+    "en-US": "Small business websites · Karen Angelis",
+    "it-IT": "Siti web per piccole imprese · Karen Angelis",
+    "pt-PT": "Criação de sites para pequenas empresas | Karen Angelis"
+  },
+  "Currículo e projetos": {
+    "en-US": "Résumé and projects",
+    "it-IT": "Curriculum e progetti",
+    "pt-PT": "Currículo e projetos"
+  },
+  "O pacote": {
+    "en-US": "The package",
+    "it-IT": "Il pacchetto",
+    "pt-PT": "O pacote"
+  },
+  "Compre seu domínio": {
+    "en-US": "Check a domain",
+    "it-IT": "Cerca un dominio",
+    "pt-PT": "Compre seu domínio"
+  },
+  "Personalização": {
+    "en-US": "Custom features",
+    "it-IT": "Personalizzazioni",
+    "pt-PT": "Personalização"
+  },
+  "Quero meu site": {
+    "en-US": "Get a website",
+    "it-IT": "Richiedi un sito",
+    "pt-PT": "Quero meu site"
+  },
+  "SITES PARA PEQUENOS NEGÓCIOS": {
+    "en-US": "SMALL BUSINESS WEBSITES",
+    "it-IT": "SITI PER PICCOLE IMPRESE",
+    "pt-PT": "SITES PARA PEQUENOS NEGÓCIOS"
+  },
+  "Criação de sites para": {
+    "en-US": "Websites for",
+    "it-IT": "Siti web per",
+    "pt-PT": "Criação de sites para"
+  },
+  "pequenas empresas": {
+    "en-US": "small businesses",
+    "it-IT": "piccole imprese",
+    "pt-PT": "pequenas empresas"
+  },
+  "Apresente seus serviços, mostre fotos do seu trabalho e receba pedidos de orçamento pelo WhatsApp.": {
+    "en-US": "Present your services, show your work and receive quote requests on WhatsApp.",
+    "it-IT": "Presenta i servizi, mostra i tuoi lavori e ricevi richieste di preventivo su WhatsApp.",
+    "pt-PT": "Apresente seus serviços, mostre fotos do seu trabalho e receba pedidos de orçamento pelo WhatsApp."
+  },
+  "Site Essencial a partir de": {
+    "en-US": "Essential website from",
+    "it-IT": "Sito essenziale da",
+    "pt-PT": "Site Essencial a partir de"
+  },
+  "Quero um orçamento pelo WhatsApp": {
+    "en-US": "Request a quote on WhatsApp",
+    "it-IT": "Chiedi un preventivo su WhatsApp",
+    "pt-PT": "Quero um orçamento pelo WhatsApp"
+  },
+  "Ver o que está incluído": {
+    "en-US": "See what’s included",
+    "it-IT": "Scopri cosa include",
+    "pt-PT": "Ver o que está incluído"
+  },
+  "Atendimento remoto em todo o Brasil.": {
+    "en-US": "Remote service throughout Brazil.",
+    "it-IT": "Servizio a distanza in tutto il Brasile.",
+    "pt-PT": "Atendimento remoto em todo o Brasil."
+  },
+  "Você conversa direto comigo, que vou construir o seu site.": {
+    "en-US": "You talk directly to me, the person building your site.",
+    "it-IT": "Parli direttamente con me, la persona che realizzerà il tuo sito.",
+    "pt-PT": "Você conversa direto comigo, que vou construir o seu site."
+  },
+  "Site Essencial": {
+    "en-US": "Essential website",
+    "it-IT": "Sito essenziale",
+    "pt-PT": "Site Essencial"
+  },
+  "A partir de": {
+    "en-US": "From",
+    "it-IT": "Da",
+    "pt-PT": "A partir de"
+  },
+  "Com opção de parcelamento": {
+    "en-US": "Installments available",
+    "it-IT": "Pagamento a rate disponibile",
+    "pt-PT": "Com opção de parcelamento"
+  },
+  "Uma página adaptada para celular e computador, com apresentação do negócio, serviços e botão de WhatsApp.": {
+    "en-US": "One mobile and desktop page introducing your business and services, with a WhatsApp button.",
+    "it-IT": "Una pagina per cellulare e computer con presentazione, servizi e pulsante WhatsApp.",
+    "pt-PT": "Uma página adaptada para celular e computador, com apresentação do negócio, serviços e botão de WhatsApp."
+  },
+  "Valor inicial para o desenvolvimento. Domínio contratado à parte. Hospedagem, manutenção, prazo e pagamento são combinados na proposta.": {
+    "en-US": "Starting development price. Domain sold separately. Hosting, maintenance, timeline and payment terms are agreed in the proposal.",
+    "it-IT": "Prezzo iniziale di sviluppo. Dominio a parte. Hosting, manutenzione, tempi e pagamento vengono concordati nella proposta.",
+    "pt-PT": "Valor inicial para o desenvolvimento. Domínio contratado à parte. Hospedagem, manutenção, prazo e pagamento são combinados na proposta."
+  },
+  "01 / UM COMEÇO BEM FEITO": {
+    "en-US": "01 / GETTING STARTED",
+    "it-IT": "01 / PER INIZIARE",
+    "pt-PT": "01 / UM COMEÇO BEM FEITO"
+  },
+  "O essencial para": {
+    "en-US": "Make a good",
+    "it-IT": "Una buona",
+    "pt-PT": "O essencial para"
+  },
+  "se apresentar bem.": {
+    "en-US": "first impression.",
+    "it-IT": "prima impressione.",
+    "pt-PT": "se apresentar bem."
+  },
+  "Uma home page simples, com as informações que ajudam o cliente a entender seu negócio e entrar em contato. Tudo em uma única página, com a identidade da sua empresa.": {
+    "en-US": "A single page in your brand style helps customers understand your business and contact you.",
+    "it-IT": "Una pagina con la tua identità visiva aiuta i clienti a conoscere la tua attività e contattarti.",
+    "pt-PT": "Uma home page simples, com as informações que ajudam o cliente a entender seu negócio e entrar em contato. Tudo em uma única página, com a identidade da sua empresa."
+  },
+  "Você fornece sua logo, fotos e informações. Eu organizo esses materiais e desenvolvo a página. Criação de logo, produção de fotos e conteúdo adicional podem ser orçados à parte.": {
+    "en-US": "You supply your logo, photos and information. I organize them and build the page. Logo design, photography and additional content are quoted separately.",
+    "it-IT": "Fornisci logo, foto e informazioni. Io organizzo il materiale e realizzo la pagina. Logo, produzione di immagini e contenuti extra si preventivano a parte.",
+    "pt-PT": "Você fornece sua logo, fotos e informações. Eu organizo esses materiais e desenvolvo a página. Criação de logo, produção de fotos e conteúdo adicional podem ser orçados à parte."
+  },
+  "Sua marca em destaque": {
+    "en-US": "Your brand up front",
+    "it-IT": "Il tuo marchio in primo piano",
+    "pt-PT": "Sua marca em destaque"
+  },
+  "Aplicação da sua logo, nome e cores em uma apresentação profissional.": {
+    "en-US": "A professional presentation using your logo, name and colors.",
+    "it-IT": "Una presentazione professionale con logo, nome e colori della tua azienda.",
+    "pt-PT": "Aplicação da sua logo, nome e cores em uma apresentação profissional."
+  },
+  "O que sua empresa faz": {
+    "en-US": "What you do",
+    "it-IT": "La tua attività",
+    "pt-PT": "O que sua empresa faz"
+  },
+  "Uma apresentação do negócio e uma seção para seus principais serviços ou produtos.": {
+    "en-US": "An introduction and a section for your main services or products.",
+    "it-IT": "Una presentazione e una sezione per i principali servizi o prodotti.",
+    "pt-PT": "Uma apresentação do negócio e uma seção para seus principais serviços ou produtos."
+  },
+  "Fotos que mostram seu trabalho": {
+    "en-US": "Photos of your work",
+    "it-IT": "Foto dei tuoi lavori",
+    "pt-PT": "Fotos que mostram seu trabalho"
+  },
+  "Espaço para as imagens da empresa, do ambiente ou dos trabalhos que você já realizou.": {
+    "en-US": "Space for images of your business, location or completed work.",
+    "it-IT": "Spazio per le foto dell’azienda, della sede o dei lavori svolti.",
+    "pt-PT": "Espaço para as imagens da empresa, do ambiente ou dos trabalhos que você já realizou."
+  },
+  "Contato sem complicação": {
+    "en-US": "Easy contact",
+    "it-IT": "Contatti semplici",
+    "pt-PT": "Contato sem complicação"
+  },
+  "Botão do WhatsApp, telefone, redes sociais e endereço, quando fizer sentido para o negócio.": {
+    "en-US": "WhatsApp button, phone, social media and address where relevant.",
+    "it-IT": "Pulsante WhatsApp, telefono, social e indirizzo se pertinenti.",
+    "pt-PT": "Botão do WhatsApp, telefone, redes sociais e endereço, quando fizer sentido para o negócio."
+  },
+  "Feito para celular e computador": {
+    "en-US": "For mobile and desktop",
+    "it-IT": "Per cellulare e computer",
+    "pt-PT": "Feito para telemóvel e computador"
+  },
+  "Layout responsivo, navegação simples e informações organizadas para diferentes telas.": {
+    "en-US": "Responsive layout, simple navigation and content arranged for different screens.",
+    "it-IT": "Layout responsive, navigazione semplice e contenuti adatti a schermi diversi.",
+    "pt-PT": "Layout responsivo, navegação simples e informações organizadas para diferentes telas."
+  },
+  "SEU NEGÓCIO COM ENDEREÇO PRÓPRIO": {
+    "en-US": "YOUR OWN WEB ADDRESS",
+    "it-IT": "IL TUO INDIRIZZO WEB",
+    "pt-PT": "SEU NEGÓCIO COM ENDEREÇO PRÓPRIO"
+  },
+  "Já pensou no nome": {
+    "en-US": "Have you named",
+    "it-IT": "Hai già scelto il nome",
+    "pt-PT": "Já pensou no nome"
+  },
+  "do seu site?": {
+    "en-US": "your website yet?",
+    "it-IT": "del tuo sito?",
+    "pt-PT": "do seu site?"
+  },
+  "Domínio é o endereço que seu cliente digita para encontrar você. Consulte as opções e o valor anual em reais.": {
+    "en-US": "A domain is the address customers use to find you. Check options and annual prices in Brazilian reais.",
+    "it-IT": "Il dominio è l’indirizzo che i clienti usano per trovarti. Consulta opzioni e prezzi annuali in real brasiliani.",
+    "pt-PT": "Domínio é o endereço que seu cliente digita para encontrar você. Consulte as opções e o valor anual em reais."
+  },
+  "Domínio contratado separadamente do site. Confira a disponibilidade, a renovação e as condições na loja.": {
+    "en-US": "Domains are separate from website development. Check availability and renewal prices.",
+    "it-IT": "Il dominio è separato dallo sviluppo del sito. Verifica disponibilità e tariffe di rinnovo.",
+    "pt-PT": "Domínio contratado separadamente do site. Confira a disponibilidade, a renovação e as condições na loja."
+  },
+  "02 / SEU SITE PODE IR ALÉM": {
+    "en-US": "02 / EXTEND YOUR WEBSITE",
+    "it-IT": "02 / AMPLIA IL TUO SITO",
+    "pt-PT": "02 / SEU SITE PODE IR ALÉM"
+  },
+  "Um site que apresenta.": {
+    "en-US": "A site to present your business.",
+    "it-IT": "Un sito per presentarti.",
+    "pt-PT": "Um site que apresenta."
+  },
+  "Um sistema que trabalha.": {
+    "en-US": "A system to run it.",
+    "it-IT": "Un sistema per lavorare.",
+    "pt-PT": "Um sistema que trabalha."
+  },
+  "Precisa receber pedidos, organizar agendamentos ou integrar o atendimento? Desenvolvo módulos e automações de acordo com a rotina da sua empresa.": {
+    "en-US": "Need orders, bookings or integrated support? I build modules and automations around your daily work.",
+    "it-IT": "Ordini, prenotazioni o assistenza integrata? Sviluppo moduli e automazioni per la tua attività.",
+    "pt-PT": "Precisa receber pedidos, organizar agendamentos ou integrar o atendimento? Desenvolvo módulos e automações de acordo com a rotina da sua empresa."
+  },
+  "Personalização e automações sob orçamento.": {
+    "en-US": "Custom features and automations quoted separately.",
+    "it-IT": "Personalizzazioni e automazioni su preventivo.",
+    "pt-PT": "Personalização e automações sob orçamento."
+  },
+  "Agendamentos": {
+    "en-US": "Bookings",
+    "it-IT": "Prenotazioni",
+    "pt-PT": "Agendamentos"
+  },
+  "Formulários": {
+    "en-US": "Forms",
+    "it-IT": "Moduli",
+    "pt-PT": "Formulários"
+  },
+  "Catálogo e pedidos": {
+    "en-US": "Catalog and orders",
+    "it-IT": "Catalogo e ordini",
+    "pt-PT": "Catálogo e pedidos"
+  },
+  "Área do cliente": {
+    "en-US": "Customer area",
+    "it-IT": "Area clienti",
+    "pt-PT": "Área do cliente"
+  },
+  "Integrações e APIs": {
+    "en-US": "Integrations and APIs",
+    "it-IT": "Integrazioni e API",
+    "pt-PT": "Integrações e APIs"
+  },
+  "Automações": {
+    "en-US": "Automations",
+    "it-IT": "Automazioni",
+    "pt-PT": "Automações"
+  },
+  "Aplicativos": {
+    "en-US": "Apps",
+    "it-IT": "Applicazioni",
+    "pt-PT": "Aplicativos"
+  },
+  "Conversar sobre meu projeto": {
+    "en-US": "Discuss my project",
+    "it-IT": "Parliamo del mio progetto",
+    "pt-PT": "Conversar sobre meu projeto"
+  },
+  "Esses recursos têm orçamento próprio. Escopo, integrações e custos de serviços externos são definidos na proposta.": {
+    "en-US": "These features are quoted separately. Scope, integrations and third-party fees are detailed in the proposal.",
+    "it-IT": "Queste funzionalità richiedono un preventivo a parte. Ambito, integrazioni e costi esterni sono definiti nella proposta.",
+    "pt-PT": "Esses recursos têm orçamento próprio. Escopo, integrações e custos de serviços externos são definidos na proposta."
+  },
+  "03 / CONHEÇA O QUE EU CONSTRUO": {
+    "en-US": "03 / SELECTED WORK",
+    "it-IT": "03 / LAVORI SCELTI",
+    "pt-PT": "03 / CONHEÇA O QUE EU CONSTRUO"
+  },
+  "Antes de contratar,": {
+    "en-US": "Before hiring me,",
+    "it-IT": "Prima di scegliere,",
+    "pt-PT": "Antes de contratar,"
+  },
+  "veja meu trabalho.": {
+    "en-US": "see my work.",
+    "it-IT": "guarda i miei lavori.",
+    "pt-PT": "veja meu trabalho."
+  },
+  "De sites institucionais a produtos com aplicativos e integrações. Estes projetos mostram possibilidades de desenvolvimento; cada um tem seu próprio escopo.": {
+    "en-US": "From company websites to apps and integrations, each project has its own scope.",
+    "it-IT": "Dai siti aziendali alle app con integrazioni, ogni progetto ha un proprio ambito.",
+    "pt-PT": "De sites institucionais a produtos com aplicativos e integrações. Estes projetos mostram possibilidades de desenvolvimento; cada um tem seu próprio escopo."
+  },
+  "Presença institucional para apresentar a empresa, seus serviços e seus canais de contato.": {
+    "en-US": "Website for an ISO certification and management systems consultancy.",
+    "it-IT": "Sito di una società di consulenza su sistemi di gestione e certificazioni ISO.",
+    "pt-PT": "Presença institucional para apresentar a empresa, seus serviços e seus canais de contato."
+  },
+  "Conhecer o site": {
+    "en-US": "Visit website",
+    "it-IT": "Visita il sito",
+    "pt-PT": "Conhecer o site"
+  },
+  "Produto web e aplicativo com conteúdo por usuário, autenticação e assinaturas.": {
+    "en-US": "Web product and app with personalized content, sign-in and subscriptions.",
+    "it-IT": "Prodotto web e app con contenuti personalizzati, autenticazione e abbonamenti.",
+    "pt-PT": "Produto web e aplicativo com conteúdo por usuário, autenticação e assinaturas."
+  },
+  "Conhecer Luniay": {
+    "en-US": "Explore Luniay",
+    "it-IT": "Scopri Luniay",
+    "pt-PT": "Conhecer Luniay"
+  },
+  "Produto de atendimento com interface web, integrações e processamento em segundo plano.": {
+    "en-US": "Customer service product with web interface, integrations and background processing.",
+    "it-IT": "Prodotto di assistenza con interfaccia web, integrazioni e processi in background.",
+    "pt-PT": "Produto de atendimento com interface web, integrações e processamento em segundo plano."
+  },
+  "Sou Karen Angelis, desenvolvedora full stack.": {
+    "en-US": "I’m Karen Angelis, a full-stack developer.",
+    "it-IT": "Sono Karen Angelis, sviluppatrice full stack.",
+    "pt-PT": "Sou Karen Angelis, desenvolvedora full stack."
+  },
+  "Construo interfaces, aplicativos, APIs e bancos de dados. Isso me permite pensar no seu site por inteiro: o que o cliente vê e o que precisa funcionar por trás.": {
+    "en-US": "I build interfaces, apps, APIs and databases, covering what visitors see and what happens behind the scenes.",
+    "it-IT": "Sviluppo interfacce, app, API e database, curando sia quello che vedono i clienti sia ciò che avviene dietro le quinte.",
+    "pt-PT": "Construo interfaces, aplicativos, APIs e bancos de dados. Isso me permite pensar no seu site por inteiro: o que o cliente vê e o que precisa funcionar por trás."
+  },
+  "Conheça meu currículo e meus projetos.": {
+    "en-US": "Explore my résumé and projects.",
+    "it-IT": "Scopri il mio curriculum e i miei progetti.",
+    "pt-PT": "Conheça meu currículo e meus projetos."
+  },
+  "Da conversa": {
+    "en-US": "From our first conversation",
+    "it-IT": "Dal primo incontro",
+    "pt-PT": "Da conversa"
+  },
+  "à sua presença online.": {
+    "en-US": "to your website.",
+    "it-IT": "al tuo sito.",
+    "pt-PT": "à sua presença online."
+  },
+  "Entendo seu negócio": {
+    "en-US": "I learn about your business",
+    "it-IT": "Conosco la tua attività",
+    "pt-PT": "Entendo seu negócio"
+  },
+  "Você me conta o que faz, quem quer alcançar e o que precisa no site.": {
+    "en-US": "Tell me what you do, who you serve and what your website needs.",
+    "it-IT": "Raccontami cosa fai, chi vuoi raggiungere e cosa ti serve.",
+    "pt-PT": "Você me conta o que faz, quem quer alcançar e o que precisa no site."
+  },
+  "Uma proposta clara": {
+    "en-US": "A clear proposal",
+    "it-IT": "Una proposta chiara",
+    "pt-PT": "Uma proposta clara"
+  },
+  "Definimos escopo, valor, parcelamento, prazo e revisões antes de começar.": {
+    "en-US": "We agree on scope, cost, installments, timeline and revisions before starting.",
+    "it-IT": "Concordiamo ambito, costo, rate, tempi e revisioni prima di iniziare.",
+    "pt-PT": "Definimos escopo, valor, parcelamento, prazo e revisões antes de começar."
+  },
+  "03 / CONSTRUÍMOS": {
+    "en-US": "03 / BUILD",
+    "it-IT": "03 / SVILUPPO",
+    "pt-PT": "03 / CONSTRUÍMOS"
+  },
+  "Seu site toma forma": {
+    "en-US": "Your site takes shape",
+    "it-IT": "Il tuo sito prende forma",
+    "pt-PT": "Seu site toma forma"
+  },
+  "Com seus materiais, desenvolvo a página para sua revisão e combinamos a publicação.": {
+    "en-US": "I build the page with your materials for you to review, then we agree on publication.",
+    "it-IT": "Realizzo la pagina con i tuoi materiali per la tua revisione e concordiamo la pubblicazione.",
+    "pt-PT": "Com seus materiais, desenvolvo a página para sua revisão e combinamos a publicação."
+  },
+  "O que você precisa saber.": {
+    "en-US": "What you need to know.",
+    "it-IT": "Cosa devi sapere.",
+    "pt-PT": "O que você precisa saber."
+  },
+  "O que está incluído no Site Essencial?": {
+    "en-US": "What’s included in the Essential website?",
+    "it-IT": "Cosa include il sito essenziale?",
+    "pt-PT": "O que está incluído no Site Essencial?"
+  },
+  "O Site Essencial: uma página simples com aplicação da sua logo, apresentação da empresa, serviços ou produtos, fotos fornecidas por você e canais de contato. O layout é adaptado para celular e computador. Páginas extras, loja, sistemas, integrações e automações têm orçamento separado.": {
+    "en-US": "One responsive page with your logo, business profile, products or services, photos you supply and contact details. Extra pages, online stores, systems, integrations and automations are quoted separately.",
+    "it-IT": "Una pagina per tutti i dispositivi con logo, presentazione, prodotti o servizi, foto fornite da te e contatti. Pagine extra, negozi, sistemi, integrazioni e automazioni hanno costi separati.",
+    "pt-PT": "O Site Essencial: uma página simples com aplicação da sua logo, apresentação da empresa, serviços ou produtos, fotos fornecidas por você e canais de contato. O layout é adaptado para celular e computador. Páginas extras, loja, sistemas, integrações e automações têm orçamento separado."
+  },
+  "Como funciona o parcelamento?": {
+    "en-US": "How do installments work?",
+    "it-IT": "Come funzionano le rate?",
+    "pt-PT": "Como funciona o parcelamento?"
+  },
+  "Se você quiser parcelar, me avise na conversa. A proposta informa as opções de pagamento e eventuais encargos antes da contratação.": {
+    "en-US": "Tell me if you want to pay in installments. The proposal lists payment options and any fees before you commit.",
+    "it-IT": "Se vuoi pagare a rate, dimmelo. La proposta specifica modalità ed eventuali costi prima dell’accordo.",
+    "pt-PT": "Se você quiser parcelar, me avise na conversa. A proposta informa as opções de pagamento e eventuais encargos antes da contratação."
+  },
+  "Domínio e hospedagem estão no valor?": {
+    "en-US": "Are domain and hosting included?",
+    "it-IT": "Dominio e hosting sono inclusi?",
+    "pt-PT": "Domínio e hospedagem estão no valor?"
+  },
+  "O valor anunciado se refere ao desenvolvimento do pacote básico. Domínio, hospedagem, manutenção e serviços externos são definidos e informados separadamente na proposta. Se você já tem domínio ou hospedagem, avaliamos como aproveitar o que possui.": {
+    "en-US": "The listed price covers basic development. Domain, hosting, maintenance and external services are separate. We can review how to use any services you already have.",
+    "it-IT": "Il prezzo copre lo sviluppo di base. Dominio, hosting, manutenzione e servizi esterni sono separati. Valutiamo insieme come usare i servizi che hai già.",
+    "pt-PT": "O valor anunciado se refere ao desenvolvimento do pacote básico. Domínio, hospedagem, manutenção e serviços externos são definidos e informados separadamente na proposta. Se você já tem domínio ou hospedagem, avaliamos como aproveitar o que possui."
+  },
+  "Preciso ter logo, fotos e textos?": {
+    "en-US": "Do I need a logo, photos and text?",
+    "it-IT": "Servono logo, foto e testi?",
+    "pt-PT": "Preciso ter logo, fotos e textos?"
+  },
+  "O pacote usa a logo, as fotos e as informações que você fornecer. Eu organizo esses materiais na página. Caso precise criar uma logo, produzir imagens ou desenvolver conteúdo adicional, alinhamos um orçamento específico.": {
+    "en-US": "I organize the logo, photos and information you supply. Creating logos, images or extra content requires a separate estimate.",
+    "it-IT": "Organizzo logo, foto e informazioni forniti da te. La creazione di logo, immagini o contenuti extra richiede un preventivo a parte.",
+    "pt-PT": "O pacote usa a logo, as fotos e as informações que você fornecer. Eu organizo esses materiais na página. Caso precise criar uma logo, produzir imagens ou desenvolver conteúdo adicional, alinhamos um orçamento específico."
+  },
+  "Qual é o prazo e quantas revisões posso pedir?": {
+    "en-US": "How long will it take and how many revisions are included?",
+    "it-IT": "Quali sono i tempi e quante revisioni sono incluse?",
+    "pt-PT": "Qual é o prazo e quantas revisões posso pedir?"
+  },
+  "O prazo depende do escopo e da entrega dos materiais. Prazo, revisões incluídas e condições de publicação ficam definidos na proposta, antes do início do trabalho.": {
+    "en-US": "Timing depends on scope and when materials arrive. Deadlines, included revisions and publication terms are set in the proposal before work begins.",
+    "it-IT": "I tempi dipendono dall’ambito e dalla consegna dei materiali. Scadenze, revisioni incluse e condizioni di pubblicazione sono fissate nella proposta iniziale.",
+    "pt-PT": "O prazo depende do escopo e da entrega dos materiais. Prazo, revisões incluídas e condições de publicação ficam definidos na proposta, antes do início do trabalho."
+  },
+  "Posso adicionar automações depois?": {
+    "en-US": "Can I add automations later?",
+    "it-IT": "Posso aggiungere automazioni in seguito?",
+    "pt-PT": "Posso adicionar automações depois?"
+  },
+  "Sim. Podemos avaliar novos módulos conforme sua necessidade. Cada ampliação é orçada de acordo com o trabalho e as integrações envolvidas.": {
+    "en-US": "Yes. We can assess new modules as you need them. Each addition is quoted according to the work and integrations involved.",
+    "it-IT": "Sì. Valutiamo nuovi moduli in base alle tue necessità. Ogni estensione viene preventivata in base al lavoro e alle integrazioni.",
+    "pt-PT": "Sim. Podemos avaliar novos módulos conforme sua necessidade. Cada ampliação é orçada de acordo com o trabalho e as integrações envolvidas."
+  },
+  "SEU NEGÓCIO MERECE SER VISTO": {
+    "en-US": "YOUR BUSINESS DESERVES VISIBILITY",
+    "it-IT": "LA TUA ATTIVITÀ MERITA VISIBILITÀ",
+    "pt-PT": "SEU NEGÓCIO MERECE SER VISTO"
+  },
+  "Seu próximo cliente": {
+    "en-US": "Your next customer",
+    "it-IT": "Il tuo prossimo cliente",
+    "pt-PT": "Seu próximo cliente"
+  },
+  "precisa conhecer": {
+    "en-US": "needs to see",
+    "it-IT": "vuole conoscere",
+    "pt-PT": "precisa conhecer"
+  },
+  "seu trabalho.": {
+    "en-US": "your work.",
+    "it-IT": "il tuo lavoro.",
+    "pt-PT": "seu trabalho."
+  },
+  "Me conte o que você faz e o que quer mostrar no seu site. A gente combina os detalhes antes de começar.": {
+    "en-US": "Tell me what you do and what you want to show. We’ll agree on the details before starting.",
+    "it-IT": "Dimmi cosa fai e cosa vuoi mostrare. Concordiamo i dettagli prima di iniziare.",
+    "pt-PT": "Me conte o que você faz e o que quer mostrar no seu site. A gente combina os detalhes antes de começar."
+  },
+  "Quero meu site a partir de R$ 500": {
+    "en-US": "Get my website from R$ 500",
+    "it-IT": "Richiedi un sito da R$ 500",
+    "pt-PT": "Quero meu site a partir de R$ 500"
+  },
+  "Converse comigo pelo WhatsApp. Solicitar uma proposta não gera cobrança.": {
+    "en-US": "Message me on WhatsApp. Requesting a quote is free.",
+    "it-IT": "Scrivimi su WhatsApp. Richiedere un preventivo è gratuito.",
+    "pt-PT": "Converse comigo pelo WhatsApp. Solicitar uma proposta não gera cobrança."
+  },
+  "Karen Angelis · Sites, aplicativos e automações": {
+    "en-US": "Karen Angelis · Websites, apps and automation",
+    "it-IT": "Karen Angelis · Siti, app e automazioni",
+    "pt-PT": "Karen Angelis · Sites, aplicativos e automações"
+  },
+  "Voltar ao currículo": {
+    "en-US": "Back to résumé",
+    "it-IT": "Torna al curriculum",
+    "pt-PT": "Voltar ao currículo"
+  },
+  "Karen Angelis — currículo e portfólio": {
+    "en-US": "Karen Angelis — résumé and portfolio",
+    "it-IT": "Karen Angelis — curriculum e portfolio",
+    "pt-PT": "Karen Angelis — currículo e portfólio"
+  },
+  "Exemplos de módulos adicionais": {
+    "en-US": "Optional modules",
+    "it-IT": "Moduli aggiuntivi",
+    "pt-PT": "Exemplos de módulos adicionais"
+  },
+  "Karen Angelis — página inicial": {
+    "en-US": "Karen Angelis — home",
+    "it-IT": "Karen Angelis — pagina iniziale",
+    "pt-PT": "Karen Angelis — página inicial"
+  },
+  "Consulta e registro de domínios | Karen Angelis": {
+    "en-US": "Domain search and registration · Karen Angelis",
+    "it-IT": "Ricerca e registrazione domini · Karen Angelis",
+    "pt-PT": "Consulta e registro de domínios | Karen Angelis"
+  },
+  "Preciso de um site": {
+    "en-US": "I need a website",
+    "it-IT": "Mi serve un sito",
+    "pt-PT": "Preciso de um site"
+  },
+  "Como funciona": {
+    "en-US": "How it works",
+    "it-IT": "Come funziona",
+    "pt-PT": "Como funciona"
+  },
+  "Minha conta": {
+    "en-US": "My account",
+    "it-IT": "Il mio account",
+    "pt-PT": "A minha conta"
+  },
+  "O ENDEREÇO DO SEU NEGÓCIO": {
+    "en-US": "YOUR BUSINESS ADDRESS",
+    "it-IT": "L’INDIRIZZO DELLA TUA ATTIVITÀ",
+    "pt-PT": "O ENDEREÇO DO SEU NEGÓCIO"
+  },
+  "Um nome seu.": {
+    "en-US": "Your own name.",
+    "it-IT": "Il tuo nome.",
+    "pt-PT": "Um nome seu."
+  },
+  "Um lugar na internet.": {
+    "en-US": "Your place online.",
+    "it-IT": "Il tuo spazio online.",
+    "pt-PT": "Um lugar na internet."
+  },
+  "Seu domínio é o endereço que as pessoas digitam para encontrar você.": {
+    "en-US": "Your domain is the address people use to find you online.",
+    "it-IT": "Il dominio è l’indirizzo che le persone usano per trovarti online.",
+    "pt-PT": "Seu domínio é o endereço que as pessoas digitam para encontrar você."
+  },
+  "Escolha um nome fácil de lembrar. A gente ajuda com o resto.": {
+    "en-US": "Pick a memorable name. We’ll help with the rest.",
+    "it-IT": "Scegli un nome facile da ricordare. Ti aiutiamo con il resto.",
+    "pt-PT": "Escolha um nome fácil de lembrar. A gente ajuda com o resto."
+  },
+  "Qual nome você quer para seu site?": {
+    "en-US": "What name do you want for your website?",
+    "it-IT": "Che nome vuoi per il tuo sito?",
+    "pt-PT": "Que nome pretende para o seu site?"
+  },
+  "Buscar domínio": {
+    "en-US": "Search domains",
+    "it-IT": "Cerca dominio",
+    "pt-PT": "Pesquisar domínio"
+  },
+  "Digite o nome da sua empresa ou o endereço completo, sem “www”.": {
+    "en-US": "Enter your business name or full address without “www”.",
+    "it-IT": "Inserisci il nome dell’azienda o l’indirizzo completo senza “www”.",
+    "pt-PT": "Digite o nome da sua empresa ou o endereço completo, sem “www”."
+  },
+  "Verificando a disponibilidade da loja…": {
+    "en-US": "Checking service availability…",
+    "it-IT": "Verifica disponibilità del servizio…",
+    "pt-PT": "Verificando a disponibilidade da loja…"
+  },
+  "Preços em reais por ano": {
+    "en-US": "Annual prices in Brazilian reais",
+    "it-IT": "Prezzi annuali in real brasiliani",
+    "pt-PT": "Preços em reais por ano"
+  },
+  "Registro no nome do titular": {
+    "en-US": "Registered in the owner’s name",
+    "it-IT": "Registrazione a nome del titolare",
+    "pt-PT": "Registro no nome do titular"
+  },
+  "Ajuda de uma pessoa de verdade": {
+    "en-US": "Human support",
+    "it-IT": "Assistenza personale",
+    "pt-PT": "Ajuda de uma pessoa de verdade"
+  },
+  "No seu nome.": {
+    "en-US": "In your name.",
+    "it-IT": "A tuo nome.",
+    "pt-PT": "No seu nome."
+  },
+  "Com tudo certinho.": {
+    "en-US": "With the right details.",
+    "it-IT": "Con i dati corretti.",
+    "pt-PT": "Com tudo certinho."
+  },
+  "Esses dados identificam o dono do domínio. Use informações verdadeiras e um e-mail que você acompanha.": {
+    "en-US": "These details identify the domain owner. Use accurate information and an email you check.",
+    "it-IT": "Questi dati identificano il titolare del dominio. Usa dati veritieri e un indirizzo e-mail che controlli.",
+    "pt-PT": "Esses dados identificam o dono do domínio. Use informações verdadeiras e um e-mail que você acompanha."
+  },
+  "Nome completo do responsável": {
+    "en-US": "Full name of responsible person",
+    "it-IT": "Nome completo del responsabile",
+    "pt-PT": "Nome completo do responsável"
+  },
+  "CPF ou CNPJ do titular": {
+    "en-US": "Owner’s CPF or CNPJ",
+    "it-IT": "CPF o CNPJ del titolare",
+    "pt-PT": "CPF ou CNPJ do titular"
+  },
+  "Razão social (se usar CNPJ)": {
+    "en-US": "Company name (for CNPJ)",
+    "it-IT": "Ragione sociale (per CNPJ)",
+    "pt-PT": "Razão social (se usar CNPJ)"
+  },
+  "Rua, número e complemento": {
+    "en-US": "Street, number and unit",
+    "it-IT": "Via, numero e interno",
+    "pt-PT": "Rua, número e complemento"
+  },
+  "Cidade": {
+    "en-US": "City",
+    "it-IT": "Città",
+    "pt-PT": "Cidade"
+  },
+  "Estado (UF)": {
+    "en-US": "State (UF)",
+    "it-IT": "Stato (UF)",
+    "pt-PT": "Estado (UF)"
+  },
+  "Selecione": {
+    "en-US": "Select",
+    "it-IT": "Seleziona",
+    "pt-PT": "Selecione"
+  },
+  "Celular com DDD": {
+    "en-US": "Mobile with area code",
+    "it-IT": "Cellulare con prefisso",
+    "pt-PT": "Telemóvel com indicativo"
+  },
+  "Conferi meus dados e li as": {
+    "en-US": "I checked my details and read the",
+    "it-IT": "Ho verificato i miei dati e letto le",
+    "pt-PT": "Conferi meus dados e li as"
+  },
+  "condições da compra e uso dos dados": {
+    "en-US": "purchase and data use terms",
+    "it-IT": "condizioni di acquisto e uso dei dati",
+    "pt-PT": "condições da compra e uso dos dados"
+  },
+  ". Autorizo o envio dos dados necessários ao registro e ao pagamento.": {
+    "en-US": ". I authorize sharing the data necessary for registration and payment.",
+    "it-IT": ". Autorizzo l’invio dei dati necessari per la registrazione e il pagamento.",
+    "pt-PT": ". Autorizo o envio dos dados necessários ao registro e ao pagamento."
+  },
+  "O domínio será registrado por 1 ano, após a aprovação do pagamento e a confirmação do fornecedor. A busca não reserva o nome.": {
+    "en-US": "The domain is registered for one year after payment approval and provider confirmation. Searching does not reserve it.",
+    "it-IT": "Il dominio è registrato per un anno dopo l’approvazione del pagamento e la conferma del fornitore. La ricerca non lo prenota.",
+    "pt-PT": "O domínio será registrado por 1 ano, após a aprovação do pagamento e a confirmação do fornecedor. A busca não reserva o nome."
+  },
+  "Ir para o pagamento seguro": {
+    "en-US": "Continue to secure payment",
+    "it-IT": "Vai al pagamento sicuro",
+    "pt-PT": "Ir para o pagamento seguro"
+  },
+  "Você será levado ao Mercado Pago para escolher Pix ou cartão em até 5x. As parcelas, juros e o total final aparecem antes de confirmar.": {
+    "en-US": "Choose Pix or card in up to five installments at Mercado Pago. Installments, interest and the total are shown before confirmation.",
+    "it-IT": "Su Mercado Pago scegli Pix o carta fino a cinque rate. Rate, interessi e totale appaiono prima della conferma.",
+    "pt-PT": "Você será levado ao Mercado Pago para escolher Pix ou cartão em até 5x. As parcelas, juros e o total final aparecem antes de confirmar."
+  },
+  "SEU PRÓXIMO ENDEREÇO": {
+    "en-US": "YOUR NEXT ADDRESS",
+    "it-IT": "IL TUO PROSSIMO INDIRIZZO",
+    "pt-PT": "SEU PRÓXIMO ENDEREÇO"
+  },
+  "Começa com": {
+    "en-US": "It starts with",
+    "it-IT": "Tutto inizia con",
+    "pt-PT": "Começa com"
+  },
+  "um bom nome.": {
+    "en-US": "a good name.",
+    "it-IT": "un buon nome.",
+    "pt-PT": "um bom nome."
+  },
+  "Busque um nome e escolha uma opção disponível. O preço e os próximos passos aparecem aqui.": {
+    "en-US": "Search and select an available option to see prices and next steps here.",
+    "it-IT": "Cerca e scegli un’opzione disponibile per vedere prezzi e prossimi passi.",
+    "pt-PT": "Busque um nome e escolha uma opção disponível. O preço e os próximos passos aparecem aqui."
+  },
+  "www.": {
+    "en-US": "www.",
+    "it-IT": "www.",
+    "pt-PT": "www."
+  },
+  "seunegocio": {
+    "en-US": "yourbusiness",
+    "it-IT": "latuaattivita",
+    "pt-PT": "seunegocio"
+  },
+  ".com.br": {
+    "en-US": ".com.br",
+    "it-IT": ".com.br",
+    "pt-PT": ".com.br"
+  },
+  "/ primeiro ano": {
+    "en-US": "/ first year",
+    "it-IT": "/ primo anno",
+    "pt-PT": "/ primeiro ano"
+  },
+  "Pix ou cartão em até 5x.": {
+    "en-US": "Pix or card in up to five installments.",
+    "it-IT": "Pix o carta fino a cinque rate.",
+    "pt-PT": "Pix ou cartão em até 5x."
+  },
+  "Condições e juros no pagamento.": {
+    "en-US": "Terms and interest at checkout.",
+    "it-IT": "Condizioni e interessi al pagamento.",
+    "pt-PT": "Condições e juros no pagamento."
+  },
+  "Continuar com este domínio": {
+    "en-US": "Continue with this domain",
+    "it-IT": "Continua con questo dominio",
+    "pt-PT": "Continuar com este domínio"
+  },
+  "Hospedagem, site e e-mail profissional são serviços separados.": {
+    "en-US": "Hosting, website and business email are separate services.",
+    "it-IT": "Hosting, sito ed e-mail professionale sono servizi separati.",
+    "pt-PT": "Hospedagem, site e e-mail profissional são serviços separados."
+  },
+  "Preciso de ajuda para escolher": {
+    "en-US": "Help me choose",
+    "it-IT": "Aiutami a scegliere",
+    "pt-PT": "Preciso de ajuda para escolher"
+  },
+  "Meus": {
+    "en-US": "My",
+    "it-IT": "I miei",
+    "pt-PT": "Meus"
+  },
+  "domínios.": {
+    "en-US": "domains.",
+    "it-IT": "domini.",
+    "pt-PT": "domínios."
+  },
+  "Atualizar pedidos": {
+    "en-US": "Refresh orders",
+    "it-IT": "Aggiorna ordini",
+    "pt-PT": "Atualizar pedidos"
+  },
+  "Sair": {
+    "en-US": "Sign out",
+    "it-IT": "Esci",
+    "pt-PT": "Sair"
+  },
+  "Simples de escolher.": {
+    "en-US": "Easy to choose.",
+    "it-IT": "Facile da scegliere.",
+    "pt-PT": "Simples de escolher."
+  },
+  "Fácil de acompanhar.": {
+    "en-US": "Easy to track.",
+    "it-IT": "Facile da seguire.",
+    "pt-PT": "Fácil de acompanhar."
+  },
+  "Encontre seu nome": {
+    "en-US": "Find your name",
+    "it-IT": "Trova il tuo nome",
+    "pt-PT": "Encontre seu nome"
+  },
+  "Consulte as opções disponíveis e confira o preço anual e a renovação.": {
+    "en-US": "Check availability, annual prices and renewals.",
+    "it-IT": "Controlla disponibilità, prezzo annuale e rinnovo.",
+    "pt-PT": "Consulte as opções disponíveis e confira o preço anual e a renovação."
+  },
+  "Entre e faça o pedido": {
+    "en-US": "Sign in to order",
+    "it-IT": "Accedi per ordinare",
+    "pt-PT": "Entre e faça o pedido"
+  },
+  "Use sua conta, confira os dados do titular e escolha como pagar.": {
+    "en-US": "Check the owner’s details in your account and choose how to pay.",
+    "it-IT": "Verifica i dati del titolare nel tuo account e scegli come pagare.",
+    "pt-PT": "Use sua conta, confira os dados do titular e escolha como pagar."
+  },
+  "Acompanhe o registro": {
+    "en-US": "Track registration",
+    "it-IT": "Segui la registrazione",
+    "pt-PT": "Acompanhe o registro"
+  },
+  "Veja o andamento na sua conta. Quando estiver registrado, vamos conectar ao seu site.": {
+    "en-US": "Check progress in your account. Once registered, we’ll connect the domain to your site.",
+    "it-IT": "Segui i progressi nel tuo account. Dopo la registrazione collegheremo il dominio al sito.",
+    "pt-PT": "Veja o andamento na sua conta. Quando estiver registrado, vamos conectar ao seu site."
+  },
+  "SEM COMPLICAÇÃO, SEM SURPRESA": {
+    "en-US": "CLEAR TERMS, NO SURPRISES",
+    "it-IT": "CONDIZIONI CHIARE, SENZA SORPRESE",
+    "pt-PT": "SEM COMPLICAÇÃO, SEM SURPRESA"
+  },
+  "Antes de": {
+    "en-US": "Before",
+    "it-IT": "Prima",
+    "pt-PT": "Antes de"
+  },
+  "comprar.": {
+    "en-US": "you buy.",
+    "it-IT": "dell’acquisto.",
+    "pt-PT": "comprar."
+  },
+  "O que estou comprando?": {
+    "en-US": "What am I buying?",
+    "it-IT": "Cosa acquisto?",
+    "pt-PT": "O que estou comprando?"
+  },
+  "O direito de usar o domínio por um ano, após confirmação do registro. O domínio será registrado nos dados do titular informado. Site, hospedagem e caixa de e-mail não estão incluídos. A confirmação do pagamento não garante o registro: a disponibilidade pode mudar até o fornecedor concluir a operação.": {
+    "en-US": "One year of domain use after registration is confirmed in the named owner’s details. Website, hosting and mailbox are separate. Payment confirmation does not guarantee registration because availability may change until the provider completes it.",
+    "it-IT": "Il diritto di usare il dominio per un anno dalla conferma della registrazione a nome del titolare indicato. Sito, hosting e casella e-mail esclusi. Il pagamento non garantisce la registrazione perché la disponibilità può cambiare fino al completamento da parte del fornitore.",
+    "pt-PT": "O direito de usar o domínio por um ano, após confirmação do registro. O domínio será registrado nos dados do titular informado. Site, hospedagem e caixa de e-mail não estão incluídos. A confirmação do pagamento não garante o registro: a disponibilidade pode mudar até o fornecedor concluir a operação."
+  },
+  "Como funcionam parcelas e renovação?": {
+    "en-US": "How do installments and renewals work?",
+    "it-IT": "Come funzionano rate e rinnovi?",
+    "pt-PT": "Como funcionam parcelas e renovação?"
+  },
+  "O valor exibido é anual, em reais. O Mercado Pago apresenta os meios de pagamento elegíveis, até 5 parcelas e eventuais juros antes da confirmação. A renovação é uma nova contratação anual; o valor de referência aparece na escolha do domínio e será confirmado antes da renovação. Nesta versão, a renovação é solicitada pelo atendimento, sem cobrança automática. Acompanhe a validade na sua conta e solicite a renovação antes do vencimento.": {
+    "en-US": "The annual price is in Brazilian reais. Mercado Pago shows eligible methods, up to five installments and any interest before confirmation. Renewal is a new annual purchase. Its estimated price is shown when choosing the domain and confirmed before renewal. Request renewal through support before the expiry date in your account. There is no automatic charge.",
+    "it-IT": "Il prezzo è annuale in real brasiliani. Mercado Pago mostra i metodi disponibili, fino a cinque rate ed eventuali interessi prima della conferma. Il rinnovo è un nuovo acquisto annuale. Il prezzo indicativo appare alla scelta del dominio e viene confermato prima del rinnovo. Richiedi il rinnovo all’assistenza prima della scadenza indicata nell’account. Nessun addebito automatico.",
+    "pt-PT": "O valor exibido é anual, em reais. O Mercado Pago apresenta os meios de pagamento elegíveis, até 5 parcelas e eventuais juros antes da confirmação. A renovação é uma nova contratação anual; o valor de referência aparece na escolha do domínio e será confirmado antes da renovação. Nesta versão, a renovação é solicitada pelo atendimento, sem cobrança automática. Acompanhe a validade na sua conta e solicite a renovação antes do vencimento."
+  },
+  "E se o registro não acontecer?": {
+    "en-US": "What if registration fails?",
+    "it-IT": "E se la registrazione fallisce?",
+    "pt-PT": "E se o registro não acontecer?"
+  },
+  "Quando o fornecedor confirma que o registro falhou, solicitamos o reembolso do pagamento. Se a resposta ficar incerta, conferimos o pedido antes de tentar registrar ou devolver, para evitar duplicidade. A situação aparece na sua conta. Entre em contato pelo WhatsApp em caso de dúvida; não faça outro pagamento para o mesmo pedido.": {
+    "en-US": "Once the provider confirms failure, we request a refund. If the outcome is uncertain we check the order before retrying or refunding to prevent duplicates. Check your account or contact us via WhatsApp. Do not pay twice for the same order.",
+    "it-IT": "Quando il fornitore conferma l’esito negativo chiediamo il rimborso. In caso di incertezza verifichiamo l’ordine prima di riprovare o rimborsare per evitare duplicati. Controlla il tuo account o contattaci su WhatsApp. Non pagare due volte lo stesso ordine.",
+    "pt-PT": "Quando o fornecedor confirma que o registro falhou, solicitamos o reembolso do pagamento. Se a resposta ficar incerta, conferimos o pedido antes de tentar registrar ou devolver, para evitar duplicidade. A situação aparece na sua conta. Entre em contato pelo WhatsApp em caso de dúvida; não faça outro pagamento para o mesmo pedido."
+  },
+  "Já tenho um cadastro no Registro.br. Posso usar .com.br?": {
+    "en-US": "Can I use .com.br with an existing Registro.br account?",
+    "it-IT": "Posso usare .com.br se ho già un account Registro.br?",
+    "pt-PT": "Já tenho um cadastro no Registro.br. Posso usar .com.br?"
+  },
+  "Sim, mas o CPF/CNPJ pode precisar de uma alteração de provedor no Registro.br para permitir este registro. Fale com Karen antes de pagar se já possui domínios .br. Não faremos essa alteração sem orientar você. Domínios premium, transferências e nomes com acentos não fazem parte desta primeira versão.": {
+    "en-US": "Yes, but the provider associated with your CPF/CNPJ may need changing at Registro.br. Contact Karen before paying if you have .br domains. We won’t change it without guiding you. Premium domains, transfers and accented names are excluded in this version.",
+    "it-IT": "Sì, ma potrebbe essere necessario cambiare il fornitore associato al CPF/CNPJ su Registro.br. Contatta Karen prima di pagare se hai già domini .br. Non lo cambieremo senza guidarti. Questa versione esclude domini premium, trasferimenti e nomi con accenti.",
+    "pt-PT": "Sim, mas o CPF/CNPJ pode precisar de uma alteração de provedor no Registro.br para permitir este registro. Fale com Karen antes de pagar se já possui domínios .br. Não faremos essa alteração sem orientar você. Domínios premium, transferências e nomes com acentos não fazem parte desta primeira versão."
+  },
+  "Como meus dados serão usados?": {
+    "en-US": "How will my data be used?",
+    "it-IT": "Come saranno usati i miei dati?",
+    "pt-PT": "Como meus dados serão usados?"
+  },
+  "Usamos e-mail, dados de identificação, endereço e telefone para sua conta, atendimento e registro do domínio. Os dados necessários são enviados ao fornecedor de registro ResellerClub e ao Mercado Pago para processar o pedido. O cartão é informado diretamente no Mercado Pago; não armazenamos seus dados de cartão. Usamos cookies essenciais para manter seu acesso. Você pode solicitar atendimento sobre seus dados pelo contato abaixo.": {
+    "en-US": "We use your email, ID, address and phone for your account, support and registration. Necessary data go to registrar ResellerClub and Mercado Pago to process the order. Enter card details directly at Mercado Pago. We do not store them. Essential cookies keep you signed in. Contact us below for data requests.",
+    "it-IT": "Usiamo e-mail, dati identificativi, indirizzo e telefono per account, assistenza e registrazione. I dati necessari sono inviati al fornitore ResellerClub e a Mercado Pago per elaborare l’ordine. Inserisci i dati della carta direttamente su Mercado Pago. Non li conserviamo. I cookie essenziali mantengono l’accesso. Contattaci qui sotto per richieste sui dati.",
+    "pt-PT": "Usamos e-mail, dados de identificação, endereço e telefone para sua conta, atendimento e registro do domínio. Os dados necessários são enviados ao fornecedor de registro ResellerClub e ao Mercado Pago para processar o pedido. O cartão é informado diretamente no Mercado Pago; não armazenamos seus dados de cartão. Usamos cookies essenciais para manter seu acesso. Você pode solicitar atendimento sobre seus dados pelo contato abaixo."
+  },
+  "Onde encontro os códigos para conectar ao site?": {
+    "en-US": "Where are the codes for connecting my website?",
+    "it-IT": "Dove trovo i codici per collegare il sito?",
+    "pt-PT": "Onde encontro os códigos para conectar ao site?"
+  },
+  "Depois da confirmação do registro, abra “Conectar ao site” no seu pedido. Os servidores DNS configurados para o domínio aparecem ali. Os registros A, CNAME, MX e TXT dependem da hospedagem e do e-mail escolhidos; o atendimento ajuda a configurar sem substituir registros existentes por engano.": {
+    "en-US": "Once registration is confirmed, open “Connect to website” in your order to see configured DNS servers. A, CNAME, MX and TXT records depend on your hosting and email. Support helps configure them without accidentally replacing existing records.",
+    "it-IT": "Dopo la conferma apri “Collega al sito” nell’ordine per vedere i server DNS configurati. I record A, CNAME, MX e TXT dipendono da hosting ed e-mail. L’assistenza ti aiuta a configurarli senza sostituire per errore i record esistenti.",
+    "pt-PT": "Depois da confirmação do registro, abra “Conectar ao site” no seu pedido. Os servidores DNS configurados para o domínio aparecem ali. Os registros A, CNAME, MX e TXT dependem da hospedagem e do e-mail escolhidos; o atendimento ajuda a configurar sem substituir registros existentes por engano."
+  },
+  "Atendimento:": {
+    "en-US": "Support:",
+    "it-IT": "Assistenza:",
+    "pt-PT": "Atendimento:"
+  },
+  "contato@karenangelis.com": {
+    "en-US": "contato@karenangelis.com",
+    "it-IT": "contato@karenangelis.com",
+    "pt-PT": "contato@karenangelis.com"
+  },
+  "WhatsApp da Karen": {
+    "en-US": "Karen’s WhatsApp",
+    "it-IT": "WhatsApp di Karen",
+    "pt-PT": "WhatsApp da Karen"
+  },
+  "×": {
+    "en-US": "×",
+    "it-IT": "×",
+    "pt-PT": "×"
+  },
+  "SUA CONTA, SEUS DOMÍNIOS": {
+    "en-US": "YOUR ACCOUNT AND DOMAINS",
+    "it-IT": "IL TUO ACCOUNT E I TUOI DOMINI",
+    "pt-PT": "SUA CONTA, SEUS DOMÍNIOS"
+  },
+  "Vamos": {
+    "en-US": "Ready to",
+    "it-IT": "Vuoi",
+    "pt-PT": "Vamos"
+  },
+  "continuar?": {
+    "en-US": "continue?",
+    "it-IT": "continuare?",
+    "pt-PT": "continuar?"
+  },
+  "Entre ou crie sua conta para acompanhar seu domínio.": {
+    "en-US": "Sign in or create an account to track your domain.",
+    "it-IT": "Accedi o crea un account per seguire il tuo dominio.",
+    "pt-PT": "Inicie sessão ou crie uma conta para acompanhar o seu domínio."
+  },
+  "E-mail": {
+    "en-US": "Email",
+    "it-IT": "E-mail",
+    "pt-PT": "E-mail"
+  },
+  "Senha": {
+    "en-US": "Password",
+    "it-IT": "Password",
+    "pt-PT": "Palavra-passe"
+  },
+  "(mínimo 12 caracteres)": {
+    "en-US": "(at least 12 characters)",
+    "it-IT": "(almeno 12 caratteri)",
+    "pt-PT": "(mínimo 12 caracteres)"
+  },
+  "Entrar": {
+    "en-US": "Sign in",
+    "it-IT": "Accedi",
+    "pt-PT": "Entrar"
+  },
+  "Criar conta": {
+    "en-US": "Create account",
+    "it-IT": "Crea account",
+    "pt-PT": "Criar conta"
+  },
+  "Esqueci minha senha": {
+    "en-US": "Forgot password",
+    "it-IT": "Password dimenticata",
+    "pt-PT": "Esqueci-me da palavra-passe"
+  },
+  "Reenviar confirmação": {
+    "en-US": "Resend confirmation",
+    "it-IT": "Reinvia conferma",
+    "pt-PT": "Reenviar confirmação"
+  },
+  "Nova senha": {
+    "en-US": "New password",
+    "it-IT": "Nuova password",
+    "pt-PT": "Nova palavra-passe"
+  },
+  "Salvar nova senha": {
+    "en-US": "Save new password",
+    "it-IT": "Salva nuova password",
+    "pt-PT": "Guardar nova palavra-passe"
+  },
+  "Karen Angelis · Domínios": {
+    "en-US": "Karen Angelis · Domains",
+    "it-IT": "Karen Angelis · Domini",
+    "pt-PT": "Karen Angelis · Domínios"
+  },
+  "Conhecer os sites": {
+    "en-US": "Explore websites",
+    "it-IT": "Scopri i siti",
+    "pt-PT": "Conhecer os sites"
+  },
+  "Karen Angelis, página inicial": {
+    "en-US": "Karen Angelis, home",
+    "it-IT": "Karen Angelis, pagina iniziale",
+    "pt-PT": "Karen Angelis, página inicial"
+  },
+  "Ex.: floresdamaria.com.br": {
+    "en-US": "E.g. floresdamaria.com.br",
+    "it-IT": "Es. floresdamaria.com.br",
+    "pt-PT": "Ex.: floresdamaria.com.br"
+  },
+  "Escolha e compra do domínio": {
+    "en-US": "Choose and buy a domain",
+    "it-IT": "Scelta e acquisto del dominio",
+    "pt-PT": "Escolha e compra do domínio"
+  },
+  "Fechar": {
+    "en-US": "Close",
+    "it-IT": "Chiudi",
+    "pt-PT": "Fechar"
+  },
+  "Você já pode consultar nomes. As compras estarão disponíveis em breve.": {
+    "en-US": "Domain searches are available. Purchases are coming soon.",
+    "it-IT": "Puoi già cercare i domini. Gli acquisti saranno disponibili a breve.",
+    "pt-PT": "Você já pode consultar nomes. As compras estarão disponíveis em breve."
+  },
+  "Escolha seu endereço": {
+    "en-US": "Choose your address",
+    "it-IT": "Scegli il tuo indirizzo",
+    "pt-PT": "Escolha seu endereço"
+  },
+  "Já registrado": {
+    "en-US": "Already registered",
+    "it-IT": "Già registrato",
+    "pt-PT": "Já registrado"
+  },
+  "Disponível nesta consulta": {
+    "en-US": "Available at the time of search",
+    "it-IT": "Disponibile al momento della ricerca",
+    "pt-PT": "Disponível nesta consulta"
+  },
+  "Indisponível": {
+    "en-US": "Unavailable",
+    "it-IT": "Non disponibile",
+    "pt-PT": "Indisponível"
+  },
+  "Não foi possível confirmar. Tente novamente.": {
+    "en-US": "Unable to confirm. Try again.",
+    "it-IT": "Impossibile verificare. Riprova.",
+    "pt-PT": "Não foi possível confirmar. Tente novamente."
+  },
+  "Este nome precisa de uma consulta especial.": {
+    "en-US": "This name requires a special check.",
+    "it-IT": "Questo nome richiede una verifica speciale.",
+    "pt-PT": "Este nome precisa de uma consulta especial."
+  },
+  "por 1 ano": {
+    "en-US": "for one year",
+    "it-IT": "per un anno",
+    "pt-PT": "por 1 ano"
+  },
+  "Selecionado": {
+    "en-US": "Selected",
+    "it-IT": "Selezionato",
+    "pt-PT": "Selecionado"
+  },
+  "Escolher": {
+    "en-US": "Choose",
+    "it-IT": "Scegli",
+    "pt-PT": "Escolher"
+  },
+  "Compras disponíveis em breve": {
+    "en-US": "Purchases coming soon",
+    "it-IT": "Acquisti prossimamente",
+    "pt-PT": "Compras disponíveis em breve"
+  },
+  "*Preço atual de renovação. A consulta vale por 10 minutos e não reserva o domínio.": {
+    "en-US": "*Current renewal price. Results are valid for 10 minutes and do not reserve the domain.",
+    "it-IT": "*Prezzo di rinnovo attuale. La ricerca vale 10 minuti e non prenota il dominio.",
+    "pt-PT": "*Preço atual de renovação. A consulta vale por 10 minutos e não reserva o domínio."
+  },
+  "Consultando os nomes disponíveis…": {
+    "en-US": "Checking availability…",
+    "it-IT": "Verifica in corso…",
+    "pt-PT": "Consultando os nomes disponíveis…"
+  },
+  "DO NOME AO SEU SITE": {
+    "en-US": "FROM NAME TO WEBSITE",
+    "it-IT": "DAL NOME AL SITO",
+    "pt-PT": "DO NOME AO SEU SITE"
+  },
+  "Aguarde…": {
+    "en-US": "Please wait…",
+    "it-IT": "Attendi…",
+    "pt-PT": "Aguarde…"
+  },
+  "Meus domínios": {
+    "en-US": "My domains",
+    "it-IT": "I miei domini",
+    "pt-PT": "Os meus domínios"
+  },
+  "Você ainda não tem pedidos. Encontre seu primeiro domínio acima.": {
+    "en-US": "No orders yet. Search for your first domain above.",
+    "it-IT": "Non hai ancora ordini. Cerca il tuo primo dominio sopra.",
+    "pt-PT": "Você ainda não tem pedidos. Encontre seu primeiro domínio acima."
+  },
+  "Acesso Google disponível após ativação da loja.": {
+    "en-US": "Google sign-in available once the store opens.",
+    "it-IT": "Accesso Google disponibile dopo l’apertura del negozio.",
+    "pt-PT": "Acesso Google disponível após ativação da loja."
+  },
+  "Não foi possível carregar Google. Você pode entrar com e-mail e senha.": {
+    "en-US": "Google could not load. Use email and password instead.",
+    "it-IT": "Impossibile caricare Google. Usa e-mail e password.",
+    "pt-PT": "Não foi possível carregar Google. Você pode entrar com e-mail e senha."
+  },
+  "SEM SURPRESAS": {
+    "en-US": "NO SURPRISES",
+    "it-IT": "SENZA SORPRESE",
+    "pt-PT": "SEM SURPRESAS"
+  },
+  "Desenvolvedora Front End | React e interfaces | Karen Angelis": {
+    "en-US": "Front-end developer · React and interfaces · Karen Angelis",
+    "it-IT": "Sviluppatrice front end · React e interfacce · Karen Angelis",
+    "pt-PT": "Desenvolvedora Front End | React e interfaces | Karen Angelis"
+  },
+  "Desenvolvimento front end para interfaces que funcionam.": {
+    "en-US": "Front-end development for usable interfaces.",
+    "it-IT": "Sviluppo front end per interfacce funzionali.",
+    "pt-PT": "Desenvolvimento front end para interfaces que funcionam."
+  },
+  "Sou Karen Angelis, desenvolvedora full stack. No front end, transformo o fluxo do seu produto em telas, componentes e interações que ajudam as pessoas a concluir suas tarefas.": {
+    "en-US": "I’m Karen Angelis, a full-stack developer. I translate product workflows into screens, components and interactions that help people finish tasks.",
+    "it-IT": "Sono Karen Angelis, sviluppatrice full stack. Trasformo i flussi del prodotto in schermate, componenti e interazioni che aiutano le persone a completare le attività.",
+    "pt-PT": "Sou Karen Angelis, desenvolvedora full stack. No front end, transformo o fluxo do seu produto em telas, componentes e interações que ajudam as pessoas a concluir suas tarefas."
+  },
+  "Quando contratar desenvolvimento front end?": {
+    "en-US": "When do you need front-end development?",
+    "it-IT": "Quando serve lo sviluppo front end?",
+    "pt-PT": "Quando contratar desenvolvimento front end?"
+  },
+  "Quando você já tem uma API e precisa de uma interface, quer transformar um layout em um site responsivo ou precisa melhorar telas de um produto existente. O trabalho começa pelo que a pessoa precisa fazer e pelos estados que a interface deve apresentar.": {
+    "en-US": "When you have an API that needs an interface, a design to turn into a responsive website, or screens to improve. We start with user tasks and the states each screen needs to show.",
+    "it-IT": "Quando hai un’API che richiede un’interfaccia, un design da trasformare in un sito responsive o schermate da migliorare. Partiamo dalle attività degli utenti e dagli stati da mostrare.",
+    "pt-PT": "Quando você já tem uma API e precisa de uma interface, quer transformar um layout em um site responsivo ou precisa melhorar telas de um produto existente. O trabalho começa pelo que a pessoa precisa fazer e pelos estados que a interface deve apresentar."
+  },
+  "Escopo, prazo e investimento definidos em proposta.": {
+    "en-US": "The proposal defines scope, timeline and price.",
+    "it-IT": "Ambito, tempi e prezzo sono definiti nella proposta.",
+    "pt-PT": "Escopo, prazo e investimento definidos em proposta."
+  },
+  "Desenvolvimento com um objetivo claro.": {
+    "en-US": "Development with a clear purpose.",
+    "it-IT": "Sviluppo con un obiettivo chiaro.",
+    "pt-PT": "Desenvolvimento com um objetivo claro."
+  },
+  "Interfaces responsivas": {
+    "en-US": "Responsive interfaces",
+    "it-IT": "Interfacce responsive",
+    "pt-PT": "Interfaces responsivas"
+  },
+  "Páginas e componentes adaptados para celular e computador, com HTML, CSS, JavaScript, React ou Next.js conforme o projeto.": {
+    "en-US": "Mobile and desktop pages and components built with HTML, CSS, JavaScript, React or Next.js as needed.",
+    "it-IT": "Pagine e componenti per cellulare e computer con HTML, CSS, JavaScript, React o Next.js secondo il progetto.",
+    "pt-PT": "Páginas e componentes adaptados para celular e computador, com HTML, CSS, JavaScript, React ou Next.js conforme o projeto."
+  },
+  "Formulários e navegação": {
+    "en-US": "Forms and navigation",
+    "it-IT": "Moduli e navigazione",
+    "pt-PT": "Formulários e navegação"
+  },
+  "Validação de campos, filtros, paginação e mensagens de carregamento, erro e sucesso para orientar cada interação.": {
+    "en-US": "Field validation, filters, pagination and clear loading, error and success messages.",
+    "it-IT": "Validazione dei campi, filtri, paginazione e messaggi di caricamento, errore e conferma.",
+    "pt-PT": "Validação de campos, filtros, paginação e mensagens de carregamento, erro e sucesso para orientar cada interação."
+  },
+  "Integração com APIs": {
+    "en-US": "API integration",
+    "it-IT": "Integrazione API",
+    "pt-PT": "Integração com APIs"
+  },
+  "Conexão das telas aos dados do sistema, com tratamento de respostas e organização dos componentes em TypeScript.": {
+    "en-US": "I connect screens to data, handle responses and organize components with TypeScript.",
+    "it-IT": "Collego le schermate ai dati, gestisco le risposte e organizzo i componenti con TypeScript.",
+    "pt-PT": "Conexão das telas aos dados do sistema, com tratamento de respostas e organização dos componentes em TypeScript."
+  },
+  "TRABALHO NA PRÁTICA": {
+    "en-US": "SEE THE WORK",
+    "it-IT": "IL LAVORO IN PRATICA",
+    "pt-PT": "TRABALHO NA PRÁTICA"
+  },
+  "Explore antes de contratar.": {
+    "en-US": "Explore before hiring me.",
+    "it-IT": "Esplora prima di scegliere.",
+    "pt-PT": "Explore antes de contratar."
+  },
+  "O portfólio que você está visitando reúne um terminal interativo e um console de APIs. Luniay e Clycka também aparecem entre meus projetos de interfaces conectadas a serviços.": {
+    "en-US": "Try the interactive terminal and API console in my lab. Luniay and Clycka also show how I connect interfaces to services.",
+    "it-IT": "Prova il terminale interattivo e la console API nel laboratorio. Luniay e Clycka mostrano come collego le interfacce ai servizi.",
+    "pt-PT": "O portfólio que você está visitando reúne um terminal interativo e um console de APIs. Luniay e Clycka também aparecem entre meus projetos de interfaces conectadas a serviços."
+  },
+  "Explorar as demonstrações": {
+    "en-US": "Explore demos",
+    "it-IT": "Esplora le demo",
+    "pt-PT": "Explorar as demonstrações"
+  },
+  "Conhecer Luniay e Clycka": {
+    "en-US": "Explore Luniay and Clycka",
+    "it-IT": "Scopri Luniay e Clycka",
+    "pt-PT": "Conhecer Luniay e Clycka"
+  },
+  "Como começamos": {
+    "en-US": "Getting started",
+    "it-IT": "Come iniziamo",
+    "pt-PT": "Como começamos"
+  },
+  "Você apresenta o problema, o público e o que já existe. Avalio o contexto técnico e organizo uma proposta com entregas e critérios de revisão. Durante o desenvolvimento, validamos os fluxos combinados e documentamos o necessário para dar continuidade ao projeto.": {
+    "en-US": "Tell me about the problem, audience and existing system. I assess the technology and propose deliverables and review criteria. We test the agreed workflows and document what you need to continue.",
+    "it-IT": "Presenta il problema, il pubblico e il sistema esistente. Valuto la tecnologia e propongo risultati e criteri di revisione. Verifichiamo i flussi concordati e documentiamo quanto serve per proseguire.",
+    "pt-PT": "Você apresenta o problema, o público e o que já existe. Avalio o contexto técnico e organizo uma proposta com entregas e critérios de revisão. Durante o desenvolvimento, validamos os fluxos combinados e documentamos o necessário para dar continuidade ao projeto."
+  },
+  "Atuo como pessoa jurídica e emito nota fiscal pelo serviço.": {
+    "en-US": "I work as a registered business and issue invoices.",
+    "it-IT": "Opero come impresa ed emetto fattura per il servizio.",
+    "pt-PT": "Atuo como pessoa jurídica e emito nota fiscal pelo serviço."
+  },
+  "Perguntas sobre front end": {
+    "en-US": "Front-end questions",
+    "it-IT": "Domande sul front end",
+    "pt-PT": "Perguntas sobre front end"
+  },
+  "Você trabalha em um front end existente?": {
+    "en-US": "Can you work on an existing front end?",
+    "it-IT": "Lavori su un front end esistente?",
+    "pt-PT": "Você trabalha em um front end existente?"
+  },
+  "Sim. Primeiro avalio a estrutura do projeto, as telas e os fluxos envolvidos para definir uma alteração compatível com a aplicação.": {
+    "en-US": "Yes. I review the structure, screens and workflows first to plan changes compatible with your application.",
+    "it-IT": "Sì. Esamino prima struttura, schermate e flussi per pianificare modifiche compatibili con la tua applicazione.",
+    "pt-PT": "Sim. Primeiro avalio a estrutura do projeto, as telas e os fluxos envolvidos para definir uma alteração compatível com a aplicação."
+  },
+  "Preciso ter um layout pronto?": {
+    "en-US": "Do I need a finished design?",
+    "it-IT": "Serve un design definitivo?",
+    "pt-PT": "Preciso ter um layout pronto?"
+  },
+  "Você pode trazer um layout ou referências. A proposta define se o trabalho envolve apenas implementação ou também organização da interface.": {
+    "en-US": "You can share a design or references. We agree whether the work includes interface design or implementation only.",
+    "it-IT": "Puoi fornire un design o dei riferimenti. Concordiamo se includere la progettazione oppure solo l’implementazione.",
+    "pt-PT": "Você pode trazer um layout ou referências. A proposta define se o trabalho envolve apenas implementação ou também organização da interface."
+  },
+  "Outras formas de construir seu projeto": {
+    "en-US": "Other ways to build your project",
+    "it-IT": "Altri modi per realizzare il progetto",
+    "pt-PT": "Outras formas de construir seu projeto"
+  },
+  "Criação de sites para pequenas empresas": {
+    "en-US": "Small business websites",
+    "it-IT": "Siti per piccole imprese",
+    "pt-PT": "Criação de sites para pequenas empresas"
+  },
+  "Conte o que precisa funcionar.": {
+    "en-US": "Tell me what needs to work.",
+    "it-IT": "Dimmi cosa deve funzionare.",
+    "pt-PT": "Conte o que precisa funcionar."
+  },
+  "Envie uma descrição do projeto e, se houver, o link do site ou sistema atual.": {
+    "en-US": "Send a project description and a link to the existing site or system if available.",
+    "it-IT": "Invia una descrizione del progetto e, se disponibile, un link al sito o sistema attuale.",
+    "pt-PT": "Envie uma descrição do projeto e, se houver, o link do site ou sistema atual."
+  },
+  "Falar com Karen pelo WhatsApp": {
+    "en-US": "Chat with Karen on WhatsApp",
+    "it-IT": "Scrivi a Karen su WhatsApp",
+    "pt-PT": "Falar com Karen pelo WhatsApp"
+  },
+  "Karen Angelis · Desenvolvimento web": {
+    "en-US": "Karen Angelis · Web development",
+    "it-IT": "Karen Angelis · Sviluppo web",
+    "pt-PT": "Karen Angelis · Desenvolvimento web"
+  },
+  "Karen Angelis — início": {
+    "en-US": "Karen Angelis — home",
+    "it-IT": "Karen Angelis — pagina iniziale",
+    "pt-PT": "Karen Angelis — início"
+  },
+  "Desenvolvedora Back End | APIs e integrações | Karen Angelis": {
+    "en-US": "Back-end developer · APIs and integrations · Karen Angelis",
+    "it-IT": "Sviluppatrice back end · API e integrazioni · Karen Angelis",
+    "pt-PT": "Desenvolvedora Back End | APIs e integrações | Karen Angelis"
+  },
+  "Desenvolvimento back end para conectar dados e serviços.": {
+    "en-US": "Back-end development to connect data and services.",
+    "it-IT": "Sviluppo back end per collegare dati e servizi.",
+    "pt-PT": "Desenvolvimento back end para conectar dados e serviços."
+  },
+  "Desenvolvo a parte que sustenta a aplicação: APIs, validações, persistência de dados e integrações. O objetivo é fazer as regras do seu negócio funcionarem por trás de cada tela.": {
+    "en-US": "I build APIs, validation, storage and integrations so that your business rules work behind every screen.",
+    "it-IT": "Sviluppo API, validazioni, persistenza e integrazioni per applicare le regole aziendali dietro ogni schermata.",
+    "pt-PT": "Desenvolvo a parte que sustenta a aplicação: APIs, validações, persistência de dados e integrações. O objetivo é fazer as regras do seu negócio funcionarem por trás de cada tela."
+  },
+  "Quando seu projeto precisa de back end?": {
+    "en-US": "When does your project need a back end?",
+    "it-IT": "Quando serve un back end?",
+    "pt-PT": "Quando seu projeto precisa de back end?"
+  },
+  "Uma interface pode precisar guardar cadastros, consultar informações em outro serviço ou executar uma regra de negócio. Nesses casos, o back end organiza os dados e define como cada operação deve responder, inclusive quando algo dá errado.": {
+    "en-US": "A back end stores records, queries other services and runs business rules. It organizes data and defines how each operation responds, including when things go wrong.",
+    "it-IT": "Il back end salva dati, consulta altri servizi e applica regole aziendali. Organizza i dati e definisce le risposte di ogni operazione, anche in caso di errore.",
+    "pt-PT": "Uma interface pode precisar guardar cadastros, consultar informações em outro serviço ou executar uma regra de negócio. Nesses casos, o back end organiza os dados e define como cada operação deve responder, inclusive quando algo dá errado."
+  },
+  "APIs e regras de negócio": {
+    "en-US": "APIs and business rules",
+    "it-IT": "API e regole aziendali",
+    "pt-PT": "APIs e regras de negócio"
+  },
+  "Endpoints REST, contratos de entrada e saída e validações com Python, FastAPI e Pydantic, de acordo com as necessidades do sistema.": {
+    "en-US": "REST endpoints, input and output contracts and validation with Python, FastAPI and Pydantic as needed.",
+    "it-IT": "Endpoint REST, contratti di ingresso e uscita e validazione con Python, FastAPI e Pydantic secondo le esigenze.",
+    "pt-PT": "Endpoints REST, contratos de entrada e saída e validações com Python, FastAPI e Pydantic, de acordo com as necessidades do sistema."
+  },
+  "Dados e persistência": {
+    "en-US": "Data and persistence",
+    "it-IT": "Dati e persistenza",
+    "pt-PT": "Dados e persistência"
+  },
+  "Modelagem de dados e consultas, considerando consistência, transações e as informações que precisam ser recuperadas pela aplicação.": {
+    "en-US": "Data models and queries designed for consistency, transactions and the information your application needs to retrieve.",
+    "it-IT": "Modelli e query che tengono conto di coerenza, transazioni e informazioni da recuperare.",
+    "pt-PT": "Modelagem de dados e consultas, considerando consistência, transações e as informações que precisam ser recuperadas pela aplicação."
+  },
+  "Integrações e automações": {
+    "en-US": "Integrations and automation",
+    "it-IT": "Integrazioni e automazioni",
+    "pt-PT": "Integrações e automações"
+  },
+  "Conexão com serviços externos e tratamento de falhas. Autenticação, limites e custos de cada fornecedor entram no planejamento.": {
+    "en-US": "External connections and failure handling. We plan for each provider’s authentication, limits and fees.",
+    "it-IT": "Collegamenti esterni e gestione degli errori. Pianifichiamo autenticazione, limiti e costi di ogni fornitore.",
+    "pt-PT": "Conexão com serviços externos e tratamento de falhas. Autenticação, limites e custos de cada fornecedor entram no planejamento."
+  },
+  "Neste portfólio, a API de perfil usa Go e a área de tendências usa Python/FastAPI. O console permite observar requisições e respostas; o visualizador apresenta trechos do código dos projetos.": {
+    "en-US": "My profile API uses Go and the trends service uses Python and FastAPI. The console shows requests and responses. The viewer shows source code excerpts.",
+    "it-IT": "L’API del profilo usa Go, il servizio tendenze usa Python e FastAPI. La console mostra richieste e risposte, il visualizzatore mostra estratti del codice.",
+    "pt-PT": "Neste portfólio, a API de perfil usa Go e a área de tendências usa Python/FastAPI. O console permite observar requisições e respostas; o visualizador apresenta trechos do código dos projetos."
+  },
+  "Experimentar o console de APIs": {
+    "en-US": "Try the API console",
+    "it-IT": "Prova la console API",
+    "pt-PT": "Experimentar o console de APIs"
+  },
+  "Conhecer a arquitetura": {
+    "en-US": "Explore the architecture",
+    "it-IT": "Esplora l’architettura",
+    "pt-PT": "Conhecer a arquitetura"
+  },
+  "Perguntas sobre back end": {
+    "en-US": "Back-end questions",
+    "it-IT": "Domande sul back end",
+    "pt-PT": "Perguntas sobre back end"
+  },
+  "Você integra sistemas que já existem?": {
+    "en-US": "Do you integrate existing systems?",
+    "it-IT": "Integri sistemi esistenti?",
+    "pt-PT": "Você integra sistemas que já existem?"
+  },
+  "Sim. Avalio a documentação da API, o acesso disponível e os dados que precisam circular antes de definir o escopo.": {
+    "en-US": "Yes. I review API documentation, available access and data flows before defining the scope.",
+    "it-IT": "Sì. Verifico documentazione API, accessi disponibili e flussi di dati prima di definire l’ambito.",
+    "pt-PT": "Sim. Avalio a documentação da API, o acesso disponível e os dados que precisam circular antes de definir o escopo."
+  },
+  "O projeto inclui banco de dados?": {
+    "en-US": "Is a database included?",
+    "it-IT": "È incluso un database?",
+    "pt-PT": "O projeto inclui banco de dados?"
+  },
+  "Quando necessário, a proposta inclui modelagem e persistência. Hospedagem, serviços externos e migrações são definidos conforme o projeto.": {
+    "en-US": "When needed, the proposal includes data modeling and storage. Hosting, external services and migrations depend on the project.",
+    "it-IT": "Se necessario, la proposta comprende modellazione e persistenza. Hosting, servizi esterni e migrazioni dipendono dal progetto.",
+    "pt-PT": "Quando necessário, a proposta inclui modelagem e persistência. Hospedagem, serviços externos e migrações são definidos conforme o projeto."
+  },
+  "Desenvolvedora Full Stack | Sites e sistemas | Karen Angelis": {
+    "en-US": "Full-stack developer · Websites and software · Karen Angelis",
+    "it-IT": "Sviluppatrice full stack · Siti e software · Karen Angelis",
+    "pt-PT": "Desenvolvedora Full Stack | Sites e sistemas | Karen Angelis"
+  },
+  "Desenvolvimento full stack do fluxo à aplicação.": {
+    "en-US": "Full-stack development from workflow to app.",
+    "it-IT": "Sviluppo full stack dal flusso all’applicazione.",
+    "pt-PT": "Desenvolvimento full stack do fluxo à aplicação."
+  },
+  "Sou Karen Angelis. Conecto front end e back end para construir sites e aplicações web: a interface que o cliente usa e os serviços que fazem o produto funcionar.": {
+    "en-US": "I’m Karen Angelis. I connect front end and back end to build websites and web apps, from customer interfaces to the services behind them.",
+    "it-IT": "Sono Karen Angelis. Collego front end e back end per realizzare siti e applicazioni web, dalle interfacce ai servizi sottostanti.",
+    "pt-PT": "Sou Karen Angelis. Conecto front end e back end para construir sites e aplicações web: a interface que o cliente usa e os serviços que fazem o produto funcionar."
+  },
+  "Quando escolher desenvolvimento full stack?": {
+    "en-US": "When should you choose full-stack development?",
+    "it-IT": "Quando scegliere lo sviluppo full stack?",
+    "pt-PT": "Quando escolher desenvolvimento full stack?"
+  },
+  "Quando o projeto precisa de telas e regras de negócio trabalhando juntas. Pode ser um site com funcionalidades próprias, uma área do cliente ou uma aplicação que conecta dados e serviços. O escopo define o que precisa existir na primeira entrega e o que pode vir depois.": {
+    "en-US": "When screens and business rules work together, as in custom websites, customer portals or apps connecting data and services. We define what belongs in the first release and what can follow.",
+    "it-IT": "Quando schermate e regole aziendali lavorano insieme, come in siti personalizzati, portali clienti o applicazioni con dati e servizi. Definiamo cosa includere nella prima versione e cosa rimandare.",
+    "pt-PT": "Quando o projeto precisa de telas e regras de negócio trabalhando juntas. Pode ser um site com funcionalidades próprias, uma área do cliente ou uma aplicação que conecta dados e serviços. O escopo define o que precisa existir na primeira entrega e o que pode vir depois."
+  },
+  "Interface e experiência": {
+    "en-US": "Interface and experience",
+    "it-IT": "Interfaccia ed esperienza",
+    "pt-PT": "Interface e experiência"
+  },
+  "Telas responsivas, componentes e formulários organizados em torno das tarefas de quem utiliza a aplicação.": {
+    "en-US": "Responsive screens, components and forms built around the tasks people need to complete.",
+    "it-IT": "Schermate responsive, componenti e moduli progettati intorno alle attività degli utenti.",
+    "pt-PT": "Telas responsivas, componentes e formulários organizados em torno das tarefas de quem utiliza a aplicação."
+  },
+  "APIs e banco de dados": {
+    "en-US": "APIs and database",
+    "it-IT": "API e database",
+    "pt-PT": "APIs e banco de dados"
+  },
+  "Serviços, validações e persistência conectados à interface, com responsabilidades claras entre as partes do sistema.": {
+    "en-US": "Services, validation and storage connected to the interface with clearly defined responsibilities.",
+    "it-IT": "Servizi, validazioni e persistenza collegati all’interfaccia con responsabilità ben definite.",
+    "pt-PT": "Serviços, validações e persistência conectados à interface, com responsabilidades claras entre as partes do sistema."
+  },
+  "Integração e publicação": {
+    "en-US": "Integration and deployment",
+    "it-IT": "Integrazione e pubblicazione",
+    "pt-PT": "Integração e publicação"
+  },
+  "Configuração da aplicação no ambiente combinado, documentação e verificação dos fluxos definidos na proposta.": {
+    "en-US": "Setup in the agreed environment, documentation and verification of the workflows in the proposal.",
+    "it-IT": "Configurazione nell’ambiente concordato, documentazione e verifica dei flussi previsti dalla proposta.",
+    "pt-PT": "Configuração da aplicação no ambiente combinado, documentação e verificação dos fluxos definidos na proposta."
+  },
+  "Luniay reúne produto web e aplicativo com autenticação e assinaturas. Clycka combina interface web, integrações e processamento em segundo plano. O portfólio mostra também como diferentes linguagens se conectam em uma aplicação.": {
+    "en-US": "Luniay combines web and mobile with sign-in and subscriptions. Clycka connects a web interface, integrations and background processing. My portfolio also shows different languages working together.",
+    "it-IT": "Luniay unisce web e mobile con autenticazione e abbonamenti. Clycka collega interfaccia web, integrazioni e processi in background. Il portfolio mostra anche come diversi linguaggi lavorano insieme.",
+    "pt-PT": "Luniay reúne produto web e aplicativo com autenticação e assinaturas. Clycka combina interface web, integrações e processamento em segundo plano. O portfólio mostra também como diferentes linguagens se conectam em uma aplicação."
+  },
+  "Ver os projetos do portfólio": {
+    "en-US": "View portfolio projects",
+    "it-IT": "Guarda i progetti",
+    "pt-PT": "Ver os projetos do portfólio"
+  },
+  "Explorar as decisões técnicas": {
+    "en-US": "Explore technical decisions",
+    "it-IT": "Esplora le scelte tecniche",
+    "pt-PT": "Explorar as decisões técnicas"
+  },
+  "Perguntas sobre full stack": {
+    "en-US": "Full-stack questions",
+    "it-IT": "Domande sul full stack",
+    "pt-PT": "Perguntas sobre full stack"
+  },
+  "Um site simples precisa de um projeto full stack?": {
+    "en-US": "Does a simple website need full-stack development?",
+    "it-IT": "Un sito semplice richiede sviluppo full stack?",
+    "pt-PT": "Um site simples precisa de um projeto full stack?"
+  },
+  "Nem sempre. Se você precisa apenas apresentar sua empresa e receber contatos, uma página institucional pode ser suficiente. Conheça também o serviço de criação de sites para pequenas empresas.": {
+    "en-US": "Not always. A single business page may be enough to introduce your company and collect inquiries. See my small business website service.",
+    "it-IT": "Non sempre. Una pagina aziendale può bastare per presentarsi e ricevere richieste. Scopri il servizio per piccole imprese.",
+    "pt-PT": "Nem sempre. Se você precisa apenas apresentar sua empresa e receber contatos, uma página institucional pode ser suficiente. Conheça também o serviço de criação de sites para pequenas empresas."
+  },
+  "Como é definido o orçamento?": {
+    "en-US": "How do you estimate the cost?",
+    "it-IT": "Come definisci il preventivo?",
+    "pt-PT": "Como é definido o orçamento?"
+  },
+  "Conversamos sobre usuários, funcionalidades e integrações. A proposta registra escopo, prazo, valor, revisões e os custos externos previstos antes do início.": {
+    "en-US": "We discuss users, features and integrations. Before work starts, the proposal sets scope, timing, cost, revisions and expected external fees.",
+    "it-IT": "Parliamo di utenti, funzionalità e integrazioni. La proposta indica ambito, tempi, prezzo, revisioni e costi esterni previsti prima di iniziare.",
+    "pt-PT": "Conversamos sobre usuários, funcionalidades e integrações. A proposta registra escopo, prazo, valor, revisões e os custos externos previstos antes do início."
+  },
+  "Karen Angelis | Desenvolvimento Full Stack e Criação de Sites": {
+    "en-US": "Karen Angelis | Full-stack development and websites",
+    "it-IT": "Karen Angelis | Sviluppo full stack e siti web",
+    "pt-PT": "Karen Angelis | Desenvolvimento Full Stack e Criação de Sites"
   }
 }

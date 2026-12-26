@@ -44,7 +44,10 @@ let pending = false;
 function markSection() {
   pending = false;
   const line = Math.min(innerHeight * 0.4, 200);
-  const active = sections.findIndex(section => {
+  const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+  const active = bottom && sections.some(el => el?.id === 'contato')
+    ? sections.findIndex(el => el?.id === 'contato')
+    : sections.findIndex(section => {
     const box = section?.getBoundingClientRect();
     return box && box.top <= line && box.bottom > line;
   });

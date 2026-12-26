@@ -2,10 +2,10 @@ import {element,renderGroups,renderSoftSkills} from './profile-view.js';
 const container=document.querySelector('#project-list');
 document.querySelector('#year').textContent=new Date().getFullYear();
 try {
-  const response=await fetch('data/profile.json');
+  const response=await fetch('/data/profile.json');
   if(!response.ok)throw new Error('Dados indisponíveis');
   const profile=await response.json();
-  const evidence=await fetch('data/evidence.json').then(r=>r.ok?r.json():null).catch(()=>null);
+  const evidence=await fetch('/data/evidence.json').then(r=>r.ok?r.json():null).catch(()=>null);
   const catalog=document.querySelector('#skill-catalog');
   const search=document.querySelector('#skill-search'),area=document.querySelector('#skill-area');
   let focused=[];

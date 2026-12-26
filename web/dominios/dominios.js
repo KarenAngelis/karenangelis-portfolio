@@ -161,7 +161,7 @@ async function googleSetup() {
       try { await signedIn(await post('/auth/google', {credential})); }
       catch (error) { feedback('#auth-status', error.message + ' Atualize a página para tentar Google novamente.', true); }
     }});
-    google.accounts.id.renderButton($('#google-button'), {theme:'outline', size:'large', text:'continue_with', locale:'pt-BR'});
+    google.accounts.id.renderButton($('#google-button'), {theme:'outline', size:'large', text:'continue_with', locale:document.documentElement.lang});
   } catch { $('#google-status').textContent = 'Não foi possível carregar Google. Você pode entrar com e-mail e senha.'; }
 }
 async function start() {

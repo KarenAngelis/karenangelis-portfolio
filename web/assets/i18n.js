@@ -9,6 +9,12 @@ export function t(source){
   const text=source.trim(), direct=catalog[text]?.[locale];
   if(direct!==undefined&&direct!==text)return source.replace(text,direct);
   let match;
+  if ((match = text.match(/^Renova por (.+)\/ano\*$/))) {
+    return locale==='en-US' ? `Renews at ${match[1]}/year*` : locale==='it-IT' ? `Rinnovo a ${match[1]}/anno*` : text;
+  }
+  if ((match = text.match(/^Renovação: (.+)\/ano no preço atual\.$/))) {
+    return locale==='en-US' ? `Renewal at current price: ${match[1]}/year.` : locale==='it-IT' ? `Rinnovo al prezzo attuale: ${match[1]}/anno.` : text;
+  }
   if((match=text.match(/^(\d+) competências$/)))return locale==='en-US'?`${match[1]} skills`:locale==='it-IT'?`${match[1]} competenze`:`${match[1]} competências`;
   if((match=text.match(/^(\d+) áreas? · (\d+) competências no repertório$/)))return locale==='en-US'?`${match[1]} areas · ${match[2]} skills`:locale==='it-IT'?`${match[1]} aree · ${match[2]} competenze`:`${match[1]} áreas · ${match[2]} competências no repertório`;
   if((match=text.match(/^(\d+) de 3 tarefas concluídas\.(.*)$/)))return (locale==='en-US'?`${match[1]} of 3 tasks completed.`:locale==='it-IT'?`${match[1]} attività completate su 3.`:`${match[1]} de 3 tarefas concluídas.`)+(match[2]?' '+t(match[2].trim()):'');
