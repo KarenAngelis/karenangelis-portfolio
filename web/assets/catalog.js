@@ -48,7 +48,7 @@ function setArea(value) {
 }
 
 // A long row of category buttons would push the first result below the fold.
-if (areas.length > 4) {
+if (areas.length > 5) {
   selector.add(new Option('Todas as áreas',''));
   for (const value of areas) selector.add(new Option(value,value));
   selector.onchange = () => setArea(selector.value);
@@ -117,11 +117,12 @@ const disclosure = find('#demo-disclosure');
 const originalDisclosure = disclosure.textContent;
 const account = find('#demo-account');
 const reset = find('#demo-reset');
-const video = dialog.querySelector('video');
+
 for (const card of cards) {
   const key = card.dataset.example;
   const panel = document.getElementById(key);
   if (!panel || !dialog.contains(panel)) continue;
+  const video = panel.querySelector('video');
   const creative = panel.classList.contains('creative-demo');
   if (!creative && !Object.hasOwn(examples,key)) continue;
   const input = panel.querySelector('textarea');
@@ -161,14 +162,14 @@ for (const card of cards) {
     account.href = card.querySelector('.skill-footer a').href;
     account.textContent = creative ? 'Baixar skill grátis' : 'Comparar versões na conta';
     disclosure.textContent = creative
-      ? 'Campanha fictícia da Sola. Edite e copie o prompt para usar na sua IA. A prévia é fixa.'
+      ? 'Exemplo fictício. Edite e copie o prompt para usar na sua IA. A prévia é fixa.'
       : originalDisclosure;
     reset.onclick = restore;
     if (!creative) examples[key](panel);
-    dialog.classList.toggle('film',panel.contains(video));
+    dialog.classList.toggle('film',Boolean(video));
     dialog.showModal();
     dialog.scrollTop = 0;
-    if (panel.contains(video)) {
+    if (video) {
       video.currentTime = 0;
       video.play().catch(()=>{
         if (dialog.open && !panel.hidden) disclosure.textContent = 'Use os controles do vídeo para iniciar. Se não carregar, abra o MP4 abaixo.';
@@ -180,7 +181,7 @@ for (const card of cards) {
     button.onclick = openExample;
   }
 }
-dialog.addEventListener('close',()=>video.pause());
+dialog.addEventListener('close',()=>dialog.querySelectorAll('video').forEach(clip=>clip.pause()));
 find('#demo-close').onclick = () => dialog.close();
 dialog.addEventListener('click', event => {
   const box = dialog.getBoundingClientRect();

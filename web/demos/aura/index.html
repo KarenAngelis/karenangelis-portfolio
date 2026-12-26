@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aura 01 · Estúdio de iluminação 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1560px;padding:0 5%;background:#f8f5ec;color:#302721;font:17px/1.5 system-ui,sans-serif}
+header,footer,.line,.modes{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:22px 0 30px}header b{font:italic 42px Georgia;letter-spacing:-3px}
+a{color:inherit;text-underline-offset:5px}a,button{font:600 15px system-ui}
+main{display:grid;grid-template-columns:1.38fr 1fr;align-items:center;gap:7%}
+.stage{position:relative;border-radius:32px;overflow:hidden;isolation:isolate;background:#4b3230;aspect-ratio:1.06}
+.stage canvas,.stage img{display:block;width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.stage canvas{cursor:grab;touch-action:pan-y}
+.stage canvas:active{cursor:grabbing}
+.stage span{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#2b1813c9;color:#fff6ea;padding:8px 15px;border-radius:30px;pointer-events:none;white-space:nowrap;font-size:14px}
+small{font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.17em;color:#8d4427}
+h1{font:normal clamp(64px,7.4vw,108px)/1 Georgia;letter-spacing:-.074em;margin:12px 0}
+p{color:#60564b;max-width:39ch;margin:12px 0 24px}
+fieldset{border:none;padding:0;margin:0}legend{width:100%;padding:0}
+.line{border-top:1px solid #dcd2c3;padding-top:16px;font-size:16px}
+button{min-height:44px;border-radius:40px;border:1px solid #cec3af;background:none;cursor:pointer;color:inherit;padding:10px 17px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #af4121;outline-offset:4px}
+button:hover{border-color:currentColor}
+.finishes{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 22px}
+.finishes button{width:48px;height:48px;background:var(--paint);border:4px solid #f8f5ec;outline:1px solid #ccbfa9}
+.finishes button[aria-pressed=true]{outline:2px solid #342619}
+.finishes button:focus-visible{box-shadow:0 0 0 6px #efad53}
+input{width:100%;accent-color:#a54421;min-height:38px;cursor:pointer}
+.modes{margin:10px 0 16px;gap:8px}.modes button{flex:auto}
+.modes button[aria-pressed=true]{background:#35271e;color:white}
+footer{padding:30px 0;font-size:14px;color:#67584e}
+[hidden]{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr;gap:26px}header{padding:12px 0}header b{font-size:34px}.stage{max-height:520px;width:100%}.stage span{bottom:9px;font-size:12px}h1{font-size:55px}p{font-size:16px;margin:6px 0 16px}.line{padding-top:10px}.finishes{margin:8px 0 12px}}
+</style>
+<script type="module" src="viewer.js"></script>
+</head>
+<body>
+<header><b>aura.</b><a href="/#skills-ia">Voltar às skills</a></header>
+<main>
+<div class="stage"><img src="lamp.webp" alt="Luminária de mesa em tom terracota com cúpula arredondada e base canelada"><canvas hidden role="img" tabindex="0" aria-label="Luminária 3D. Use as teclas esquerda e direita para girar."></canvas><span hidden>Arraste para girar</span></div>
+<section>
+<small>Luminária de mesa · Coleção 01</small><h1>Aura 01</h1>
+<p>Uma cúpula de metal sobre cerâmica canelada. Veja como a cor muda à luz do dia e à noite.</p>
+<div id="controls" hidden>
+<fieldset><legend><span class="line"><b>Acabamento</b><output id="finish">Terracota</output></span></legend>
+<div class="finishes">
+<button aria-label="Terracota" aria-pressed="true" style="--paint:#bf4826"></button>
+<button aria-label="Sálvia" aria-pressed="false" style="--paint:#709780"></button>
+<button aria-label="Marfim" aria-pressed="false" style="--paint:#ecdbb6"></button>
+<button aria-label="Azul profundo" aria-pressed="false" style="--paint:#304da4"></button>
+</div></fieldset>
+<label for="intensity" class="line"><b>Intensidade da luz</b><output id="amount">75%</output></label>
+<input id="intensity" type="range" value="75" min="0" max="100" step="5">
+<div class="modes"><button id="day" aria-pressed="false">Dia</button><button id="night" aria-pressed="true">Noite</button><button id="reset">Restaurar</button></div>
+</div>
+<p id="fallback">Prévia estática. O configurador interativo requer WebGL 2 e JavaScript.</p>
+</section>
+</main>
+<footer>Produto fictício · Simulação de cor e iluminação<a href="/#skills-ia">Karen Angelis</a></footer>
+</body></html>
