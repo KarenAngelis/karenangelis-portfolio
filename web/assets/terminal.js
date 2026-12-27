@@ -1,7 +1,7 @@
 // Terminal do topo: comandos de verdade sobre os dados do portfólio e as APIs publicadas.
 import {sources,openCode} from './code-viewer.js';
 import {findEndpoint,request} from './api.js';
-import {setLocale} from './i18n.js';
+import {setLocale} from './i18n.js?v=4';
 const terminal=document.querySelector('#terminal'),log=document.querySelector('#terminal-log'),form=document.querySelector('#terminal-form'),input=document.querySelector('#terminal-input');
 const history=[];let cursor=0,profileCache;
 const profile=()=>profileCache??=fetch('/data/profile.json').then(response=>{if(!response.ok)throw new Error();return response.json();});

@@ -1,4 +1,4 @@
-import {element,renderGroups,renderSoftSkills} from './profile-view.js';
+import {element,renderGroups,renderSoftSkills} from './profile-view.js?v=4';
 const container=document.querySelector('#project-list');
 document.querySelector('#year').textContent=new Date().getFullYear();
 const controls=document.querySelectorAll('#skill-search,#skill-area,#reset-catalog,[data-filter],#scenario-skills');

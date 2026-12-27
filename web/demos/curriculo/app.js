@@ -1,4 +1,4 @@
-import {element,link,renderGroups,renderExperience,renderEducation,renderLanguages,renderSoftSkills} from '../../assets/profile-view.js';
+import {element,link,renderGroups,renderExperience,renderEducation,renderLanguages,renderSoftSkills} from '../../assets/profile-view.js?v=4';
 const source=document.querySelector('#source');
 function render(profile){
   document.querySelector('#summary').textContent=profile.summary;

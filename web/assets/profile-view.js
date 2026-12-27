@@ -1,4 +1,4 @@
-import {t,locale} from './i18n.js';
+import {t,locale} from './i18n.js?v=4';
 export function element(tag,text='',className=''){
   const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;return node;
 }

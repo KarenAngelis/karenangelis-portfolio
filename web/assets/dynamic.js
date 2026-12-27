@@ -1,4 +1,4 @@
-import './board.js';
+import './board.js?v=4';
 const paths={
   app:{title:'Da ideia à experiência de usar.',description:'Navegação, busca, persistência e integração com o backend. Explore as habilidades que uso para construir aplicativos.',tags:['Kotlin','Flutter','Go','UX'],url:'#laboratorio',label:'Ir ao laboratório',groups:['mobile','backend','database','ux']},
   api:{title:'Uma pergunta vira dados na tela.',description:'Digite um assunto e encontre notícias recentes. A API FastAPI consulta o Google Notícias e organiza os resultados por país.',tags:['Python','FastAPI','Contratos','Tratamento de erros'],url:'/demos/trends/',label:'Buscar notícias',groups:['backend','database','qa','delivery']},

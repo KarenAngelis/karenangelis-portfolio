@@ -1,4 +1,4 @@
-import {t,locale} from '../../assets/i18n.js';
+import {t,locale} from '../../assets/i18n.js?v=4';
 const local=['localhost','127.0.0.1'].includes(location.hostname),api=local?'http://127.0.0.1:8000':'';
 const form=document.querySelector('#search-form'),topic=document.querySelector('#topic'),country=document.querySelector('#country'),button=document.querySelector('#load'),status=document.querySelector('#status'),results=document.querySelector('#results'),json=document.querySelector('#json');
 const title=document.querySelector('#results-title'),panel=document.querySelector('#results-panel'),technical=document.querySelector('#technical');
