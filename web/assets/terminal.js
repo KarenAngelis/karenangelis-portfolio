@@ -61,7 +61,7 @@ const commands={
     if(place[1].startsWith('#'))document.querySelector(place[1]).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});else window.open(place[1],'_blank','noopener');
     print(text('Abrindo:','term-muted'),text(place[0]));
   }},
-  lang:{usage:'lang <locale>',about:'troca o idioma da página',async run(args){if(!locales.includes(args[0])){print(raw(locales.join('   '),'term-key'));return;}await setLocale(args[0]);print(text('Idioma alterado.','term-ok'));}},
+  lang:{usage:'lang <locale>',about:'troca o idioma da página',async run(args){if(!locales.includes(args[0])){print(raw(locales.join('   '),'term-key'));return;}if(await setLocale(args[0]))print(text('Idioma alterado.','term-ok'));else print(text('Tradução indisponível. Tente novamente.'));}},
   contact:{about:'como falar comigo',run(){print(link('WhatsApp','https://wa.me/5547997336808'),link('LinkedIn','https://www.linkedin.com/in/karen-angelis/'),link('GitHub','https://github.com/KarenAngelis'));}},
   history:{about:'comandos já digitados',run(){history.forEach((entry,index)=>print(raw(String(index+1).padStart(2),'term-muted'),raw(entry)));}},
   clear:{about:'limpa a tela',run(){log.replaceChildren();}},

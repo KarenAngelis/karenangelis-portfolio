@@ -1,12 +1,32 @@
 import {element,renderGroups,renderSoftSkills} from './profile-view.js';
 const container=document.querySelector('#project-list');
 document.querySelector('#year').textContent=new Date().getFullYear();
-try {
-  const response=await fetch('/data/profile.json');
-  if(!response.ok)throw new Error('Dados indisponíveis');
-  const profile=await response.json();
-  const evidence=await fetch('/data/evidence.json').then(r=>r.ok?r.json():null).catch(()=>null);
+const controls=document.querySelectorAll('#skill-search,#skill-area,#reset-catalog,[data-filter],#scenario-skills');
+const count=document.querySelector('#skill-count');
+async function loadProfile(){
+  for(const control of controls) control.disabled=true;
+  count.textContent='Carregando habilidades…';
+  container.textContent='Carregando projetos…';
+  document.querySelector('#soft-skills').replaceChildren();
+  let profile;
+  try {
+    const response=await fetch('/data/profile.json',{signal:AbortSignal.timeout(8000)});
+    if(!response.ok)throw new Error('Dados indisponíveis');
+    profile=await response.json();
+    if(!profile?.skillGroups?.length || !profile?.projects?.length) throw new Error();
+  } catch {
+    for(const region of [count,container,document.querySelector('#soft-skills')]){
+      const retry=element('button','Tentar novamente','catalog-reset');
+      retry.type='button';
+      retry.onclick=loadProfile;
+      region.replaceChildren('Não foi possível carregar os dados. ',retry);
+    }
+    return;
+  }
+  const evidence=await fetch('/data/evidence.json',{signal:AbortSignal.timeout(4000)}).then(r=>r.ok?r.json():null).catch(()=>null);
+  for(const control of controls) control.disabled=false;
   const catalog=document.querySelector('#skill-catalog');
+  document.querySelector('.evidence-note').hidden=!evidence;
   const search=document.querySelector('#skill-search'),area=document.querySelector('#skill-area');
   let focused=[];
   for(const group of profile.skillGroups){const option=element('option',group.title);option.value=group.id;area.append(option);}
@@ -33,4 +53,5 @@ try {
   document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
     document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});render(button.dataset.filter);
   }));
-} catch {container.textContent='Não foi possível carregar os projetos. Acesse meu GitHub pelo link acima.';}
+}
+loadProfile();

@@ -15,8 +15,10 @@ function skillBadge(item,evidence){
   return badge;
 }
 export function renderGroups(container,groups,{query='',area='all',evidence=null}={}){
-  container.replaceChildren();const needle=query.trim().toLocaleLowerCase(locale);
-  const selected=groups.filter(g=>(area==='all'||g.id===area)&&(!needle||[g.title,g.description,g.example,...g.items].flatMap(text=>[text,t(text)]).join(' ').toLocaleLowerCase(locale).includes(needle)));
+  const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase(locale);
+  container.replaceChildren();
+  const needle=normalize(query.trim());
+  const selected=groups.filter(g=>(area==='all'||g.id===area)&&(!needle||normalize([g.title,g.description,g.example,...g.items].flatMap(text=>[text,t(text)]).join(' ')).includes(needle)));
   for(const group of selected){
     const card=element('details','','skill-card');if(needle)card.open=true;
     const summary=element('summary');summary.append(element('span',group.title),element('small',`${group.items.length} competências`));

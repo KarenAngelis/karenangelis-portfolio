@@ -358,9 +358,20 @@ function setupArt(panel,card,prompt) {
   };
 }
 
-fetch('/api/domains/prices').then(r=>r.json()).then(prices=>{
+async function loadPrices(){
+  const prices=await fetch('/api/domains/prices',{signal:AbortSignal.timeout(7000)})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
   for(const el of document.querySelectorAll('[data-price]')){
-    const cents=prices[el.dataset.price];
-    if(Number.isInteger(cents)) el.textContent=(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    const cents=prices?.[el.dataset.price];
+    if(Number.isInteger(cents) && cents>0){
+      el.textContent=money.format(cents/100);
+    }else{
+      const link=document.createElement('a');
+      link.href=el.closest('article').querySelector('.skill-footer a:not(.edit-link)').href;
+      link.textContent='Consultar preço na conta';
+      link.style.textDecoration='underline';
+      el.closest('.skill-pricing > span').replaceChildren(link);
+    }
   }
-}).catch(()=>{});
+}
+loadPrices();

@@ -3,7 +3,17 @@ const storageKey='portfolio-language';
 let saved;try{saved=localStorage.getItem(storageKey);}catch{}
 export let locale=locales.includes(new URLSearchParams(location.search).get('lang'))?new URLSearchParams(location.search).get('lang'):locales.includes(saved)?saved:'pt-BR';
 let catalog={};
-export const ready=fetch('/data/translations.json').then(r=>{if(!r.ok)throw new Error('Translation catalog unavailable');return r.json();}).then(data=>{catalog=data;return data;});
+async function loadTranslations(){
+  try {
+    const response=await fetch('/data/translations.json',{signal:AbortSignal.timeout(6000)});
+    if(!response.ok) return false;
+    const data=await response.json();
+    if(!data || typeof data!=='object' || Array.isArray(data)) return false;
+    catalog=data;
+    return true;
+  }catch { return false; }
+}
+export const ready=loadTranslations();
 export function t(source){
   if(locale==='pt-BR'||!source)return source;
   const text=source.trim(), direct=catalog[text]?.[locale];
@@ -80,7 +90,7 @@ function flag(country){
   if(country==='IT')return '<rect width="30" height="20" fill="#f7f7f2"/><rect width="10" height="20" fill="#009246"/><rect x="20" width="10" height="20" fill="#ce2b37"/>';
   return '<rect width="30" height="20" fill="white"/>'+Array.from({length:7},(_,i)=>`<rect y="${i*40/13}" width="30" height="${20/13}" fill="#b22234"/>`).join('')+'<rect width="13" height="10.77" fill="#3c3b6e"/>'+Array.from({length:4},(_,y)=>Array.from({length:5},(_,x)=>`<circle cx="${1.4+x*2.5}" cy="${1.5+y*2.5}" r=".5" fill="white"/>`).join('')).join('');
 }
-let picker;
+let picker,notice,noticeTimer;
 function addPicker(){
   const header=document.querySelector('header.nav');if(!header)return;
   picker=document.createElement('div');picker.className='language-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Idioma da página');
@@ -88,8 +98,29 @@ function addPicker(){
   locales.forEach((code,index)=>{const button=document.createElement('button');button.type='button';button.dataset.locale=code;button.setAttribute('aria-label',names[index]);button.title=names[index];button.innerHTML=`<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" focusable="false">${flag(['BR','PT','US','IT'][index])}</svg>`;button.addEventListener('click',()=>setLocale(code));picker.append(button);});header.append(picker);
 }
 export async function setLocale(code){
-  if(!locales.includes(code))return;await ready;locale=code;try{localStorage.setItem(storageKey,code);}catch{}
+  if(!locales.includes(code))return false;
+  // Resume, news and laboratory modules must still start when the language file is offline.
+  if(!(await ready) && !Object.keys(catalog).length && code!=='pt-BR'){
+    if(!await loadTranslations()){
+      if(!notice){
+        notice=document.createElement('div');
+        notice.setAttribute('role','status');
+        notice.style.cssText='position:fixed;bottom:1rem;left:5%;max-width:90%;padding:1rem;border-radius:1rem;background:var(--panel,#15182b);color:var(--text,#fff);z-index:9999';
+        document.body.append(notice);
+      }
+      notice.textContent='Tradução indisponível. Tente novamente.';
+      clearTimeout(noticeTimer);
+      noticeTimer=setTimeout(()=>{notice.remove();notice=undefined;},4500);
+      return false;
+    }
+  }
+  clearTimeout(noticeTimer);
+  notice?.remove();
+  notice=undefined;
+  locale=code;try{localStorage.setItem(storageKey,code);}catch{}
   const url=new URL(location.href);url.searchParams.set('lang',code);history.replaceState(history.state,'',url);translatePage();window.dispatchEvent(new CustomEvent('portfolio-language',{detail:{locale:code}}));
+  return true;
 }
 addPicker();
-await ready;translatePage();
+if(!await ready) locale='pt-BR';
+translatePage();

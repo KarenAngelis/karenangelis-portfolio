@@ -71,6 +71,53 @@ def catalog(page, base):
     print("catalog", len(seen))
 
 
+def recovery(browser, base, width):
+    page = browser.new_page(viewport={"width": width, "height": 820}, is_mobile=width<500,
+                            has_touch=width<500, reduced_motion="reduce")
+    page.set_default_timeout(8000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("https://**/*", lambda route: route.abort())
+    page.route("**/data/translations.json", lambda route: route.abort())
+    page.route("**/api/domains/prices", lambda route: route.abort())
+    page.goto(base)
+    page.fill("#skills-ia input[type=search]", "Orçamento")
+    price = page.locator("article[data-example=orcamento] .skill-pricing a")
+    expect(price).to_be_visible()
+    assert "skill=orcamento-inteligente" in price.get_attribute("href")
+    news(page,base)
+    page.goto(base+"demos/curriculo/")
+    expect(page.locator("#skills details").first).to_be_attached()
+    page.route("**/data/profile.json", lambda route: route.abort())
+    page.route("**/api/profile", lambda route: route.abort())
+    page.reload()
+    expect(page.locator("#source button")).to_be_visible()
+    page.goto(base+"laboratorio/")
+    expect(page.locator("#skill-count button")).to_be_visible()
+    expect(page.locator("#skill-search")).to_be_disabled()
+    page.unroute("**/data/profile.json")
+    page.click("#skill-count button")
+    for term in ("automacao","automação","seguranca","relatorios"):
+        page.fill("#skill-search",term)
+        expect(page.locator("#skill-catalog details").first).to_be_visible()
+    task=page.locator('[data-task="interface"]')
+    task.tap() if width<500 else task.click()
+    expect(page.locator('[data-stage="1"] [data-task="interface"]')).to_be_visible()
+    task.press("Enter")
+    expect(page.locator('[data-stage="2"] [data-task="interface"]')).to_be_visible()
+    task.press("Space")
+    expect(page.locator('[data-stage="0"] [data-task="interface"]')).to_be_visible()
+    page.click('[data-locale="en-US"]')
+    expect(page.get_by_text("Tradução indisponível. Tente novamente.",exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.unroute("**/data/translations.json")
+    page.click('[data-locale="en-US"]')
+    expect(page.locator("html")).to_have_attribute("lang","en-US")
+    assert not errors,errors
+    page.context.close()
+    print("recovery",width,"OK")
+
+
 def sessions(context, base):
     account, domains = context.new_page(), context.new_page()
     active = True
@@ -193,6 +240,8 @@ if __name__ == "__main__":
             news(context.new_page(), url)
             dashboard(context.new_page(), url)
             sessions(context, url)
+            for width in (320,390,1366):
+                recovery(browser,url,width)
             offline(browser, url)
         finally:
             browser.close()
