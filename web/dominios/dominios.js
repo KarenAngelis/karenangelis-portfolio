@@ -1,4 +1,4 @@
-import {label,validity,date,domainName} from '/conta/states.js';
+import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
 let requested='', focusedOrder=false, googleTimer;

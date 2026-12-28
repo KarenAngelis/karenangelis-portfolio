@@ -479,11 +479,20 @@ function updateOffers(library,user){
       account.textContent=card.dataset.action;
   }
 }
+const accountLink=document.querySelector('#main-nav .account-link');
+function accountState(signedIn){
+  if(!accountLink)return;
+  accountLink.textContent=signedIn?'Meu painel':'Minha conta';
+  if(signedIn)accountLink.setAttribute('aria-label','Meu painel · Sessão ativa');
+  else accountLink.removeAttribute('aria-label');
+}
 async function refreshOffers(){
   const version=++requestVersion;
   const options={cache:'no-store',signal:AbortSignal.timeout(8500)};
   try{
     const session=await fetch('/api/domains/me',options);
+    if(version!==requestVersion)return;
+    accountState(session.ok);
     if(!session.ok){
       if(version===requestVersion) updateOffers(null,false);
       return;

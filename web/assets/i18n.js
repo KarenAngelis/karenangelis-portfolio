@@ -172,5 +172,5 @@ export async function setLocale(code){
   return true;
 }
 addPicker();
-if(!await ready) locale='pt-BR';
+if(locale!=='pt-BR' && !await ready) locale='pt-BR';
 translatePage();

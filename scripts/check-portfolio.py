@@ -9,6 +9,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 
 
+class TestServer(ThreadingHTTPServer):
+    # Chromium opens multiple connections at once for the page and its modules.
+    request_queue_size = 128
+
+
 class StaticSite(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
@@ -118,6 +123,36 @@ def recovery(browser, base, width):
     print("recovery",width,"OK")
 
 
+def account_recovery(browser, base):
+    """An outdated dependency or failed API must never strand the login page."""
+    for width in (390,1366):
+        page=browser.new_page(viewport={"width":width,"height":820},is_mobile=width<500,has_touch=width<500)
+        page.set_default_timeout(8000)
+        target=base+"conta/?lang=pt-BR"
+        page.route("**/api/domains/config",lambda r:r.abort())
+        page.route("**/api/domains/me",lambda r:r.fulfill(status=401,json={}))
+        page.route("**/conta/states.js",lambda r:r.fulfill(content_type="text/javascript",body="export const old=true;"))
+        page.route("**/conta/orders.js*",lambda r:r.abort())
+        page.goto(target)
+        expect(page.locator("#restart")).to_have_text("Tentar novamente",timeout=4500)
+        expect(page.locator("#auth")).to_be_hidden()
+        page.unroute("**/conta/orders.js*")
+        page.click("#restart")
+        expect(page.locator("#connection")).to_be_visible()
+        expect(page.locator("#submit")).to_have_text("Entrar no meu painel")
+        expect(page.locator("#session-check")).to_be_hidden()
+        page.route("**/api/domains/me",lambda r:r.fulfill(json={"email":"visitante@example.org"}))
+        page.route("**/api/domains/library",lambda r:r.fulfill(json={}))
+        page.route("**/api/domains/orders",lambda r:r.fulfill(json={"orders":[]}))
+        page.reload()
+        expect(page.locator("#session .session-label")).to_be_visible()
+        expect(page.locator("#overview")).to_be_visible()
+        expect(page.locator("#access")).to_be_hidden()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        page.context.close()
+        print("session recovery",width,"OK")
+
+
 def sessions(context, base):
     account, domains = context.new_page(), context.new_page()
     active = True
@@ -127,11 +162,11 @@ def sessions(context, base):
         nonlocal active
         key = route.request.url.split("/")[-1]
         if key == "config":
-            if unavailable:
-                return route.abort()
             return route.fulfill(json=dict(search_ready=True, sales_ready=False,
                                            email_ready=True, tlds=["com"]))
         if key == "me" and active:
+            if unavailable:
+                return route.abort()
             return route.fulfill(json=dict(email="test@example.org"))
         if key == "logout":
             active = False
@@ -228,7 +263,7 @@ def offline(browser, base):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 0), StaticSite) as server, sync_playwright() as pw:
+    with TestServer(("127.0.0.1", 0), StaticSite) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = pw.chromium.launch(channel="chrome", args=["--enable-unsafe-swiftshader"])
         url = f"http://127.0.0.1:{server.server_port}/"
@@ -240,6 +275,7 @@ if __name__ == "__main__":
             news(context.new_page(), url)
             dashboard(context.new_page(), url)
             sessions(context, url)
+            account_recovery(browser,url)
             for width in (320,390,1366):
                 recovery(browser,url,width)
             offline(browser, url)

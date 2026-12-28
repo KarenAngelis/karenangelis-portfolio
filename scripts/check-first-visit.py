@@ -164,7 +164,7 @@ def check(browser, w):
         assert p.locator('.language-picker svg').evaluate_all("els=>els.length===4 && els.every(e=>getComputedStyle(e).paddingTop==='0px')")
     if "--shots" in sys.argv:
         p.locator('header.nav').screenshot(path=f'.artifacts/head-account-{w}.jpg')
-    expect(p.locator("#title")).to_have_text("Sign in to your account")
+    expect(p.locator("#title")).to_have_text("Sign in to your dashboard")
     p.click("[data-mode=register]")
     expect(p.locator("#title")).to_have_text("Create an account")
     language("pt-BR")

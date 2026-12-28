@@ -1,12 +1,12 @@
-import {sourceText,t} from '../assets/i18n.js?v=shop2';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js';
-import {normalize as clean,matchesWords} from '../assets/search.js';
-import {label,date,brl,validity,node,domainName} from './states.js';
+import {sourceText,t} from '../assets/i18n.js?v=access4';
+import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=access4';
+import {normalize as clean,matchesWords} from '../assets/search.js?v=access4';
+import {label,date,brl,validity,node,domainName} from './states.js?v=access4';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
 const status = $('#status');
 const modes = {
-  login: ['Acesse sua conta', 'Entrar', 'login'],
+  login: ['Entrar no painel', 'Entrar no meu painel', 'login'],
   register: ['Crie sua conta', 'Cadastrar e confirmar por e-mail', 'register'],
   forgot: ['Recuperar senha', 'Enviar link de recuperação', 'email?kind=reset'],
   resend: ['Confirmar e-mail', 'Reenviar confirmação', 'email?kind=verify'],
@@ -96,7 +96,7 @@ if (selected) {
 async function api(path, body, file = false) {
   let response;
   const timeout=new AbortController();
-  const timer=setTimeout(()=>timeout.abort(),body?30000:15000);
+  const timer=setTimeout(()=>timeout.abort(),body?30000:path==='me'?7000:15000);
   try {
     const headers=authenticated ? {'X-Account-Email':encodeURIComponent(accountEmail)} : {};
     if (selected && path.startsWith('auth/')) headers['X-Return-To']='/conta/?skill='+choice;
@@ -126,6 +126,9 @@ async function api(path, body, file = false) {
 
 function show(next, message = '') {
   mode = next;
+  $('#session-check').hidden=true;
+  $('#connection').hidden=params.has('verify') || params.has('reset');
+  $('#title').hidden=false;
   if (next!=='reset') token=undefined;
   $('#title').textContent = modes[next][0];
   $('#submit').textContent = modes[next][1];
@@ -143,7 +146,7 @@ function show(next, message = '') {
     $('#hint').hidden = false;
     $('#hint').textContent = 'Envio de e-mails temporariamente indisponível. Use Google ou uma conta já confirmada.';
   }
-  $('#access').append(status);
+  $('#title').after(status);
   status.textContent = message;
 }
 
@@ -194,6 +197,7 @@ form.onsubmit = event => {
 async function signedIn(user) {
   if (authenticated) return;
   authenticated = true;
+  $('#session-check').hidden=true;
   accountEmail=user.email;
   $('#manage').hidden=!user.manager;
   $('#desk').hidden=false;
@@ -465,8 +469,8 @@ const params = new URLSearchParams(location.hash.slice(1));
 const originalHash=location.hash;
 if (originalHash) history.replaceState(null, '', location.pathname + location.search);
 async function start() {
-  $('#access').append(status);
-  config = await api('config');
+  config={email_ready:true};
+  const settings=api('config').catch(()=>null);
   if (params.has('reset')) {
     token = params.get('reset');
     show('reset');
@@ -480,13 +484,29 @@ async function start() {
     catch (error) { if (error.code !== 401) throw error; }
     show('login');
   }
-  googleLogin();
+  const loaded=await settings;
+  if(authenticated)return;
+  if(loaded){
+    config=loaded;
+    if(!config.email_ready && ['login','register'].includes(mode)){
+      $('#hint').hidden=false;
+      $('#hint').textContent='Envio de e-mails temporariamente indisponível. Use Google ou uma conta já confirmada.';
+    }
+    googleLogin();
+  }else{
+    $('#hint').textContent='Google indisponível agora. Entre com e-mail e senha.';
+  }
 }
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 async function connect() {
-  status.textContent='Verificando acesso…';
+  status.replaceChildren();
+  $('#session-check').hidden=false;
+  $('#title').hidden=true;
   try { await start(); }
   catch (error) {
+    $('#session-check').hidden=true;
+    $('#title').hidden=false;
+    $('#title').textContent='Não foi possível verificar sua sessão';
     status.textContent=error.message+' ';
     const retry=document.createElement('button');
     retry.type='button';

@@ -246,3 +246,25 @@ main:has(#session:not([hidden])){margin-top:16px}
  .recent-title h2{font-size:1.15rem}
  .start-here h2{font-size:1.2rem}
 }
+
+#session-check{margin:24px 0 30px}
+#session-check h2{font-size:1.6rem}
+#restart{display:block;padding:13px 18px;border-radius:12px;text-align:center;background:var(--lime);color:var(--bg);font-weight:700}
+#session .identity{margin-right:auto;min-width:0;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.session-label{display:flex;align-items:center;gap:8px;font-size:.91rem;font-weight:650;color:var(--text);margin:0}
+.session-label:before{content:"";width:9px;height:9px;background:var(--muted);border-radius:50%;flex:none}
+#session .session-label{color:var(--lime)}
+#session .session-label:before{background:var(--lime)}
+#connection{margin-bottom:12px;color:var(--muted)}
+#access #status button{display:block;margin-top:12px}
+#access #status:not(:empty){overflow-wrap:anywhere}
+@media(max-width:540px){
+ #session .identity{flex:1;display:grid;gap:3px}
+ .panel-heading{flex-wrap:wrap}
+ .welcome p{font-size:.9rem}
+ .account-page #access{padding:18px 20px}
+}
+@media(min-width:821px){
+ .account-page main:has(#session[hidden]){margin-top:clamp(20px,4vh,52px)}
+ .account-page #access{padding-block:28px}
+}

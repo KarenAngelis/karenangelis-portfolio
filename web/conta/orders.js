@@ -1,6 +1,6 @@
-import {brl,label,validity} from './states.js';
-import {normalize,matchesWords} from '../assets/search.js';
-import {t} from '../assets/i18n.js?v=shop2';
+import {brl,label,validity} from './states.js?v=access4';
+import {normalize,matchesWords} from '../assets/search.js?v=access4';
+import {t} from '../assets/i18n.js?v=access4';
 
 export function groupFor(row){
   if(row.status==='requested')return 'requested';

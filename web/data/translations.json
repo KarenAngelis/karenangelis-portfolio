@@ -9393,5 +9393,65 @@
     "en-US": "Browse free skills",
     "it-IT": "Scopri le skill gratuite",
     "pt-PT": "Ver skills gratuitas"
+  },
+  "Meu painel · Sessão ativa": {
+    "en-US": "My dashboard · Signed in",
+    "it-IT": "Il mio pannello · Accesso effettuato",
+    "pt-PT": "O meu painel · Sessão iniciada"
+  },
+  "Sessão ativa": {
+    "en-US": "Signed in",
+    "it-IT": "Accesso effettuato",
+    "pt-PT": "Sessão iniciada"
+  },
+  "Verificando sua sessão…": {
+    "en-US": "Checking your session…",
+    "it-IT": "Verifica della sessione…",
+    "pt-PT": "A verificar a sua sessão…"
+  },
+  "Você não está conectado": {
+    "en-US": "You are signed out",
+    "it-IT": "Non hai effettuato l’accesso",
+    "pt-PT": "Não tem sessão iniciada"
+  },
+  "Entrar no painel": {
+    "en-US": "Sign in to your dashboard",
+    "it-IT": "Accedi al pannello",
+    "pt-PT": "Entrar no painel"
+  },
+  "Entrar no meu painel": {
+    "en-US": "Sign in to my dashboard",
+    "it-IT": "Entra nel mio pannello",
+    "pt-PT": "Entrar no meu painel"
+  },
+  "Após entrar, seu painel abre automaticamente com suas compras, domínios e pedidos.": {
+    "en-US": "Sign in to see your purchases, domains and orders in your dashboard.",
+    "it-IT": "Dopo l’accesso, il pannello mostra acquisti, domini e ordini.",
+    "pt-PT": "Depois de iniciar sessão, o painel abre automaticamente com as suas compras, domínios e encomendas."
+  },
+  "Se você já entrou, seu painel abrirá automaticamente.": {
+    "en-US": "If you are signed in, your dashboard will open automatically.",
+    "it-IT": "Se hai già effettuato l’accesso, il pannello si aprirà automaticamente.",
+    "pt-PT": "Se já iniciou sessão, o painel abrirá automaticamente."
+  },
+  "Voltar ao painel": {
+    "en-US": "Back to dashboard",
+    "it-IT": "Torna al pannello",
+    "pt-PT": "Voltar ao painel"
+  },
+  "Recarregar página": {
+    "en-US": "Reload page",
+    "it-IT": "Ricarica pagina",
+    "pt-PT": "Recarregar página"
+  },
+  "Não foi possível verificar sua sessão": {
+    "en-US": "We couldn’t verify your session",
+    "it-IT": "Impossibile verificare la sessione",
+    "pt-PT": "Não foi possível verificar a sua sessão"
+  },
+  "Recarregue a página para tentar abrir seu painel novamente.": {
+    "en-US": "Reload the page to try opening your dashboard again.",
+    "it-IT": "Ricarica la pagina per riprovare ad aprire il pannello.",
+    "pt-PT": "Recarregue a página para voltar a abrir o seu painel."
   }
 }
