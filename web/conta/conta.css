@@ -188,3 +188,61 @@ main:has(#session:not([hidden])){margin-top:16px}
 .order-tools output:empty{display:none}
 .order-tools output{color:var(--lime);max-width:100%}
 #records .payment-time{font-size:.88rem;color:var(--muted)}
+
+/* Account entry and overview */
+#session[hidden]~.layout .catalog,#session:not([hidden])~.layout .welcome,
+#desk.is-overview+.cards,#desk.is-overview~#skill-help{display:none!important}
+#session[hidden]~.layout{max-width:970px;margin:auto;grid-template-columns:1fr 1.05fr;gap:0;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:26px;box-shadow:0 20px 70px #19214e0c}
+.account-page #access{box-shadow:none;background:none;border:0;padding:clamp(24px,3vw,44px)}
+.welcome{position:relative;isolation:isolate;overflow:hidden;border-radius:25px 0 0 25px;padding:clamp(32px,4vw,60px);background:linear-gradient(150deg,#102441,#123552 57%,#09685f);color:white}
+.welcome:after{content:"";position:absolute;z-index:-1;inset:0;background:repeating-radial-gradient(circle at 101% 105%,transparent 0 14px,#6bfbd52b 15px 16px,transparent 17px 23px);mask-image:linear-gradient(155deg,transparent 54%,black)}
+.welcome .eyebrow{color:#89f3d4;text-transform:uppercase;letter-spacing:.17em;font-size:.75rem;font-weight:700;margin:14px 0 24px}
+.welcome h1{font-size:clamp(2.6rem,4.2vw,4rem);color:white}
+.welcome p{font-size:1.08rem;color:#e2ebf6;margin:16px 0}
+.welcome ul{padding:0;margin:44px 0 0;display:grid;gap:18px}
+.welcome li{list-style:none;display:flex;align-items:center;gap:15px;font-weight:600}
+.welcome svg,#desk .tabs svg{box-sizing:border-box;width:42px;height:42px;flex:none;padding:10px;border-radius:13px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7;background:#89ffee17;color:#8af4d9}
+#desk .tabs svg{display:none}
+.account-page #links [data-mode=register]{margin:5px 0;border:1px solid var(--line);border-radius:12px}
+.account-page #access>a{display:block;text-align:center;font-size:.9rem;margin-top:6px}
+.account-page #hint{margin:8px 0 0}
+.account-page #hint:empty{display:none}
+.account-page .panel-heading,.recent-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel-heading button,.recent-title button,.recent-item button,.start-here a{font-weight:650;color:var(--lime);background:var(--panel)}
+.panel-heading button{flex:none}
+#desk.is-overview .tabs{gap:16px;padding:0;background:none;border:0;margin:6px 0 26px}
+#desk.is-overview .tabs button{display:grid;grid-template-columns:1fr auto;text-align:left;align-items:center;gap:18px 8px;padding:22px;border-radius:19px;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:1.07rem}
+#desk.is-overview .tabs button:hover,.recent-item button:hover,.start-here a:hover{border-color:var(--lime)}
+#desk.is-overview .tabs span{grid-column:1/-1;grid-row:2}
+#desk.is-overview .tabs svg{display:block;color:var(--lime);background:color-mix(in srgb,currentColor 10%,transparent)}
+#desk.is-overview .tabs strong{font-size:1.9rem;background:none;padding:0}
+#desk.is-overview #explore{background:linear-gradient(145deg,#102746,#075850);color:white;border:0}
+#desk.is-overview #explore svg{color:#91f4dd}
+#desk.is-overview #explore:hover{box-shadow:inset 0 0 0 2px var(--lime)}
+#overview{margin:26px 0}
+#recent{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.recent-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:32px;padding:18px 24px;overflow-wrap:anywhere}
+.recent-item+.recent-item{border-top:1px solid var(--line)}
+.recent-item p,.recent-item time{font-size:.91rem;color:var(--muted);margin:4px 0 0}
+.start-here{padding:clamp(22px,4vw,46px);text-align:center}
+.start-here .primary,.start-here a{width:auto;display:inline-block;margin:4px;padding:12px 18px;min-height:46px;border-radius:12px;border:1px solid var(--line)}
+@media(max-width:820px){
+ #session[hidden]~.layout{max-width:480px;display:block;border-radius:20px}
+ .welcome{border-radius:19px 19px 0 0;padding:20px 24px}
+ .welcome .eyebrow,.welcome ul{display:none}
+ .welcome h1{font-size:1.9rem}
+ .welcome p{margin:5px 0 0;font-size:.94rem}
+ .account-page #access{padding:20px}
+ .account-page #title{font-size:1.35rem;margin-bottom:14px}
+ .account-page #access label{margin:12px 0}
+ #desk.is-overview .tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+ #desk.is-overview .tabs button{gap:10px 3px;padding:14px;font-size:.95rem}
+ #desk.is-overview .tabs strong{font-size:1.5rem}
+ #desk.is-overview .tabs svg{width:34px;height:34px;padding:7px}
+ .recent-item{padding:15px;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .recent-item>div{grid-column:1/-1}
+ .recent-item button,.recent-title button,.panel-heading button{padding:9px 12px;font-size:.91rem}
+ .start-here .primary,.start-here a{width:100%;margin:4px 0}
+ .recent-title h2{font-size:1.15rem}
+ .start-here h2{font-size:1.2rem}
+}

@@ -9323,5 +9323,75 @@
     "en-US": "Last checked",
     "it-IT": "Ultima verifica",
     "pt-PT": "Última consulta"
+  },
+  "Seu painel": {
+    "en-US": "Your dashboard",
+    "it-IT": "Il tuo pannello",
+    "pt-PT": "O seu painel"
+  },
+  "Meu painel": {
+    "en-US": "My dashboard",
+    "it-IT": "Il mio pannello",
+    "pt-PT": "O meu painel"
+  },
+  "Visão geral": {
+    "en-US": "Overview",
+    "it-IT": "Panoramica",
+    "pt-PT": "Visão geral"
+  },
+  "Entre para acessar suas compras e acompanhar seus pedidos.": {
+    "en-US": "Sign in to access your purchases and track your orders.",
+    "it-IT": "Accedi per consultare i tuoi acquisti e seguire gli ordini.",
+    "pt-PT": "Inicie sessão para aceder às suas compras e acompanhar as encomendas."
+  },
+  "Baixar minhas skills": {
+    "en-US": "Download my skills",
+    "it-IT": "Scaricare le mie skill",
+    "pt-PT": "Descarregar as minhas skills"
+  },
+  "Gerenciar meus domínios": {
+    "en-US": "Manage my domains",
+    "it-IT": "Gestire i miei domini",
+    "pt-PT": "Gerir os meus domínios"
+  },
+  "Conferir pagamentos": {
+    "en-US": "Check payments",
+    "it-IT": "Controllare i pagamenti",
+    "pt-PT": "Consultar pagamentos"
+  },
+  "Use o e-mail da compra.": {
+    "en-US": "Use the email you used at checkout.",
+    "it-IT": "Usa la stessa email utilizzata per l’acquisto.",
+    "pt-PT": "Use o e-mail da compra."
+  },
+  "Pedidos recentes": {
+    "en-US": "Recent orders",
+    "it-IT": "Ordini recenti",
+    "pt-PT": "Encomendas recentes"
+  },
+  "Ver todos": {
+    "en-US": "View all",
+    "it-IT": "Vedi tutti",
+    "pt-PT": "Ver todos"
+  },
+  "Carregando compras…": {
+    "en-US": "Loading purchases…",
+    "it-IT": "Caricamento acquisti…",
+    "pt-PT": "A carregar compras…"
+  },
+  "Você ainda não tem pedidos": {
+    "en-US": "No orders yet",
+    "it-IT": "Non hai ancora ordini",
+    "pt-PT": "Ainda não tem encomendas"
+  },
+  "Suas compras e solicitações de domínio aparecerão aqui.": {
+    "en-US": "Your purchases and domain requests will appear here.",
+    "it-IT": "Qui troverai i tuoi acquisti e le richieste di domini.",
+    "pt-PT": "As suas compras e pedidos de domínio aparecerão aqui."
+  },
+  "Ver skills gratuitas": {
+    "en-US": "Browse free skills",
+    "it-IT": "Scopri le skill gratuite",
+    "pt-PT": "Ver skills gratuitas"
   }
 }

@@ -197,6 +197,8 @@ async function signedIn(user) {
   accountEmail=user.email;
   $('#manage').hidden=!user.manager;
   $('#desk').hidden=false;
+  $('#desk').classList.add('is-overview');
+  $('#tools').hidden=true;
   const domainsReady=loadDomains();
   form.reset();
   $('#access').hidden = true;
@@ -238,18 +240,12 @@ async function signedIn(user) {
       if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
     }
     const saved=restoreDesk();
-    const hasSkills=Object.values(catalog).some(product=>product.owned);
     const opening=selected ? (catalog[choice]?.owned?'paid':'all') :
-      query.get('view')==='domains' || (!hasSkills && domainOrders?.length && !query.has('pedido'))?'domains':
-      hasSkills?'paid':'all';
+      query.get('view')==='domains'?'domains':query.has('pedido')?'orders':'overview';
     if(!deskTouched) switchTo(saved?.view || opening,saved?.term || '',false,saved?.situation);
     else display();
-    // Domain discovery may select the initial tab, never override a customer's choice.
-    domainsReady.then(()=>{
-      if(deskTouched || changingSession)return;
-      if(saved) window.scrollTo({top:saved.scroll,behavior:'instant'});
-      else if(!selected && !hasSkills && !query.has('pedido') && domainOrders?.length && view==='all')
-        switchTo('domains','',false);
+    if(saved) domainsReady.then(()=>{
+      if(!deskTouched && !changingSession)window.scrollTo({top:saved.scroll,behavior:'instant'});
     });
     const returned=cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===query.get('pedido')));
     if(returned && query.has('pedido')){
@@ -277,6 +273,7 @@ async function signedIn(user) {
     }
   } catch {
     $('#intro').textContent = 'Não foi possível consultar as versões completas. Atualize a página.';
+    $('#overview').hidden=true;
     $('#intro').append(node('button','Recarregar'));
     $('#intro button').onclick=()=>location.reload();
   }
@@ -506,7 +503,7 @@ if (location.hostname==='www.karenangelis.com') {
 } else queueMicrotask(connect);
 
 let domainOrders=null;
-let catalog={}, libraryReady=false, uncertain=false, googleTimer, view='all';
+let catalog={}, libraryReady=false, uncertain=false, googleTimer, view='overview';
 function help(id) {
   const a=node('a','Falar com suporte');
   a.href='https://wa.me/5547997336808?text='+encodeURIComponent('Preciso de ajuda com o pedido '+id);
@@ -535,6 +532,7 @@ async function loadDomains(){
     const retry=node('button','Tentar novamente');
     retry.onclick=()=>{retry.disabled=true;loadDomains();};
     $('#domain-info').replaceChildren(node('span','Não foi possível atualizar os domínios.'),retry);
+    if(libraryReady && view==='overview')display();
   }
 }
 function domainUrl(o){return '/dominios/?pedido='+encodeURIComponent(o.id)+'#my-domains';}
@@ -584,12 +582,13 @@ function renderDomains(words){
   }
   return count;
 }
-function renderAttention(){
+function renderAttention(recentIds){
   const box=$('#attention');
   box.replaceChildren();
-  const domains=(domainOrders||[]).filter(needsAttention).sort(byUrgency);
+  const domains=(domainOrders||[]).filter(o=>needsAttention(o) && !recentIds.has(o.id)).sort(byUrgency);
   const pending=cards.filter(card=>{
     const item=catalog[card.dataset.slug];
+    if(item?.orders?.some(o=>recentIds.has(o.id) && groupFor(o)==='waiting'))return false;
     if(view==='orders' && !$('#filter').value && !$('#situation').value && item?.orders?.length)return false;
     if(status.querySelector('.payment-actions') && item?.orders?.some(o=>o.id===query.get('pedido')))return false;
     return item && !item.owned && (item.pending || item.started || item.needsCheck);
@@ -663,17 +662,69 @@ function paymentTime(row){
   return line;
 }
 
+function renderOverview(orders){
+  const recent=$('#recent');
+  recent.replaceChildren();
+  $('#domains-tab strong').textContent=domainOrders ? domainOrders.length : '…';
+  $('#all-orders').hidden=orders.length===0;
+  if(!orders.length){
+    const start=node('div','');
+    start.className='start-here';
+    if(!libraryReady || !domainOrders){
+      start.append(node('p',!libraryReady?'Carregando compras…':'Consultando domínios…'));
+      if($('#domain-info button')){
+        start.replaceChildren(node('p','Não foi possível atualizar os domínios.'));
+        const retry=node('button','Tentar novamente');
+        retry.onclick=()=>loadDomains();
+        start.append(retry);
+      }
+    }else{
+      const explore=node('button','Ver skills gratuitas');
+      explore.className='primary';
+      explore.onclick=()=>switchTo('free');
+      const domain=node('a','Consultar domínio');
+      domain.href='/dominios/';
+      start.append(node('h2','Você ainda não tem pedidos'),node('p','Suas compras e solicitações de domínio aparecerão aqui.'),explore,domain);
+    }
+    recent.append(start);
+    return;
+  }
+  for(const row of orders){
+    const item=node('div','');
+    item.className='recent-item';
+    const description=node('div','');
+    description.append(row.domain?domainName('strong',row.domain):node('strong',t(row.title)),
+      node('p',row.domain?domainStatus(row):label(row.status)));
+    const action=node('button','Ver pedido');
+    if(row.domain){
+      action.onclick=()=>{location.href=domainUrl(row);};
+    }else if(row.status==='approved' && catalog[row.card.dataset.slug].owned){
+      action.textContent='Baixar skill';
+      action.onclick=()=>{switchTo('paid');focusResult(row.card);};
+    }else action.onclick=()=>switchTo('orders',row.id);
+    item.append(description,node('time',date(row.created)),action);
+    recent.append(item);
+  }
+}
+$('#all-orders').onclick=()=>switchTo('orders');
+
 function display(){
-  status.hidden=view==='domains';
+  const home=view==='overview';
+  status.hidden=view==='domains'||(home && !uncertain);
+  $('#desk').classList.toggle('is-overview',home);
+  $('#overview').hidden=!home;
+  $('#tools').hidden=home;
+  $('[data-view=overview]').hidden=home;
+  $('#history strong').hidden=$('#domains-tab strong').hidden=!home;
+  $('#history span').textContent=home?'Meus pedidos':'Pagamentos';
   const term=clean($('#filter').value.trim());
   const words=term.split(/\s+/);
   const count=renderDomains(words);
   let hits=view==='domains'?count:0;
   $('#domains-pane').hidden=view!=='domains';
-  $('#skill-help').hidden=view==='domains';
+  $('#skill-help').hidden=home || view==='domains';
   $('#situation').hidden=view!=='orders';
   $('[data-view=free]').hidden=!['all','free'].includes(view);
-  renderAttention();
   const orders=(domainOrders||[]).map(o=>({...o,title:o.domain}));
   const owned=card=>!!catalog[card.dataset.slug]?.owned;
   const rank=card=>card===selected && view==='all' ? -1 : owned(card) ? 0 : catalog[card.dataset.slug]?.pending ? 1 : 2;
@@ -682,7 +733,7 @@ function display(){
     const title=sourceText(card.querySelector('h2'));
     const product=catalog[slug];
     for(const o of product?.orders||[]) orders.push({...o,title,card});
-    card.hidden=['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matchesWords(clean(title+' '+t(title)+' '+slug),words);
+    card.hidden=home || ['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matchesWords(clean(title+' '+t(title)+' '+slug),words);
     const box=card.querySelector('.offer');
     if(box) box.hidden=view==='free';
     if(owned(card))card.querySelector('small').textContent=view==='free'?'Essencial grátis':'Comprada · Completa';
@@ -735,7 +786,13 @@ function display(){
     records.append(record);
   }
   updateCount(hits,Boolean(term || $('#situation').value));
-  $('#empty').hidden=hits!==0 || (!libraryReady && ['paid','orders'].includes(view)) || (['orders','domains'].includes(view) && !domainOrders);
+  const recent=home?orders.filter(o=>!o.domain || !validity(o)).sort((a,b)=>b.created-a.created).slice(0,4):[];
+  renderAttention(new Set(recent.map(o=>o.id)));
+  if(home){
+    $('#overview').hidden=orders.length>0 && !recent.length;
+    renderOverview(recent);
+  }
+  $('#empty').hidden=home || hits!==0 || (!libraryReady && ['paid','orders'].includes(view)) || (['orders','domains'].includes(view) && !domainOrders);
   if(!hits && !term && view==='domains') $('#empty').textContent='Você ainda não tem domínios ou solicitações.';
   else if(!hits && !term && view==='orders' && !$('#situation').value) $('#empty').textContent='Você ainda não fez pedidos. Consulte as skills em Explorar skills ou pesquise um domínio.';
   else if(!hits && !term && view==='paid') $('#empty').textContent='Você ainda não comprou uma edição completa. As versões gratuitas já estão disponíveis.';
@@ -758,7 +815,7 @@ function restoreDesk(){
   try {
     const saved=JSON.parse(sessionStorage.getItem('ka-desk'));
     if(saved?.key===history.state.desk && saved.owner===accountEmail &&
-      ['all','orders','paid','free','domains'].includes(saved.view)) return saved;
+      ['overview','all','orders','paid','free','domains'].includes(saved.view)) return saved;
   } catch { /* A fresh visit starts in the library. */ }
 }
 function focusResult(target){
@@ -780,6 +837,7 @@ function switchTo(next,term='',move=true,situation=''){
   if(move){
     if(!libraryReady && ['paid','orders'].includes(next)) $('#intro').scrollIntoView({block:'center'});
     else if(next==='paid') focusResult($('.cards article:not([hidden])') || $('#empty'));
+    else if(next==='overview')window.scrollTo({top:0,behavior:'instant'});
     else $('.tabs').scrollIntoView({block:'start'});
   }
   rememberDesk();
