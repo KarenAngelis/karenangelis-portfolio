@@ -9453,5 +9453,70 @@
     "en-US": "Reload the page to try opening your dashboard again.",
     "it-IT": "Ricarica la pagina per riprovare ad aprire il pannello.",
     "pt-PT": "Recarregue a página para voltar a abrir o seu painel."
+  },
+  "Pedidos e pagamentos": {
+    "en-US": "Orders and payments",
+    "it-IT": "Ordini e pagamenti",
+    "pt-PT": "Encomendas e pagamentos"
+  },
+  "Menu da conta": {
+    "en-US": "Account menu",
+    "it-IT": "Menu account",
+    "pt-PT": "Menu da conta"
+  },
+  "Sessão não confirmada": {
+    "en-US": "Session unconfirmed",
+    "it-IT": "Sessione non confermata",
+    "pt-PT": "Sessão não confirmada"
+  },
+  "Não foi possível confirmar sua sessão.": {
+    "en-US": "We couldn't verify your session.",
+    "it-IT": "Impossibile verificare la sessione.",
+    "pt-PT": "Não foi possível confirmar a sua sessão."
+  },
+  "Carregando Google…": {
+    "en-US": "Loading Google…",
+    "it-IT": "Caricamento di Google…",
+    "pt-PT": "A carregar o Google…"
+  },
+  "Google indisponível agora.": {
+    "en-US": "Google is currently unavailable.",
+    "it-IT": "Google non è disponibile al momento.",
+    "pt-PT": "Google indisponível de momento."
+  },
+  "Não foi possível sair. Confira a conexão.": {
+    "en-US": "Couldn't sign out. Check your connection.",
+    "it-IT": "Impossibile uscire. Controlla la connessione.",
+    "pt-PT": "Não foi possível sair. Verifique a ligação."
+  },
+  "Agora entre com seu e-mail e senha.": {
+    "en-US": "Now sign in with your verified email and password.",
+    "it-IT": "Ora accedi con la tua email verificata e la password.",
+    "pt-PT": "Agora inicie sessão com o e-mail confirmado e a sua palavra-passe."
+  },
+  "Entrar e continuar": {
+    "en-US": "Sign in and continue",
+    "it-IT": "Accedi e continua",
+    "pt-PT": "Iniciar sessão e continuar"
+  },
+  "Entrar em Meus domínios": {
+    "en-US": "Sign in to My domains",
+    "it-IT": "Accedi a I miei domini",
+    "pt-PT": "Entrar em Os meus domínios"
+  },
+  "Entrar para continuar": {
+    "en-US": "Sign in to continue",
+    "it-IT": "Accedi per continuare",
+    "pt-PT": "Inicie sessão para continuar"
+  },
+  "Tentar Google novamente": {
+    "en-US": "Retry Google sign-in",
+    "it-IT": "Riprova con Google",
+    "pt-PT": "Tentar novamente com o Google"
+  },
+  "E-mail confirmado.": {
+    "en-US": "Email confirmed.",
+    "it-IT": "Email confermata.",
+    "pt-PT": "E-mail confirmado."
   }
 }

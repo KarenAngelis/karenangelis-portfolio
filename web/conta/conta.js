@@ -1,3 +1,4 @@
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk5';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
 import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=access4';
 import {normalize as clean,matchesWords} from '../assets/search.js?v=access4';
@@ -16,6 +17,30 @@ let mode, token, config;
 let authenticated = false;
 const sessions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('ka-domain-account') : null;
 let accountEmail;
+const bar=customerBar({
+  root:$('#session'),
+  open:view=>switchTo(view),
+  retry:refreshPurchases,
+  logout:async()=>{
+    try{
+      await api('auth/logout',{});
+      changingSession=true;
+      try {sessionStorage.removeItem('ka-desk');} catch {}
+      sessions?.postMessage('changed');
+      location.reload();
+    }catch{bar.message('Não foi possível sair. Confira a conexão.');}
+  }
+});
+const provider=googleAccess($('#google'),{
+  nonce:()=>api('auth/google/nonce',{}),
+  active:()=>!authenticated,
+  login:async credential=>{
+    const user=await api('auth/google',{credential});
+    sessions?.postMessage('changed');
+    await signedIn(user);
+  },
+  error:message=>{status.textContent=message;}
+});
 let changingSession = false;
 function refreshSession() {
   if (changingSession || mode==='reset' || !config) return;
@@ -29,10 +54,11 @@ async function checkAccount() {
   if (!authenticated || changingSession) return false;
   try {
     const user=await api('me');
-    if (user.email===accountEmail) return true;
+    if (user.email===accountEmail){bar.show(user);return true;}
     refreshSession();
   } catch (error) {
     if ([401,412].includes(error.code)) refreshSession();
+    else bar.unavailable();
   }
 }
 const purchases=typeof BroadcastChannel==='function'?new BroadcastChannel('ka-purchases'):null;
@@ -140,7 +166,7 @@ function show(next, message = '') {
   for (const button of document.querySelectorAll('[data-mode]')) {
     button.hidden = (next === 'login') === (button.dataset.mode === 'login');
   }
-  $('#social').hidden = !['login','register'].includes(next) || !$('#google').childElementCount;
+  $('#social').hidden = !['login','register'].includes(next);
   $('#hint').hidden = next !== 'login';
   if (config && !config.email_ready && ['login','register'].includes(next)) {
     $('#hint').hidden = false;
@@ -199,15 +225,15 @@ async function signedIn(user) {
   authenticated = true;
   $('#session-check').hidden=true;
   accountEmail=user.email;
-  $('#manage').hidden=!user.manager;
+  provider.stop();
+  bar.show(user);
   $('#desk').hidden=false;
   $('#desk').classList.add('is-overview');
   $('#tools').hidden=true;
   const domainsReady=loadDomains();
   form.reset();
   $('#access').hidden = true;
-  $('#session').hidden = false;
-  $('#email').textContent = user.email;
+
   $('#intro').textContent='';
   $('#session').after(status);
   status.textContent = '';
@@ -245,7 +271,7 @@ async function signedIn(user) {
     }
     const saved=restoreDesk();
     const opening=selected ? (catalog[choice]?.owned?'paid':'all') :
-      query.get('view')==='domains'?'domains':query.has('pedido')?'orders':'overview';
+      ['domains','paid','orders'].includes(query.get('view'))?query.get('view'):query.has('pedido')?'orders':'overview';
     if(!deskTouched) switchTo(saved?.view || opening,saved?.term || '',false,saved?.situation);
     else display();
     if(saved) domainsReady.then(()=>{
@@ -422,49 +448,6 @@ async function download(slug, format, paid) {
   }
 }
 
-$('#logout').onclick = () => busy($('#logout'), async () => {
-  await api('auth/logout', {});
-  changingSession=true;
-  try {sessionStorage.removeItem('ka-desk');} catch {}
-  sessions?.postMessage('changed');
-  location.reload();
-});
-
-async function googleLogin() {
-  if (authenticated || !config.google_client_id) return;
-  try {
-    if(!window.google?.accounts?.id) await new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.append(script);
-    });
-    if (authenticated) return;
-    const {nonce} = await api('auth/google/nonce', {});
-    google.accounts.id.initialize({client_id:config.google_client_id, nonce,
-      callback: async ({credential}) => {
-        try {
-          const user=await api('auth/google',{credential});
-          sessions?.postMessage('changed');
-          await signedIn(user);
-        }
-        catch (error) { status.textContent = error.message; googleLogin(); }
-      }
-    });
-    clearTimeout(googleTimer);
-    googleTimer=setTimeout(googleLogin,240000);
-    $('#google').replaceChildren();
-    google.accounts.id.renderButton($('#google'), {theme:'outline',size:'large',text:'continue_with',locale:document.documentElement.lang});
-    $('#social').hidden = !['login','register'].includes(mode);
-  } catch {
-    $('#hint').replaceChildren('Google indisponível agora. Entre com e-mail e senha. ');
-    const retry=node('button','Tentar Google novamente');
-    retry.onclick=googleLogin;
-    $('#hint').append(retry);
-  }
-}
-
 const params = new URLSearchParams(location.hash.slice(1));
 const originalHash=location.hash;
 if (originalHash) history.replaceState(null, '', location.pathname + location.search);
@@ -476,8 +459,9 @@ async function start() {
     show('reset');
   } else if (params.has('verify')) {
     try {
-      const data = await api('auth/verify', {token:params.get('verify')});
-      show('login', data.message);
+      await api('auth/verify', {token:params.get('verify')});
+      show('login', 'E-mail confirmado. ');
+      status.append(node('strong','Agora entre com seu e-mail e senha.'));
     } catch (error) { show('login', error.message); }
   } else {
     try { return signedIn(await api('me')); }
@@ -492,9 +476,9 @@ async function start() {
       $('#hint').hidden=false;
       $('#hint').textContent='Envio de e-mails temporariamente indisponível. Use Google ou uma conta já confirmada.';
     }
-    googleLogin();
+    provider.start(config.google_client_id);
   }else{
-    $('#hint').textContent='Google indisponível agora. Entre com e-mail e senha.';
+    provider.start(null);
   }
 }
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
@@ -523,7 +507,7 @@ if (location.hostname==='www.karenangelis.com') {
 } else queueMicrotask(connect);
 
 let domainOrders=null;
-let catalog={}, libraryReady=false, uncertain=false, googleTimer, view='overview';
+let catalog={}, libraryReady=false, uncertain=false, view='overview';
 function help(id) {
   const a=node('a','Falar com suporte');
   a.href='https://wa.me/5547997336808?text='+encodeURIComponent('Preciso de ajuda com o pedido '+id);
@@ -734,7 +718,7 @@ function display(){
   $('#desk').classList.toggle('is-overview',home);
   $('#overview').hidden=!home;
   $('#tools').hidden=home;
-  $('[data-view=overview]').hidden=home;
+
   $('#history strong').hidden=$('#domains-tab strong').hidden=!home;
   $('#history span').textContent=home?'Meus pedidos':'Pagamentos';
   const term=clean($('#filter').value.trim());

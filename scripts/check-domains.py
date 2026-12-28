@@ -9,6 +9,10 @@ from playwright.sync_api import expect, sync_playwright
 WEB = Path(__file__).resolve().parents[1] / "web"
 
 
+class TestServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 class StaticSite(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
@@ -188,7 +192,7 @@ def check_tabs(browser, url):
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 0), StaticSite) as server, sync_playwright() as playwright:
+    with TestServer(("127.0.0.1", 0), StaticSite) as server, sync_playwright() as playwright:
         threading.Thread(target=server.serve_forever, daemon=True).start()
         browser = playwright.chromium.launch(channel="chrome")
         try:

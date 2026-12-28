@@ -1,3 +1,4 @@
+import {customerBar} from './customer.js?v=desk5';
 import {normalize,matchesWords} from './search.js';
 const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
@@ -480,34 +481,43 @@ function updateOffers(library,user){
   }
 }
 const accountLink=document.querySelector('#main-nav .account-link');
-function accountState(signedIn){
-  if(!accountLink)return;
-  accountLink.textContent=signedIn?'Meu painel':'Minha conta';
-  if(signedIn)accountLink.setAttribute('aria-label','Meu painel · Sessão ativa');
-  else accountLink.removeAttribute('aria-label');
-}
+let currentEmail='';
+const bar=customerBar({retry:refreshOffers,logout:async()=>{
+  try{
+    const response=await fetch('/api/domains/auth/logout',{method:'POST',headers:{'Content-Type':'application/json','X-Account-Email':encodeURIComponent(currentEmail)},body:'{}',signal:AbortSignal.timeout(10000)});
+    if(!response.ok && response.status!==401)throw new Error();
+    sessions?.postMessage('changed');
+    await refreshOffers();
+  }catch{bar.message('Não foi possível sair. Confira a conexão.');}
+}});
 async function refreshOffers(){
   const version=++requestVersion;
   const options={cache:'no-store',signal:AbortSignal.timeout(8500)};
+  let user;
   try{
     const session=await fetch('/api/domains/me',options);
+    if(session.ok)user=await session.json();
     if(version!==requestVersion)return;
-    accountState(session.ok);
-    if(!session.ok){
-      if(version===requestVersion) updateOffers(null,false);
-      return;
-    }
-    const {email}=await session.json();
-    const response=await fetch('/api/domains/library',{...options,headers:{'X-Account-Email':encodeURIComponent(email)}});
+    if(session.status===401){
+      currentEmail='';
+      bar.hide();
+      if(accountLink)accountLink.textContent='Minha conta';
+    }else if(user?.email){
+      currentEmail=user.email;
+      bar.show(user);
+      if(accountLink)accountLink.textContent='Meu painel';
+    }else bar.unavailable();
+    if(!user?.email){updateOffers(null,false);return;}
+    const response=await fetch('/api/domains/library',{...options,headers:{'X-Account-Email':encodeURIComponent(user.email)}});
     const library=response.ok?await response.json():null;
     if(version===requestVersion) updateOffers(library,Boolean(library));
   }catch{
-    if(version===requestVersion) updateOffers(null,false);
+    if(version!==requestVersion)return;
+    if(!user)bar.unavailable();
+    updateOffers(null,false);
   }
 }
 window.addEventListener('pageshow',refreshOffers);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOffers();});
-if(typeof BroadcastChannel==='function'){
-  const sessions=new BroadcastChannel('ka-domain-account');
-  sessions.onmessage=refreshOffers;
-}
+const sessions=typeof BroadcastChannel==='function'?new BroadcastChannel('ka-domain-account'):null;
+sessions?.addEventListener('message',refreshOffers);

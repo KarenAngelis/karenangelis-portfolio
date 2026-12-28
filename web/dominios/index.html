@@ -8,7 +8,7 @@
   
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/dominios/dominios.css?v=shop2">
-  <script type="module" src="/dominios/dominios.js?v=access4"></script>
+  <script type="module" src="/dominios/dominios.js?v=desk5"></script>
 
 <link rel="canonical" href="https://karenangelis.com/dominios/">
 <meta property="og:title" content="Consulta e registro de domínios | Karen Angelis">
@@ -27,7 +27,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://karenangelis.com/#karen","name":"Karen Angelis","url":"https://karenangelis.com/","jobTitle":"Desenvolvedora Full Stack","sameAs":["https://github.com/KarenAngelis","https://www.linkedin.com/in/karen-angelis/"]},{"@type":"WebSite","@id":"https://karenangelis.com/#website","url":"https://karenangelis.com/","name":"Karen Angelis","inLanguage":"pt-BR","publisher":{"@id":"https://karenangelis.com/#karen"}},{"@type":"WebPage","@id":"https://karenangelis.com/dominios/#webpage","url":"https://karenangelis.com/dominios/","name":"Consulta e registro de domínios | Karen Angelis","description":"Consulte a disponibilidade de domínios para seu negócio, confira preços anuais em reais e acompanhe seu pedido com Karen Angelis.","inLanguage":"pt-BR","isPartOf":{"@id":"https://karenangelis.com/#website"},"about":{"@id":"https://karenangelis.com/#karen"},"breadcrumb":{"@id":"https://karenangelis.com/dominios/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://karenangelis.com/dominios/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://karenangelis.com/"},{"@type":"ListItem","position":2,"name":"Domínios","item":"https://karenangelis.com/dominios/"}]}]}</script>
 <link rel="stylesheet" href="/assets/appearance.css">
 <script src="/assets/appearance.js"></script>
-<link rel="stylesheet" href="/assets/i18n.css?v=shop2"><link rel="stylesheet" href="/assets/studio.css"><script type="module" src="/assets/i18n.js?v=shop2"></script></head>
+<link rel="stylesheet" href="/assets/i18n.css?v=shop2"><link rel="stylesheet" href="/assets/studio.css"><script type="module" src="/assets/i18n.js?v=shop2"></script><link rel="stylesheet" href="/assets/customer.css?v=desk5"></head>
 <body class="domain-page">
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
   <header class="nav" data-compact-language><a class="brand" href="/" aria-label="Karen Angelis, página inicial">ka<span>✳</span></a><nav aria-label="Navegação principal"><a href="/empresas/">Preciso de um site</a><a href="#como-funciona">Como funciona</a><button class="account-link" id="account-button" disabled type="button">Minha conta</button></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
@@ -84,7 +84,19 @@
       <p class="help-footer">Atendimento: <a href="mailto:contato@karenangelis.com">contato@karenangelis.com</a> · <a href="https://wa.me/5547997336808" target="_blank" rel="noopener noreferrer">WhatsApp da Karen</a></p>
     </section>
   </main>
-  <dialog id="auth-dialog" aria-labelledby="auth-title"><button class="dialog-close" id="close-auth" aria-label="Fechar" type="button">×</button><p class="eyebrow">SUA CONTA, SEUS DOMÍNIOS</p><h2 id="auth-title">Vamos <em>continuar?</em></h2><p>Entre ou crie sua conta para acompanhar seu domínio.</p><p id="auth-context" class="auth-context" aria-live="polite"></p><div id="google-button"></div><p id="google-status" class="hint" role="status"></p><form id="auth-form"><label>E-mail<input type="email" name="email" autocomplete="email" maxlength="254" required></label><label>Senha <span class="hint">(mínimo 12 caracteres)</span><input type="password" name="password" autocomplete="current-password" minlength="12" maxlength="128" required></label><div class="auth-actions"><button class="button lime" type="submit" value="login">Entrar</button><button class="button" type="submit" value="register">Criar conta</button></div><div class="auth-links"><button class="text-button" type="button" id="forgot-password">Esqueci minha senha</button><button class="text-button" type="button" id="resend-verification">Reenviar confirmação</button></div></form><form id="reset-form" hidden><label>Nova senha<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="button lime" type="submit">Salvar nova senha</button></form><p id="auth-status" class="feedback" role="status"></p></dialog>
+  <dialog id="auth-dialog" aria-labelledby="auth-title"><button class="dialog-close" id="close-auth" aria-label="Fechar" type="button">×</button><p id="domain-connection" class="session-label">Você não está conectado</p>
+    <h2 id="auth-title">Entrar no painel</h2>
+    <p id="auth-context" class="auth-context" aria-live="polite"></p>
+    <div class="access-provider" id="domain-social"><div id="google-button" class="google-slot">Carregando Google…</div><p>ou use seu e-mail</p></div>
+    <form id="auth-form">
+      <label>E-mail<input type="email" name="email" autocomplete="email" placeholder="voce@exemplo.com" maxlength="254" required></label>
+      <label>Senha<input type="password" name="password" autocomplete="current-password" placeholder="Mínimo de 12 caracteres" minlength="12" maxlength="128" required></label>
+      <div class="auth-actions">
+        <button class="button lime" type="submit" value="login">Entrar no meu painel</button>
+        <button class="button" type="button" id="domain-mode">Criar conta gratuita</button>
+      </div>
+      <div class="auth-links"><button class="text-button" type="button" id="forgot-password">Esqueci minha senha</button><button class="text-button" type="button" id="resend-verification">Reenviar confirmação</button></div>
+    </form><form id="reset-form" hidden><label>Nova senha<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="button lime" type="submit">Salvar nova senha</button></form><p id="auth-status" class="feedback" role="status"></p></dialog>
   <footer><a class="brand" href="/">ka<span>✳</span></a><span>Karen Angelis · Domínios</span><a href="/empresas/">Conhecer os sites</a></footer>
 </body>
 </html>

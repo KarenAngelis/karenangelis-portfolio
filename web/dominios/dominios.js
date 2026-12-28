@@ -1,7 +1,8 @@
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk5';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
-let requested='', focusedOrder=false, googleTimer;
+let requested='', focusedOrder=false;
 const $ = (selector) => document.querySelector(selector);
 const money = (cents) => new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(cents / 100);
 const state = {config: null, user: null, selected: null, items: [], suggestions: [], requestKey: null, resetToken: null};
@@ -9,6 +10,28 @@ const statuses = {creating_checkout:'Preparando pagamento', awaiting_payment:'Ag
 
 const sessionEvents=typeof BroadcastChannel==='function' ? new BroadcastChannel('ka-domain-account') : null;
 let sessionVersion=0;
+const bar=customerBar({retry:()=>syncAccount(),logout:()=>$('#logout').click()});
+const provider=googleAccess($('#google-button'),{
+  nonce:()=>post('/auth/google/nonce'),
+  active:()=>$('#auth-dialog').open && !state.user && !state.resetToken,
+  login:async credential=>signedIn(await post('/auth/google',{credential})),
+  error:message=>feedback('#auth-status',message,true)
+});
+function setAccessMode(register){
+  const form=$('#auth-form');
+  const submit=form.querySelector('[type=submit]');
+  submit.value=register?'register':'login';
+  submit.textContent=register?'Cadastrar e confirmar por e-mail':requested?'Entrar e continuar':'Entrar em Meus domínios';
+  $('#auth-title').textContent=register?'Crie sua conta':requested?'Entrar para continuar':'Entrar em Meus domínios';
+  $('#domain-mode').textContent=register?'Voltar para o login':'Criar conta gratuita';
+  form.elements.password.autocomplete=register?'new-password':'current-password';
+  form.elements.password.value='';
+}
+$('#domain-mode').onclick=()=>{
+  setAccessMode($('#auth-form [type=submit]').value==='login');
+  feedback('#auth-status','');
+  $('#auth-form input[name=email]').focus();
+};
 function accountHeaders() {
   return {'X-Account-Email':encodeURIComponent(state.user.email)};
 }
@@ -51,6 +74,7 @@ function showDomainContext(){
 function openAccount() {
   if (state.user) { $('#my-domains').scrollIntoView({behavior:'smooth'}); return; }
   showDomainContext();
+  setAccessMode(false);
   if (!$('#auth-dialog').open) $('#auth-dialog').showModal();
   googleSetup();
 }
@@ -117,7 +141,11 @@ function contact(domain, title) {
       note.textContent='Solicitação salva em Meus domínios. Referência '+result.id;
       const details=element('a','Ver solicitação');
       details.href='/dominios/?pedido='+encodeURIComponent(result.id)+'#my-domains';
-      note.append('. Combine o registro pelo WhatsApp. ',details);
+      const panel=element('a','Meu painel');
+      panel.href='/conta/';
+      const actions=element('span','','saved-links');
+      actions.append(details,panel);
+      note.append('. Combine o registro pelo WhatsApp. ',actions);
       link.href+=encodeURIComponent(' Referência '+result.id);
       link.textContent='Continuar no WhatsApp';
       link.classList.add('lime');
@@ -399,8 +427,7 @@ $('#auth-dialog').addEventListener('close',()=>{
   authView++;
   $('#auth-form input[name=password]').value='';
   if (state.config?.email_ready) feedback('#auth-status','');
-  googleStarted=false;
-  $('#google-button').replaceChildren();
+  provider.stop();
   $('#reset-form').reset();
   if(state.resetToken) {
     state.resetToken=null;
@@ -421,7 +448,7 @@ function signedIn(user, interactive=true) {
   sessionVersion++;
   if (state.user && user.email!==state.user.email) signOut();
   if (interactive) sessionEvents?.postMessage('changed');
-  state.user = user; $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
+  state.user = user; bar.show(user); $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
   $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
   for(const group of document.querySelectorAll('.request-help')) group.dispatchEvent(new Event('signed-in'));
   $('#orders-status').textContent='Carregando pedidos…';
@@ -435,7 +462,7 @@ $('#auth-form').addEventListener('submit', async (event) => {
     const data = await post('/auth/' + action, values);
     if (action === 'login') { form.reset(); signedIn(data); }
     else {
-      form.elements.password.value='';
+      setAccessMode(false);
       const message=$('#auth-status');
       form.before(message);
       feedback('#auth-status', data.message);
@@ -647,10 +674,13 @@ async function syncAccount(changed=false) {
   try {
     const user=await timedGet('/me');
     if (version!==sessionVersion) return;
-    if (state.user?.email===user.email) loadOrders();
+    if (state.user?.email===user.email){bar.show(user);loadOrders();}
     else signedIn(user,false);
   } catch (error) {
-    if (version===sessionVersion && state.user && error.status===401) signOut();
+    if(version!==sessionVersion)return;
+    if(error.status===401){if(state.user)signOut();$('#domain-connection').textContent='Você não está conectado';}
+    else if(state.user)bar.unavailable();
+    else $('#domain-connection').textContent='Sessão não confirmada';
   }
 }
 sessionEvents?.addEventListener('message',()=>syncAccount(true));
@@ -660,8 +690,8 @@ function signOut() {
   $('#no-orders-found').hidden=true;
   lastOrders=undefined;
   state.user=null;
-  googleStarted=false;
-  $('#google-button').replaceChildren();
+  bar.hide();
+  provider.stop();
   $('#my-domains').hidden=true;
   $('#orders-list').replaceChildren();
   $('#orders-status').textContent=$('#account-email').textContent='';
@@ -684,32 +714,13 @@ $('#logout').addEventListener('click', async () => {
   } catch (error) {
     if (error.status===412) syncAccount(true);
     else if (error.status===401) signOut();
-    else $('#orders-status').textContent = error.message;
+    else {$('#orders-status').textContent = error.message;bar.message(error.message);}
   } finally { $('#logout').disabled=false; }
 });
-let googleStarted=false;
-async function googleSetup() {
-  if (!$('#auth-dialog').open || !state.config || googleStarted || state.resetToken || state.user) return;
-  googleStarted=true;
-  if (!state.config.google_client_id) { $('#google-status').textContent = 'Acesso Google disponível após ativação da loja.'; return; }
-  try {
-    const {nonce} = await post('/auth/google/nonce');
-    if (!window.google?.accounts?.id) await new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client'; script.async = true; script.onload = resolve; script.onerror = reject; document.head.append(script); });
-    if (!$('#auth-dialog').open || state.user) return;
-    $('#google-status').textContent='';
-    $('#google-button').replaceChildren();
-    google.accounts.id.initialize({client_id:state.config.google_client_id, nonce, callback: async ({credential}) => {
-      try { signedIn(await post('/auth/google', {credential})); }
-      catch (error) {
-        feedback('#auth-status',error.message+' Tente entrar novamente.',true);
-        googleStarted=false;
-        googleSetup();
-      }
-    }});
-    clearTimeout(googleTimer);
-    googleTimer=setTimeout(()=>{googleStarted=false;googleSetup();},240000);
-    google.accounts.id.renderButton($('#google-button'), {theme:'outline', size:'large', text:'continue_with', locale:document.documentElement.lang});
-  } catch { googleStarted=false; $('#google-status').textContent = 'Não foi possível carregar Google. Você pode entrar com e-mail e senha.'; }
+function googleSetup(){
+  $('#domain-social').hidden=Boolean(state.resetToken || state.user);
+  $('#domain-connection').hidden=Boolean(state.resetToken || state.user);
+  if(!$('#domain-social').hidden && state.config)provider.start(state.config.google_client_id);
 }
 function start() {
   const fragment = new URLSearchParams(location.hash.slice(1));
@@ -739,7 +750,12 @@ async function loadStore(verifyToken) {
     $('#account-button').disabled=false;
     if (verifyToken) {
       $('#auth-dialog').showModal();
-      try { feedback('#auth-status', (await post('/auth/verify', {token:verifyToken})).message); }
+      try {
+        const verified=await post('/auth/verify',{token:verifyToken});
+        $('#auth-form').before($('#auth-status'));
+        feedback('#auth-status',state.user ? verified.message : 'E-mail confirmado.');
+        if(!state.user)$('#auth-status').append(' ',element('strong','Agora entre com seu e-mail e senha.'));
+      }
       catch (error) { feedback('#auth-status', error.message, true); }
     } else if (state.resetToken) {
       $('#auth-form').hidden = true; $('#reset-form').hidden = false; $('#auth-dialog').showModal();
@@ -766,7 +782,7 @@ async function loadStore(verifyToken) {
         } else if(item) chooseDomain(item,true);
         else if(results.querySelector('.request-help')) requested=name;
         if(state.user && requested) resumePurchase();
-        else if($('#auth-dialog').open)showDomainContext();
+        else if($('#auth-dialog').open){showDomainContext();setAccessMode(false);}
         else if(selection && !changed && !state.user && !state.checkout){
           const action=$('#assisted button.lime') || results.querySelector('.selected button, .request-help button.lime');
           if(action && document.activeElement===document.body){

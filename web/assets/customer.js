@@ -1,0 +1,166 @@
+// Shared customer navigation, independent of the product being viewed.
+function make(tag,text,cls){
+  const el=document.createElement(tag);
+  if(text)el.textContent=text;
+  if(cls)el.className=cls;
+  return el;
+}
+export function customerBar({root,open,retry,logout}){
+  if(!root){
+    root=make('section');
+    document.querySelector('header.nav').after(root);
+  }
+  root.classList.add('customer-bar');
+  root.hidden=true;
+  const identity=make('div',null,'customer-id');
+  const label=make('span','Sessão ativa','session-label');
+  const email=make('strong');
+  email.id=root.id==='session'?'email':'current-email';
+  email.setAttribute('data-no-translate','');
+  identity.append(label,email);
+  const panel=make('a','Meu painel','panel-link');
+  panel.href='/conta/';
+  const toggle=make('button',null,'profile-toggle');
+  toggle.type='button';
+  toggle.setAttribute('aria-label','Menu da conta');
+  toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-controls','profile-links');
+  const menu=make('div',null,'profile-links');
+  menu.id='profile-links';
+  menu.hidden=true;
+  const owner=make('strong');
+  owner.setAttribute('data-no-translate','');
+  menu.append(owner);
+  function close(){
+    menu.hidden=true;
+    toggle.setAttribute('aria-expanded','false');
+  }
+  toggle.onclick=()=>{
+    menu.hidden=!menu.hidden;
+    toggle.setAttribute('aria-expanded',String(!menu.hidden));
+  };
+  document.addEventListener('click',e=>{if(!root.contains(e.target))close();});
+  root.addEventListener('focusout',e=>{if(e.relatedTarget&&!root.contains(e.relatedTarget))close();});
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){close();toggle.focus();}
+  });
+  function bind(link,view){
+    link.onclick=e=>{
+      if(!open || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return;
+      e.preventDefault();
+      close();
+      open(view);
+    };
+  }
+  bind(panel,'overview');
+  for(const [view,title] of [['overview','Meu painel'],['paid','Minhas compras'],['domains','Meus domínios'],['orders','Pedidos e pagamentos']]){
+    const a=make('a',title);
+    a.href=view==='overview'?'/conta/':'/conta/?view='+view;
+    a.dataset.destination=view;
+    bind(a,view);
+    menu.append(a);
+  }
+  const manage=make('a','Gestão de vendas');
+  manage.href='/gestao/';
+  manage.hidden=true;
+  manage.id='manage';
+  const leave=make('button','Sair');
+  leave.type='button';
+  if(root.id==='session')leave.id='logout';
+  leave.onclick=()=>{close();logout();};
+  menu.append(manage,leave);
+  const warning=make('div',null,'session-warning');
+  warning.hidden=true;
+  warning.setAttribute('role','status');
+  const note=make('span','Não foi possível confirmar sua sessão.');
+  const again=make('button','Tentar novamente');
+  again.type='button';
+  again.onclick=async()=>{
+    again.disabled=true;
+    try{await retry();}finally{again.disabled=false;}
+  };
+  warning.append(note,again);
+  root.append(identity,panel,toggle,menu,warning);
+  if(document.body.classList.contains('portfolio')){
+    const header=document.querySelector('header.nav');
+    const adjust=()=>root.style.top=header.offsetHeight+'px';
+    new ResizeObserver(adjust).observe(header);
+    adjust();
+  }
+  let current='';
+  function show(user){
+    if(current!==user.email)close();
+    current=user.email;
+    root.hidden=false;
+    document.body.classList.add('has-customer');
+    manage.hidden=!user.manager;
+    email.textContent=owner.textContent=current;
+    const parts=current.split('@')[0].split(/[._+-]+/).filter(Boolean);
+    toggle.textContent=(parts.length>1?parts[0][0]+parts.at(-1)[0]:current.slice(0,2)).toUpperCase();
+    label.textContent='Sessão ativa';
+    warning.hidden=true;
+    root.classList.remove('unconfirmed');
+  }
+  return {show, hide(){
+    close();current='';root.hidden=true;
+    email.textContent=owner.textContent=toggle.textContent='';
+    document.body.classList.remove('has-customer');
+  }, unavailable(){
+    if(!current)return;
+    note.textContent='Não foi possível confirmar sua sessão.';
+    label.textContent='Sessão não confirmada';
+    root.classList.add('unconfirmed');
+    warning.hidden=false;
+  },message(text){
+    note.textContent=text;
+    warning.hidden=false;
+  }};
+}
+
+let googleScript;
+async function loadGoogle(){
+  if(window.google?.accounts?.id)return;
+  if(!googleScript) googleScript=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://accounts.google.com/gsi/client';
+    const timer=setTimeout(()=>{script.remove();reject(new Error('Google'));},8500);
+    script.onload=()=>{clearTimeout(timer);resolve();};
+    script.onerror=()=>{clearTimeout(timer);reject(new Error('Google'));};
+    document.head.append(script);
+  }).catch(error=>{googleScript=null;throw error;});
+  await googleScript;
+}
+
+// Keep a constant slot height, including during retry and nonce renewal.
+export function googleAccess(target,{nonce,login,active,error}){
+  let timer,revision=0;
+  async function start(client){
+    if(!active())return;
+    const id=++revision;
+    clearTimeout(timer);
+    const valid=()=>id===revision&&active();
+    const retry=()=>{
+      if(!valid())return;
+      const button=make('button','Tentar Google novamente');
+      button.type='button';
+      button.onclick=()=>start(client);
+      target.replaceChildren(button);
+    };
+    if(!client){target.textContent='Google indisponível agora.';return;}
+    target.textContent='Carregando Google…';
+    try{
+      await loadGoogle();
+      if(!valid())return;
+      const token=await nonce();
+      if(!valid())return;
+      google.accounts.id.initialize({client_id:client,nonce:token.nonce,callback:async({credential})=>{
+        if(!valid())return;
+        try{await login(credential);}catch(e){if(valid()){error(e.message);retry();}}
+      }});
+      target.replaceChildren();
+      google.accounts.id.renderButton(target,{theme:'outline',size:'large',text:'continue_with',locale:document.documentElement.lang});
+      timer=setTimeout(()=>start(client),240000);
+    }catch{retry();}
+  }
+  return {start,stop(){revision++;clearTimeout(timer);target.replaceChildren();}};
+}

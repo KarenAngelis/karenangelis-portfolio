@@ -123,6 +123,43 @@ def recovery(browser, base, width):
     print("recovery",width,"OK")
 
 
+def google_layout(browser,base):
+    for width in (320,390,1366):
+        for path,slot,submit in (("conta","#google","#submit"),("dominios","#google-button","#auth-form [type=submit]")):
+            page=browser.new_page(viewport={"width":width,"height":820},is_mobile=width<500,has_touch=width<500)
+            page.set_default_timeout(8000)
+            page.route("**/api/domains/config",lambda r:r.fulfill(json=dict(search_ready=True,sales_ready=False,email_ready=True,google_client_id="demo",tlds=["com"])))
+            page.route("**/api/domains/me",lambda r:r.fulfill(status=401,json={}))
+            page.route("**/api/domains/auth/google/nonce",lambda r:r.fulfill(json={"nonce":"test"}))
+            pending=[]
+            page.route("https://accounts.google.com/gsi/client",lambda r:pending.append(r))
+            page.goto(base+path+"/?lang=pt-BR",wait_until="domcontentloaded")
+            if path=="dominios":
+                page.click("#account-button")
+            page.wait_for_selector(submit)
+            def request():
+                for _ in range(100):
+                    if pending:
+                        return pending.pop()
+                    page.wait_for_timeout(50)
+                raise AssertionError("Google request missing")
+            first=request()
+            page.wait_for_timeout(400)
+            def position():
+                return page.locator(submit).bounding_box()["y"]
+            y=position()
+            first.abort()
+            retry=page.locator(slot+" button")
+            expect(retry).to_have_text("Tentar Google novamente")
+            assert abs(position()-y)<1,(width,path,y,position())
+            retry.click()
+            request().fulfill(content_type="text/javascript",body="window.google={accounts:{id:{initialize(){},renderButton(target){const b=document.createElement('button');b.textContent='Google';target.append(b)}}}};")
+            expect(retry).to_have_text("Google")
+            assert abs(position()-y)<1,(width,path,y,position())
+            print("Google",width,path,"OK")
+            page.close()
+
+
 def account_recovery(browser, base):
     """An outdated dependency or failed API must never strand the login page."""
     for width in (390,1366):
@@ -276,6 +313,7 @@ if __name__ == "__main__":
             dashboard(context.new_page(), url)
             sessions(context, url)
             account_recovery(browser,url)
+            google_layout(browser,url)
             for width in (320,390,1366):
                 recovery(browser,url,width)
             offline(browser, url)
