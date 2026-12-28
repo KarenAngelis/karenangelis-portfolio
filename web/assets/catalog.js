@@ -16,6 +16,17 @@ const clear = find('#catalog-clear');
 const compact = matchMedia('(max-width:780px)');
 const pageSize = () => compact.matches ? 3 : 6;
 let area = '', page = 0;
+const filters=find('#toggle-filters');
+const upgrades=find('#show-upgrades');
+filters.onclick=()=>filters.setAttribute('aria-expanded',String(filters.getAttribute('aria-expanded')!=='true'));
+upgrades.onclick=()=>{
+  search.value=area='';
+  edition.value='plus';
+  page=0;
+  filter();
+  result.tabIndex=-1;
+  result.focus();
+};
 
 // Store filters only on this history entry. A new visit starts with the full catalog.
 function rememberCatalog() {
@@ -47,6 +58,7 @@ function filter() {
     const source=sourceText.get(card);
     // All current skills include a free edition, including the two with paid upgrades.
     const content=normalize([source,card.textContent,category,labels.get(category),card.dataset.terms,
+      hasPaid?'paga pagas pago pagos comprar premium paid buy acquista pagamento':'',
       'gratis claude chatgpt codex'].join(' '));
     return words.every(word => content.includes(word));
   });
@@ -59,6 +71,8 @@ function filter() {
   for (const button of categories.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === area));
   }
+  upgrades.hidden=matches.length!==0;
+  filters.textContent=area || edition.value?'Filtros ativos':'Filtros';
   clear.hidden = !area && !search.value && !edition.value;
   const first = page*size+1;
   result.textContent = !matches.length ? 'Nenhuma skill encontrada. Tente outra palavra ou categoria.'
@@ -147,17 +161,30 @@ filter();
 
 const dialog = find('#skill-demo');
 const money = new Intl.NumberFormat('pt-BR',{style:'currency', currency:'BRL'});
+// BRL, calculated in cents. A single group of three digits after a dot is a thousands group.
+function priceInCents(raw){
+  const value=raw.trim().replace(/^R\$\s*/i,'');
+  const grouped=/^\d{1,3}\.\d{3}(?:,\d{1,2})?$/.test(value);
+  const clean=grouped?value.replace('.',''):value;
+  if(!/^\d{1,6}(?:[.,]\d{1,2})?$/.test(clean))return 0;
+  const [whole,part='']=clean.split(/[.,]/);
+  return Number(whole)*100+Number(part.padEnd(2,'0'));
+}
+
 function quote(form) {
   const {quantity,price,extra} = form.elements;
-  const valid = quantity.validity.valid && /^\d{1,6}([.,]\d{1,2})?$/.test(price.value.trim());
-  const [whole, fraction = ''] = price.value.trim().split(/[.,]/);
-  const cents = valid ? Number(whole) * 100 + Number(fraction.padEnd(2,'0')) : 0;
-  const n = quantity.valueAsNumber;
+  const cents=priceInCents(price.value);
+  const n=quantity.valueAsNumber;
+  const validUnits=quantity.validity.valid && Number.isInteger(n);
+  quantity.setAttribute('aria-invalid',String(!validUnits));
+  price.setAttribute('aria-invalid',String(!cents));
+  find('#quantity-error').textContent=validUnits?'':'Use um número inteiro de 1 a 99.';
+  find('#price-error').textContent=cents?'':'Informe um preço de R$ 0,01 a R$ 999.999,99. Exemplo: 1.250,00.';
   const service = n === 1 ? '1 aparelho' : n + ' aparelhos';
-  find('#demo-order').textContent = quantity.validity.valid
+  find('#demo-order').textContent = validUnits
     ? '“Quanto fica instalar ' + service + '?' + (extra.checked ? ' Também preciso de limpeza.' : '') + '”' : 'Informe a quantidade.';
-  if (cents <= 0) {
-    find('#demo-total').textContent = 'Use de 1 a 99 unidades e um preço positivo, como 350,00.';
+  if (!cents || !validUnits) {
+    find('#demo-total').textContent = '';
     find('#demo-message').textContent = '';
     return;
   }
@@ -227,6 +254,14 @@ for (const card of cards) {
     panel.oninput = () => examples[key](panel);
   }
   function openExample() {
+    for(const img of panel.querySelectorAll('img[data-preview]')){
+      img.src=img.dataset.preview;
+      delete img.dataset.preview;
+    }
+    if(video?.dataset.poster){
+      video.poster=video.dataset.poster;
+      delete video.dataset.poster;
+    }
     for (const other of dialog.querySelectorAll('form,.creative-demo')) other.hidden = other !== panel;
     find('#demo-title').textContent = card.querySelector('h3').textContent;
     account.href = card.querySelector('.skill-footer a:not(.edit-link)').href;

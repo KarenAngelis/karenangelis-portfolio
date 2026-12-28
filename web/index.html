@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Conheça os projetos de Karen Angelis, desenvolvedora Full Stack. Criação de sites para pequenas empresas, aplicações web e integrações com APIs."><meta name="theme-color" content="#0b0d19"><title>Karen Angelis | Desenvolvimento Full Stack e Criação de Sites</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=portfolio3"><link rel="stylesheet" href="/assets/skills.css"><link rel="stylesheet" href="/assets/career.css"><link rel="stylesheet" href="/assets/i18n.css?v=visit1"><script type="module" src="/assets/i18n.js?v=visit1"></script><script type="module" src="/assets/track.js"></script><link rel="stylesheet" href="/assets/business.css?v=first1">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Conheça os projetos de Karen Angelis, desenvolvedora Full Stack. Criação de sites para pequenas empresas, aplicações web e integrações com APIs."><meta name="theme-color" content="#0b0d19"><title>Karen Angelis | Desenvolvimento Full Stack e Criação de Sites</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=portfolio3"><link rel="stylesheet" href="/assets/skills.css"><link rel="stylesheet" href="/assets/career.css"><link rel="stylesheet" href="/assets/i18n.css?v=shop2"><script type="module" src="/assets/i18n.js?v=shop2"></script><script type="module" src="/assets/track.js"></script><link rel="stylesheet" href="/assets/business.css?v=first1">
 <link rel="canonical" href="https://karenangelis.com/">
 <meta property="og:title" content="Karen Angelis | Desenvolvimento Full Stack e Criação de Sites">
 <meta property="og:description" content="Conheça os projetos de Karen Angelis, desenvolvedora Full Stack. Criação de sites para pequenas empresas, aplicações web e integrações com APIs.">
@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css?v=projetos6">
-<link rel="stylesheet" href="/assets/catalog.css?v=visit1"><script type="module" src="/assets/catalog.js?v=visit1"></script></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=shop2"><script type="module" src="/assets/catalog.js?v=shop2"></script></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav" data-compact-language><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="/dominios/">Domínios</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -50,6 +50,7 @@
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" placeholder="Buscar uma skill" aria-label="Buscar por nome ou tarefa" maxlength="100">
     </label>
+    <button id="toggle-filters" type="button" aria-expanded="false" aria-controls="edition categories">Filtros</button>
     <select id="edition" aria-label="Filtrar por versão">
       <option value="">Todas as versões</option>
       <option value="free">100% gratuitas</option>
@@ -59,52 +60,55 @@
   </div>
   <div class="catalog-summary">
     <p id="catalog-result" role="status" aria-atomic="true"></p>
+    <button id="show-upgrades" type="button" hidden>Ver versões pagas</button>
     <button id="catalog-clear" type="button" hidden>Limpar filtros</button>
   </div>
   <div class="catalog-grid">
     <article data-skill-area="Comercial" data-terms="vendas proposta serviços preço margem orçamento whatsapp" data-example="orcamento">
-      <div class="sample" aria-hidden="true">
-        <div class="sample-sheet">
-          <small>Proposta de serviço</small>
-          <div>Instalação de ar-condicionado</div>
-          <div class="sample-line"><span>2 × R$ 350,00</span><b>R$ 700,00</b></div>
-        </div>
-      </div>
       <div class="skill-copy">
         <small>Comercial</small>
         <h3>Orçamento Inteligente</h3>
-        <p>Transforme um pedido de WhatsApp e sua tabela de preços em uma proposta. Veja o subtotal, o que falta confirmar e uma resposta para o cliente.</p>
+        <p>Transforme pedidos do WhatsApp em propostas para seus clientes.</p>
         <div class="skill-pricing">Essencial grátis <span>Completa por <b><span data-price="orcamento-inteligente">ver preço</span></b></span></div>
+        <div class="skill-footer">
+          <button type="button" hidden aria-label="Testar grátis · Orçamento Inteligente">Testar grátis</button>
+          <a href="/conta/?skill=orcamento-inteligente" aria-label="Comprar versão completa · Orçamento Inteligente">Comprar versão completa</a>
+        </div>
         <details class="compare"><summary>Comparar versões</summary>
           <p><strong>Essencial grátis</strong> · Calcule o subtotal e prepare uma resposta para o cliente.</p>
           <p><strong>Completa</strong> · Compare até três propostas e calcule a margem e o desconto máximo.</p>
         </details>
-        <div class="skill-footer">
-          <button type="button" hidden aria-label="Testar sem cadastro · Orçamento Inteligente">Testar sem cadastro</button>
-          <a href="/conta/?skill=orcamento-inteligente" aria-label="Entrar para escolher · Orçamento Inteligente">Entrar para escolher</a>
+        <small class="purchase-note">Pagamento único pelo Mercado Pago. Entre para continuar.</small>
+      </div>
+      <div class="sample" aria-hidden="true">
+        <div class="sample-sheet">
+          <small>Exemplo de proposta para seu cliente</small>
+          <div>Instalação de ar-condicionado</div>
+          <div class="sample-line"><span>2 × R$ 350,00</span><b>R$ 700,00</b></div>
         </div>
       </div>
     </article>
     <article data-skill-area="Licitações" data-terms="licitação edital documentos prazos lotes requisitos" data-example="edital">
-      <div class="sample" aria-hidden="true">
-        <div class="sample-sheet">
-          <small>Edital 08/2027 · Lote 2</small>
-          <div>Documentos para habilitação</div>
-          <div class="sample-line"><span>2 de 3 conferidos</span><b>1 pendente</b></div>
-        </div>
-      </div>
       <div class="skill-copy">
         <small>Licitações</small>
         <h3>Analista de Editais</h3>
-        <p>Organize um edital e seus anexos em uma lista de prazos e documentos. Confira a fonte de cada exigência e identifique pendências por lote.</p>
+        <p>Organize prazos e confira documentos e pendências por lote.</p>
         <div class="skill-pricing">Essencial grátis <span>Completa por <b><span data-price="analista-de-editais">ver preço</span></b></span></div>
+        <div class="skill-footer">
+          <button type="button" hidden aria-label="Testar grátis · Analista de Editais">Testar grátis</button>
+          <a href="/conta/?skill=analista-de-editais" aria-label="Comprar versão completa · Analista de Editais">Comprar versão completa</a>
+        </div>
         <details class="compare"><summary>Comparar versões</summary>
           <p><strong>Essencial grátis</strong> · Organize documentos, prazos e exigências por lote.</p>
           <p><strong>Completa</strong> · Compare retificações e monte uma matriz de riscos com responsáveis.</p>
         </details>
-        <div class="skill-footer">
-          <button type="button" hidden aria-label="Testar sem cadastro · Analista de Editais">Testar sem cadastro</button>
-          <a href="/conta/?skill=analista-de-editais" aria-label="Entrar para escolher · Analista de Editais">Entrar para escolher</a>
+        <small class="purchase-note">Pagamento único pelo Mercado Pago. Entre para continuar.</small>
+      </div>
+      <div class="sample" aria-hidden="true">
+        <div class="sample-sheet">
+          <small>Exemplo de edital · Lote 2</small>
+          <div>Documentos para habilitação</div>
+          <div class="sample-line"><span>2 de 3 conferidos</span><b>1 pendente</b></div>
         </div>
       </div>
     </article>
@@ -231,32 +235,32 @@
     <h3 id="demo-title"></h3>
     <p id="demo-disclosure">Simulação com dados fictícios, sem envio à IA. O resultado na sua IA pode variar.</p>
     <div class="creative-demo" id="foto-de-produto" hidden>
-      <img src="/demos/sola/sola.webp" alt="Foto publicitária da lata Sola entre laranjas e toranjas">
+      <img data-preview="/demos/sola/sola.webp" alt="Foto publicitária da lata Sola entre laranjas e toranjas">
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma fotografia publicitária horizontal em 16:9 de uma lata gelada de 330 ml da marca fictícia Sola. Embalagem marfim com letras minúsculas verde-escuras, um sol laranja e uma folha. Lata levemente inclinada à direita, com gotas de condensação, toranja rosa, fatias de laranja e folhas verdes. Fundo coral, luz lateral forte, sombras nítidas. Mostre a lata inteira, sem textos fora do rótulo.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="site-de-produto" hidden>
-      <a class="site-preview" href="/demos/sola/" target="_blank" rel="noopener"><img src="/demos/sola/site.webp" alt="Prévia do site da marca fictícia Sola"><span>Abrir site e girar a lata em 3D</span></a>
+      <a class="site-preview" href="/demos/sola/" target="_blank" rel="noopener"><img data-preview="/demos/sola/site.webp" alt="Prévia do site da marca fictícia Sola"><span>Abrir site e girar a lata em 3D</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma página responsiva para a bebida fictícia Sola. Use fundo creme, verde-escuro e laranja. À esquerda, o título “Tem sol na lata.” e um botão “Conheça o sabor”. À direita, uma lata 3D em WebGL com fatias de laranja e bolhas. Permita girar a embalagem por arraste ou teclado e pausar a animação. No celular, empilhe as colunas. Inclua uma foto estática quando o 3D estiver indisponível.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="video-de-produto" hidden>
-      <video controls playsinline preload="none" poster="/demos/sola/poster.webp?v=2" src="/demos/sola/sola.mp4?v=2" aria-label="Vídeo de oito segundos da marca fictícia Sola"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/sola/sola.vtt"></video><a class="direct-video" href="/demos/sola/sola.mp4?v=2" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
+      <video controls playsinline preload="none" data-poster="/demos/sola/poster.webp?v=2" src="/demos/sola/sola.mp4?v=2" aria-label="Vídeo de oito segundos da marca fictícia Sola"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/sola/sola.vtt"></video><a class="direct-video" href="/demos/sola/sola.mp4?v=2" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Produza um anúncio 3D de oito segundos em 9:16 para a bebida fictícia Sola. Comece com uma lata marfim girando sobre um sol laranja. Mostre fatias cítricas e bolhas em movimento sobre fundo verde. Desacelere para revelar o rótulo. Termine com “Abra o verão”. Use uma trilha leve, legendas e voz feminina brasileira dizendo “Tem sol na lata. Tem laranja, toranja e aquele toque de borbulhas. Sola. Abra o verão.”</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="configurador-3d" hidden>
-      <a class="site-preview" href="/demos/aura/" target="_blank" rel="noopener"><img src="/demos/aura/lamp.webp" alt="Luminária de mesa Aura 01"><span>Abrir configurador 3D</span></a>
+      <a class="site-preview" href="/demos/aura/" target="_blank" rel="noopener"><img data-preview="/demos/aura/lamp.webp" alt="Luminária de mesa Aura 01"><span>Abrir configurador 3D</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie um configurador 3D responsivo da luminária fictícia Aura 01. Modele uma cúpula de metal arredondada, base de cerâmica canelada e detalhes em latão. Ofereça terracota, sálvia, marfim e azul profundo. Separe a luz ambiente da intensidade da lâmpada, que vai de 0 a 100%. Inclua modos dia e noite, rotação por arraste ou teclado, botão restaurar e imagem alternativa para dispositivos sem WebGL.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="vinheta-musical" hidden>
-      <video controls playsinline preload="none" poster="/demos/aura/pulso.webp" src="/demos/aura/pulso.mp4" aria-label="Vinheta do festival Pulso"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/aura/pulso.vtt"></video><a class="direct-video" href="/demos/aura/pulso.mp4" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
+      <video controls playsinline preload="none" data-poster="/demos/aura/pulso.webp" src="/demos/aura/pulso.mp4" aria-label="Vinheta do festival Pulso"><track kind="captions" srclang="pt-BR" label="Português" src="/demos/aura/pulso.vtt"></video><a class="direct-video" href="/demos/aura/pulso.mp4" target="_blank" rel="noopener">Abrir MP4 em outra aba</a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Produza uma vinheta vertical de oito segundos para o festival fictício Pulso. Sobre fundo violeta profundo, anime um nó toroidal cromado em azul, rosa e ciano, cercado de pequenas esferas. Use uma trilha eletrônica original a 120 BPM. A cada quatro batidas, destaque uma parte da frase “Sinta o ritmo em outra dimensão”. Inclua voz masculina em português dizendo “Sinta o ritmo em outra dimensão. Pulso. Um festival de som, arte e luz.” e legendas.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="arquitetura-editorial" hidden>
-      <img src="/demos/aura/cabana.webp" alt="Cabana contemporânea refletida no lago ao anoitecer"><a class="direct-video" href="/demos/aura/cabana.webp" target="_blank" rel="noopener">Ampliar fotografia</a>
+      <img data-preview="/demos/aura/cabana.webp" alt="Cabana contemporânea refletida no lago ao anoitecer"><a class="direct-video" href="/demos/aura/cabana.webp" target="_blank" rel="noopener">Ampliar fotografia</a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma fotografia editorial horizontal em 16:9 de uma cabana fictícia na serra brasileira, ao anoitecer depois da chuva. Fachada triangular de vidro, telhado metálico escuro, madeira cor de mel e luz âmbar no interior. No deque, duas poltronas e uma lareira circular. Enquadre a cena junto à superfície de um lago, com reflexos suaves, araucárias e camadas de montanhas sob névoa lilás. Lente de 35 mm, verticais retas, sem pessoas ou texto.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
@@ -281,40 +285,40 @@
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="perfumaria-3d" hidden>
-      <a class="site-preview" href="/demos/studio/?modelo=perfume"><img src="/demos/studio/perfume.webp?v=2" alt="Exemplo de Perfumaria 3D"><span>Editar site 3D</span></a>
+      <a class="site-preview" href="/demos/studio/?modelo=perfume"><img data-preview="/demos/studio/perfume.webp?v=2" alt="Exemplo de Perfumaria 3D"><span>Editar site 3D</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma vitrine responsiva de perfume com frasco de cantos arredondados, tampa canelada e placa de metal. Confirme marca, frase e cores. Modele corpo, gargalo e tampa em escala coerente. Aplique o nome à face frontal como textura com contraste alto. Preserve os detalhes metálicos ao trocar a cor. Ofereça giro por toque e teclado. Confira que a tampa e a base aparecem em todos os ângulos. Exporte a imagem com o nome escolhido e ofereça uma alternativa estática sem aceleração gráfica.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="convite-animado" hidden>
-      <a class="site-preview" href="/demos/studio/?modelo=convite"><img src="/demos/studio/convite.webp" alt="Exemplo de Convite animado"><span>Criar vídeo</span></a>
+      <a class="site-preview" href="/demos/studio/?modelo=convite"><img data-preview="/demos/studio/convite.webp" alt="Exemplo de Convite animado"><span>Criar vídeo</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Anime um convite vertical com flores que se abrem nas bordas, moldura fina e título em serifa. Peça os nomes, a data, o local e a chamada final. Não invente informações. Em oito segundos, abra as flores no primeiro segundo, mostre os detalhes no segundo e mantenha a chamada de confirmação visível a partir do terceiro. Preserve o centro livre e verifique acentos e nomes longos. Proponha uma trilha original suave e uma versão silenciosa. Confira o arquivo exportado com e sem som.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="fones-3d" hidden>
-      <a class="site-preview" href="/demos/studio/?modelo=fones"><img src="/demos/studio/fones.webp?v=2" alt="Exemplo de Fones em 3D"><span>Editar site 3D</span></a>
+      <a class="site-preview" href="/demos/studio/?modelo=fones"><img data-preview="/demos/studio/fones.webp?v=2" alt="Exemplo de Fones em 3D"><span>Editar site 3D</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Construa uma página de áudio com fones 3D, arco acolchoado, conchas ajustadas e placas laterais metálicas. Pergunte pela marca, frase e paleta. Modele um arco contínuo, hastes e conchas espelhadas. Posicione o logotipo nas duas faces externas sem inverter as letras. Separe materiais rígidos das almofadas. Permita girar por controle de teclado e arraste, sem bloquear a rolagem vertical. Confira vista frontal, lateral e traseira em celular e computador e salve uma imagem personalizada. Não invente atributos técnicos.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="oferta-animada" hidden>
-      <a class="site-preview" href="/demos/studio/?modelo=oferta"><img src="/demos/studio/oferta.webp" alt="Exemplo de Oferta animada"><span>Criar vídeo</span></a>
+      <a class="site-preview" href="/demos/studio/?modelo=oferta"><img data-preview="/demos/studio/oferta.webp" alt="Exemplo de Oferta animada"><span>Criar vídeo</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma peça de oito segundos com um selo que pulsa no ritmo da música e raios gráficos em rotação. Confirme oferta, condições e chamada. Não crie descontos, urgência ou prazos. Use o primeiro segundo para o benefício e o segundo para o produto. Mantenha a ação final até o último quadro. Preserve margem para os controles das redes sociais e evite flashes. Teste a leitura sem áudio e escolha uma trilha original. Ao exportar, confira a duração e se o preço e as condições permanecem legíveis.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="caneca-3d" hidden>
-      <a class="site-preview" href="/demos/studio/?modelo=caneca"><img src="/demos/studio/caneca.webp" alt="Exemplo de Caneca 3D"><span>Editar site 3D</span></a>
+      <a class="site-preview" href="/demos/studio/?modelo=caneca"><img data-preview="/demos/studio/caneca.webp" alt="Exemplo de Caneca 3D"><span>Editar site 3D</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Modele uma caneca de cerâmica com borda arredondada, interior oco e alça lateral. Solicite o nome e o arquivo da marca. Preserve proporção e transparência ao aplicar a arte em uma faixa cilíndrica junto à superfície. Mantenha a emenda longe da frente e não atravesse a alça. Separe o controle de escala da rotação. Confira a marca nos dois sentidos de giro, em tela pequena e larga. Exporte o PNG com o acabamento escolhido sem enviar a imagem para outro serviço.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <div class="creative-demo" id="vinheta-com-voz" hidden>
-      <a class="site-preview" href="/demos/studio/?modelo=marca"><img src="/demos/studio/marca.webp" alt="Exemplo de Vinheta com voz"><span>Criar vídeo</span></a>
+      <a class="site-preview" href="/demos/studio/?modelo=marca"><img data-preview="/demos/studio/marca.webp" alt="Exemplo de Vinheta com voz"><span>Criar vídeo</span></a>
       <label>Prompt para adaptar<textarea rows="5" spellcheck="false">Crie uma vinheta vertical de oito segundos com logo em destaque, assinatura e voz brasileira. Pergunte pela logo, pelo texto exato da fala e pela chamada final. Preserve a identidade da marca e não invente ofertas. Anime a entrada do símbolo no primeiro segundo e revele nome, assinatura e ação em sequência. Use uma voz sintética identificada e música original com volume menor durante a fala. Meça a locução, peça uma frase mais curta se necessário e confira o vídeo exportado com o áudio ativado.</textarea></label>
       <button type="button" class="copy-prompt">Copiar prompt</button><span class="copy-state" role="status"></span>
     </div>
     <form id="orcamento" hidden>
       <div class="demo-input"><small>Pedido do cliente</small><p id="demo-order"></p></div>
       <div class="demo-fields">
-        <label>Unidades<input name="quantity" type="number" value="2" min="1" max="99" required></label>
-        <label>Preço unitário (R$)<input name="price" inputmode="decimal" value="350,00" maxlength="10" required></label>
+        <label>Unidades<input name="quantity" aria-describedby="quantity-error" type="number" value="2" min="1" max="99" required><span class="field-error" role="alert" id="quantity-error"></span></label>
+        <label>Preço unitário (R$)<input name="price" aria-describedby="price-error" inputmode="decimal" value="350,00" maxlength="24" required><span class="field-error" role="alert" id="price-error"></span></label>
       </div>
       <label class="demo-option"><input type="checkbox" name="extra" checked> O cliente também pediu limpeza, sem preço definido</label>
       <div class="demo-output" aria-live="polite" aria-atomic="true">

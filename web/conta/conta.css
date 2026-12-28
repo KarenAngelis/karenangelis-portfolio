@@ -92,3 +92,14 @@ select{background:var(--panel);color:var(--text);padding:12px;border:1px solid v
 #domain-info a,#status a{color:var(--lime);text-decoration:underline}
 #desk{scroll-margin-top:20px}
 @media(max-width:600px){#domain-list a{display:grid}#domain-list b{margin:0}}
+
+.free-download{margin:14px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.free-download summary{display:list-item;cursor:pointer;font-size:1rem;font-weight:650;line-height:1.4;padding:14px 0;color:var(--text)}
+.free-download summary:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.free-download .actions{margin:0 0 14px}
+.free-download .actions button:first-child{background:var(--panel);color:var(--text);border-color:var(--line)}
+.free-download .actions button:hover{border-color:var(--lime)}
+#status p{margin:6px 0 12px;color:var(--text)}
+#status .payment-actions{display:inline-flex;flex-wrap:wrap;gap:8px;margin:0 6px 8px 0}
+#status .payment-actions button:first-child{color:var(--bg);background:var(--lime);font-weight:700}
+#status button{white-space:normal;overflow-wrap:anywhere}

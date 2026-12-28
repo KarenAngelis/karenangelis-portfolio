@@ -24,6 +24,9 @@ export function t(source){
     return localized('Automatic search: '+m[1]+'. Manual requests for .com.br.','Ricerca automatica: '+m[1]+'. Richiesta manuale per .com.br.');
   if((m=text.match(/^Essencial grátis ou Completa por (.+)\. Entre ou crie sua conta para escolher\.$/)))
     return localized('Essential is free or get the full edition for '+m[1]+'. Sign in or register to choose.','Essenziale gratis o completa a '+m[1]+'. Accedi o registrati per scegliere.','Essencial grátis ou Completa por '+m[1]+'. Inicie sessão ou crie uma conta para escolher.');
+  if((m=text.match(/^Comprar Completa por (.+)$/)))return localized('Buy full edition for '+m[1],'Acquista versione completa a '+m[1]);
+  if((m=text.match(/^(Pedido|Pagamento|Devolvido|Saldo|Validade informada) (.+)$/)) && !text.includes(' · ') && /^(?:[a-f0-9-]{6,}|\d+|R\$[\s\S]+|\d+\/\d+\/\d+)$/i.test(m[2]))
+    return t(m[1])+' '+m[2];
   if((m=text.match(/^Comprar por (.+)$/)))return localized('Buy for '+m[1],'Acquista a '+m[1]);
   if((m=text.match(/^Renovação de (.+)\/ano$/)))return localized('Renews at '+m[1]+'/year','Rinnovo a '+m[1]+'/anno');
   if((m=text.match(/^Renovação pelo preço atual de (.+)\/ano\.$/)))return localized('Current renewal price: '+m[1]+'/year.','Prezzo di rinnovo attuale: '+m[1]+'/anno.');

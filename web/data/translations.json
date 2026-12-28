@@ -1,4 +1,379 @@
 {
+  "Filtros": {
+    "en-US": "Filters",
+    "it-IT": "Filtri",
+    "pt-PT": "Filtros"
+  },
+  "Filtros ativos": {
+    "en-US": "Filters on",
+    "it-IT": "Filtri attivi",
+    "pt-PT": "Filtros ativos"
+  },
+  "Ver versões pagas": {
+    "en-US": "Show paid editions",
+    "it-IT": "Mostra versioni a pagamento",
+    "pt-PT": "Ver versões pagas"
+  },
+  "Transforme pedidos do WhatsApp em propostas para seus clientes.": {
+    "en-US": "Turn WhatsApp requests into quotes for your customers.",
+    "it-IT": "Trasforma le richieste WhatsApp in preventivi per i clienti.",
+    "pt-PT": "Transforme pedidos do WhatsApp em propostas para os seus clientes."
+  },
+  "Organize prazos e confira documentos e pendências por lote.": {
+    "en-US": "Track deadlines and check documents and missing items by lot.",
+    "it-IT": "Organizza le scadenze e verifica i documenti e le lacune per lotto.",
+    "pt-PT": "Organize prazos e verifique documentos e pendências por lote."
+  },
+  "Exemplo de proposta para seu cliente": {
+    "en-US": "Sample quote for your customer",
+    "it-IT": "Esempio di preventivo per il cliente",
+    "pt-PT": "Exemplo de proposta para o seu cliente"
+  },
+  "Exemplo de edital": {
+    "en-US": "Sample tender",
+    "it-IT": "Esempio di bando",
+    "pt-PT": "Exemplo de concurso"
+  },
+  "Testar grátis": {
+    "en-US": "Try for free",
+    "it-IT": "Prova gratis",
+    "pt-PT": "Experimentar grátis"
+  },
+  "Comprar versão completa": {
+    "en-US": "Buy full edition",
+    "it-IT": "Acquista versione completa",
+    "pt-PT": "Comprar versão completa"
+  },
+  "Pagamento único pelo Mercado Pago. Entre para continuar.": {
+    "en-US": "One-time payment via Mercado Pago. Sign in to continue.",
+    "it-IT": "Pagamento unico tramite Mercado Pago. Accedi per continuare.",
+    "pt-PT": "Pagamento único pelo Mercado Pago. Inicie sessão para continuar."
+  },
+  "Use um número inteiro de 1 a 99.": {
+    "en-US": "Enter a whole number from 1 to 99.",
+    "it-IT": "Inserisci un numero intero da 1 a 99.",
+    "pt-PT": "Use um número inteiro de 1 a 99."
+  },
+  "Informe um preço de R$ 0,01 a R$ 999.999,99. Exemplo: 1.250,00.": {
+    "en-US": "Enter a price from R$ 0,01 to R$ 999.999,99. Example: 1.250,00.",
+    "it-IT": "Inserisci un prezzo da R$ 0,01 a R$ 999.999,99. Esempio: 1.250,00.",
+    "pt-PT": "Indique um preço de R$ 0,01 a R$ 999.999,99. Exemplo: 1.250,00."
+  },
+  "Pedir orçamento deste site": {
+    "en-US": "Request a quote for this site",
+    "it-IT": "Richiedi un preventivo per questo sito",
+    "pt-PT": "Pedir orçamento deste site"
+  },
+  "Depois de entrar, preencha os dados do titular.": {
+    "en-US": "After signing in, fill in the domain holder’s details.",
+    "it-IT": "Dopo l’accesso inserisci i dati del titolare.",
+    "pt-PT": "Após iniciar sessão, preencha os dados do titular."
+  },
+  "Depois de entrar, salve a solicitação. Isso não reserva o domínio nem gera cobrança.": {
+    "en-US": "After signing in, save your request. This does not reserve the domain or incur a charge.",
+    "it-IT": "Dopo l’accesso salva la richiesta. Il dominio non verrà prenotato e non ci saranno addebiti.",
+    "pt-PT": "Após iniciar sessão, guarde o pedido. Esta ação não reserva o domínio nem gera cobranças."
+  },
+  "Baixar Essencial grátis": {
+    "en-US": "Download Essential for free",
+    "it-IT": "Scarica Essenziale gratis",
+    "pt-PT": "Descarregar Essencial grátis"
+  },
+  "Baixar skill grátis": {
+    "en-US": "Download free skill",
+    "it-IT": "Scarica la skill gratuita",
+    "pt-PT": "Descarregar skill grátis"
+  },
+  "Aguarde a confirmação. Não pague novamente.": {
+    "en-US": "Wait for confirmation. Do not pay again.",
+    "it-IT": "Attendi la conferma. Non pagare di nuovo.",
+    "pt-PT": "Aguarde a confirmação. Não volte a pagar."
+  },
+  "Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.": {
+    "en-US": "Payment is not confirmed yet. If you have paid, check the status before resuming.",
+    "it-IT": "Pagamento non ancora confermato. Se hai già pagato, verifica prima di riprendere.",
+    "pt-PT": "Pagamento ainda não confirmado. Se já pagou, verifique antes de retomar."
+  },
+  "Retomar pagamento": {
+    "en-US": "Resume payment",
+    "it-IT": "Riprendi il pagamento",
+    "pt-PT": "Retomar pagamento"
+  },
+  "Confira os dados e tente novamente no Mercado Pago.": {
+    "en-US": "Check your details and try again on Mercado Pago.",
+    "it-IT": "Controlla i dati e riprova su Mercado Pago.",
+    "pt-PT": "Verifique os dados e tente novamente no Mercado Pago."
+  },
+  "Ver opções de pagamento": {
+    "en-US": "View payment options",
+    "it-IT": "Vedi opzioni di pagamento",
+    "pt-PT": "Ver opções de pagamento"
+  },
+  "Conferir pagamento": {
+    "en-US": "Check payment",
+    "it-IT": "Verifica pagamento",
+    "pt-PT": "Verificar pagamento"
+  },
+  "Já paguei": {
+    "en-US": "I have paid",
+    "it-IT": "Ho già pagato",
+    "pt-PT": "Já paguei"
+  },
+  "Confirme o pagamento no aviso acima.": {
+    "en-US": "Check your payment using the message above.",
+    "it-IT": "Verifica il pagamento dal messaggio qui sopra.",
+    "pt-PT": "Confirme o pagamento no aviso acima."
+  },
+  "Confira o pedido anterior antes de comprar de novo.": {
+    "en-US": "Check your previous order before buying again.",
+    "it-IT": "Controlla l’ordine precedente prima di acquistare ancora.",
+    "pt-PT": "Confira o pedido anterior antes de comprar de novo."
+  },
+  "Compra temporariamente indisponível.": {
+    "en-US": "Purchases are temporarily unavailable.",
+    "it-IT": "Acquisti temporaneamente non disponibili.",
+    "pt-PT": "Compra temporariamente indisponível."
+  },
+  "Tentar confirmar novamente": {
+    "en-US": "Retry confirmation",
+    "it-IT": "Riprova la conferma",
+    "pt-PT": "Tentar confirmar novamente"
+  },
+  "Confirmação indisponível. Se já pagou, não compre novamente.": {
+    "en-US": "Confirmation unavailable. If you already paid, do not buy again.",
+    "it-IT": "Conferma non disponibile. Se hai già pagato non acquistare di nuovo.",
+    "pt-PT": "Confirmação indisponível. Se já pagou, não compre novamente."
+  },
+  "Pedido": {
+    "en-US": "Order",
+    "it-IT": "Ordine",
+    "pt-PT": "Pedido"
+  },
+  "Pagamento": {
+    "en-US": "Payment",
+    "it-IT": "Pagamento",
+    "pt-PT": "Pagamento"
+  },
+  "Devolvido": {
+    "en-US": "Refunded",
+    "it-IT": "Rimborsato",
+    "pt-PT": "Reembolsado"
+  },
+  "Saldo": {
+    "en-US": "Balance",
+    "it-IT": "Saldo",
+    "pt-PT": "Saldo"
+  },
+  "Validade informada": {
+    "en-US": "Expiration date",
+    "it-IT": "Data di scadenza",
+    "pt-PT": "Validade informada"
+  },
+  "Total recebido": {
+    "en-US": "Total received",
+    "it-IT": "Totale ricevuto",
+    "pt-PT": "Total recebido"
+  },
+  "Valor do pedido": {
+    "en-US": "Order amount",
+    "it-IT": "Importo ordine",
+    "pt-PT": "Valor do pedido"
+  },
+  "Sem pagamento confirmado": {
+    "en-US": "No payment confirmed",
+    "it-IT": "Nessun pagamento confermato",
+    "pt-PT": "Sem pagamento confirmado"
+  },
+  "Baixar versão completa": {
+    "en-US": "Download full edition",
+    "it-IT": "Scarica versione completa",
+    "pt-PT": "Descarregar versão completa"
+  },
+  "Ver skill e pagamento": {
+    "en-US": "View skill and payment",
+    "it-IT": "Vedi skill e pagamento",
+    "pt-PT": "Ver skill e pagamento"
+  },
+  "Falar com o suporte": {
+    "en-US": "Contact support",
+    "it-IT": "Contatta l’assistenza",
+    "pt-PT": "Contactar o apoio"
+  },
+  "Pagamento aprovado": {
+    "en-US": "Payment approved",
+    "it-IT": "Pagamento approvato",
+    "pt-PT": "Pagamento aprovado"
+  },
+  "Pagamento iniciado": {
+    "en-US": "Payment started",
+    "it-IT": "Pagamento avviato",
+    "pt-PT": "Pagamento iniciado"
+  },
+  "Pagamento pendente": {
+    "en-US": "Payment pending",
+    "it-IT": "Pagamento in sospeso",
+    "pt-PT": "Pagamento pendente"
+  },
+  "Pagamento recusado": {
+    "en-US": "Payment declined",
+    "it-IT": "Pagamento rifiutato",
+    "pt-PT": "Pagamento recusado"
+  },
+  "Em análise": {
+    "en-US": "Under review",
+    "it-IT": "In verifica",
+    "pt-PT": "Em análise"
+  },
+  "Autorizado": {
+    "en-US": "Authorized",
+    "it-IT": "Autorizzato",
+    "pt-PT": "Autorizado"
+  },
+  "aguardando captura": {
+    "en-US": "awaiting capture",
+    "it-IT": "in attesa di acquisizione",
+    "pt-PT": "aguardando captura"
+  },
+  "Em disputa": {
+    "en-US": "Disputed",
+    "it-IT": "In contestazione",
+    "pt-PT": "Em disputa"
+  },
+  "fale com o suporte": {
+    "en-US": "contact support",
+    "it-IT": "contatta l’assistenza",
+    "pt-PT": "contacte o apoio"
+  },
+  "Cancelado": {
+    "en-US": "Canceled",
+    "it-IT": "Annullato",
+    "pt-PT": "Cancelado"
+  },
+  "Reembolsado": {
+    "en-US": "Refunded",
+    "it-IT": "Rimborsato",
+    "pt-PT": "Reembolsado"
+  },
+  "Estornado por contestação": {
+    "en-US": "Chargeback",
+    "it-IT": "Storno per contestazione",
+    "pt-PT": "Estornado por contestação"
+  },
+  "Link expirado": {
+    "en-US": "Link expired",
+    "it-IT": "Link scaduto",
+    "pt-PT": "Ligação expirada"
+  },
+  "Falha ao abrir pagamento": {
+    "en-US": "Could not open checkout",
+    "it-IT": "Impossibile aprire il pagamento",
+    "pt-PT": "Falha ao abrir pagamento"
+  },
+  "Preparando pagamento": {
+    "en-US": "Preparing payment",
+    "it-IT": "Preparazione pagamento",
+    "pt-PT": "A preparar o pagamento"
+  },
+  "Confirmação indisponível": {
+    "en-US": "Confirmation unavailable",
+    "it-IT": "Conferma non disponibile",
+    "pt-PT": "Confirmação indisponível"
+  },
+  "confira o pedido antes de pagar": {
+    "en-US": "check the order before paying",
+    "it-IT": "controlla l’ordine prima di pagare",
+    "pt-PT": "confira o pedido antes de pagar"
+  },
+  "Pago": {
+    "en-US": "Paid",
+    "it-IT": "Pagato",
+    "pt-PT": "Pago"
+  },
+  "aguardando registro": {
+    "en-US": "awaiting registration",
+    "it-IT": "in attesa di registrazione",
+    "pt-PT": "a aguardar registo"
+  },
+  "Registro em andamento": {
+    "en-US": "Registration in progress",
+    "it-IT": "Registrazione in corso",
+    "pt-PT": "Registo em curso"
+  },
+  "Registro pendente": {
+    "en-US": "Registration pending",
+    "it-IT": "Registrazione in attesa",
+    "pt-PT": "Registo pendente"
+  },
+  "Reembolso solicitado": {
+    "en-US": "Refund requested",
+    "it-IT": "Rimborso richiesto",
+    "pt-PT": "Reembolso solicitado"
+  },
+  "Conferência necessária": {
+    "en-US": "Review required",
+    "it-IT": "Verifica necessaria",
+    "pt-PT": "Verificação necessária"
+  },
+  "Pagamento não iniciado": {
+    "en-US": "Payment not started",
+    "it-IT": "Pagamento non avviato",
+    "pt-PT": "Pagamento não iniciado"
+  },
+  "Em conferência": {
+    "en-US": "Being checked",
+    "it-IT": "In verifica",
+    "pt-PT": "Em conferência"
+  },
+  "Última tentativa": {
+    "en-US": "Last attempt",
+    "it-IT": "Ultimo tentativo",
+    "pt-PT": "Última tentativa"
+  },
+  "Verifique a validade com o suporte": {
+    "en-US": "Check the expiration date with support",
+    "it-IT": "Contatta l’assistenza per la scadenza",
+    "pt-PT": "Verifique a validade com o suporte"
+  },
+  "Renovação próxima": {
+    "en-US": "Renewal due soon",
+    "it-IT": "Rinnovo imminente",
+    "pt-PT": "Renovação próxima"
+  },
+  "solicite atendimento": {
+    "en-US": "contact support",
+    "it-IT": "contatta l’assistenza",
+    "pt-PT": "solicite atendimento"
+  },
+  "Possível cobrança duplicada. Há uma única licença. Fale com o suporte.": {
+    "en-US": "Possible duplicate charge for one license. Contact support.",
+    "it-IT": "Possibile doppio addebito per una sola licenza. Contatta l’assistenza.",
+    "pt-PT": "Possível cobrança duplicada. Há uma única licença. Fale com o suporte."
+  },
+  "Possível cobrança duplicada. Confira Meus pedidos e fale com o suporte.": {
+    "en-US": "Possible duplicate charge. Check My orders and contact support.",
+    "it-IT": "Possibile doppio addebito. Verifica I miei ordini e contatta l’assistenza.",
+    "pt-PT": "Possível cobrança duplicada. Confira Meus pedidos e fale com o suporte."
+  },
+  "Você ainda não fez pedidos. Consulte as skills na Biblioteca ou pesquise um domínio.": {
+    "en-US": "No orders yet. Browse skills in your library or search for a domain.",
+    "it-IT": "Nessun ordine. Consulta la libreria o cerca un dominio.",
+    "pt-PT": "Você ainda não fez pedidos. Consulte as skills na Biblioteca ou pesquise um domínio."
+  },
+  "Você ainda não comprou uma edição completa. As versões gratuitas já estão disponíveis.": {
+    "en-US": "You have not purchased a full edition yet. Free editions are available.",
+    "it-IT": "Non hai ancora acquistato un’edizione completa. Le versioni gratuite sono disponibili.",
+    "pt-PT": "Você ainda não comprou uma edição completa. As versões gratuitas já estão disponíveis."
+  },
+  "Comprada": {
+    "en-US": "Purchased",
+    "it-IT": "Acquistata",
+    "pt-PT": "Comprada"
+  },
+  "Tentar novamente": {
+    "en-US": "Try again",
+    "it-IT": "Riprova",
+    "pt-PT": "Tentar novamente"
+  },
   "Modelos": {
     "en-US": "Templates",
     "it-IT": "Modelli",

@@ -123,3 +123,35 @@ html:has(#skill-demo[open]){overflow:hidden}
  #skills-ia .catalog-tools{gap:8px}
  #edition{width:100%}
 }
+
+#skills-ia #toggle-filters{display:none}
+#skills-ia .skill-copy:has(.skill-pricing) p:not(.compare p){margin-bottom:14px}
+#skills-ia .skill-pricing{margin-top:0;gap:6px 14px;font-size:1rem}
+#skills-ia .skill-pricing b span{font-size:1.16rem;font-weight:750;color:var(--text)}
+#skills-ia .skill-pricing+.skill-footer{margin:16px 0 4px}
+#skills-ia .skill-copy .purchase-note{font:400 .88rem/1.45 var(--font);text-transform:none;letter-spacing:0;color:var(--muted);margin-top:auto}
+#skills-ia .compare{margin-bottom:6px}
+#skills-ia .sample{padding:18px}
+.field-error:not(:empty){display:block;margin-top:6px;color:var(--text);font-weight:600;line-height:1.4}
+.demo-fields input[aria-invalid=true]{border:2px solid #ce6159}
+@media(max-width:780px){
+ .studio #conteudo #skills-ia{padding-top:28px}
+ #skills-ia .eyebrow{display:none}
+ #skills-ia .catalog-lead{font-size:1rem;margin:8px 0 16px}
+ #skills-ia .catalog-tools{flex-direction:row;align-items:center}
+ #skills-ia .catalog-search{flex:1;min-width:0;padding-inline:10px}
+ #skills-ia .catalog-search svg{flex:none}
+ #skills-ia #toggle-filters{display:inline-flex;padding-inline:12px}
+ #toggle-filters[aria-expanded=false]~:is(#edition,#categories){display:none}
+ #skills-ia .catalog-summary{margin:2px 0;flex-wrap:wrap}
+ #skills-ia .skill-copy:has(.skill-pricing){padding:16px}
+ #skills-ia .skill-copy:has(.skill-pricing) .skill-footer{gap:8px;margin-top:12px}
+ #skills-ia .skill-copy:has(.skill-pricing) .skill-footer>*{padding-inline:10px}
+}
+
+@media(min-width:781px){
+ .studio #conteudo #skills-ia{padding-top:44px}
+ #skills-ia .catalog-tools{justify-content:flex-start}
+ #skills-ia #categories{gap:6px}
+ #skills-ia #categories button{padding-inline:12px}
+}

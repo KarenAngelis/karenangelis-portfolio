@@ -40,8 +40,17 @@ function element(tag, text, className) {
   const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node;
 }
 function busy(form, value) { form.querySelectorAll('button').forEach(button => { button.disabled = value; }); }
+function showDomainContext(){
+  const context=$('#auth-context');
+  context.replaceChildren();
+  if(!requested)return;
+  context.append(element('strong',requested),element('span',state.selected && state.config.sales_ready
+    ? 'Depois de entrar, preencha os dados do titular.'
+    : 'Depois de entrar, salve a solicitação. Isso não reserva o domínio nem gera cobrança.'));
+}
 function openAccount() {
   if (state.user) { $('#my-domains').scrollIntoView({behavior:'smooth'}); return; }
+  showDomainContext();
   if (!$('#auth-dialog').open) $('#auth-dialog').showModal();
   googleSetup();
 }
@@ -147,7 +156,7 @@ function chooseDomain(item,resuming=false) {
   destination.querySelector('input, #assisted a')?.focus({preventScroll:true});
 }
 function askLogin(item) {
-  $('#auth-context').textContent = item ? 'Entre ou crie uma conta para continuar com ' + item.domain + '.' : '';
+  requested=item?.domain||'';
   openAccount();
 }
 function resultRow(item) {
@@ -693,6 +702,7 @@ async function loadStore(verifyToken) {
         if(item) chooseDomain(item,true);
         else if(results.querySelector('.request-help')) requested=name;
         if(state.user) resumePurchase();
+        else if($('#auth-dialog').open)showDomainContext();
       }
     }
     if (!verifyToken && !state.resetToken && (wanted || location.hash==='#my-domains')) {

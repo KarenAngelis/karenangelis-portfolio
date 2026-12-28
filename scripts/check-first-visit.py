@@ -38,6 +38,9 @@ def check(browser, w):
                                   has_touch=w < 500, reduced_motion="reduce", service_workers="block")
     context.route("**/*", serve)
     p = context.new_page()
+    previews = set()
+    p.on("request", lambda request: previews.add(urlsplit(request.url).path)
+         if urlsplit(request.url).path.endswith(("cabana.webp", "sola.webp", "pulso.webp")) else None)
     errors = []
     p.on("pageerror", lambda exc: errors.append(str(exc)))
     p.set_default_timeout(12000)
@@ -53,6 +56,7 @@ def check(browser, w):
     p.goto(BASE+"/")
     expect(p.locator(".catalog-tools")).to_be_visible()
     width()
+    assert p.locator("#toggle-filters").is_visible()==(w<=780)
     print(w, "nav",p.locator("header.nav").bounding_box()["height"],flush=True)
     if w not in (320,390,1366):
         language("it-IT")
@@ -66,9 +70,23 @@ def check(browser, w):
     summary=p.locator("#catalog-result")
     cards=p.locator(".catalog-grid article:visible")
     assert [cards.nth(i).get_attribute("data-example") for i in range(2)]==["orcamento","edital"]
+    expect(cards.first.locator(".skill-footer button")).to_be_in_viewport()
+    print(w,"first action",cards.first.locator(".skill-footer button").bounding_box(),flush=True)
+    assert not previews, previews
+    if "--shots" in sys.argv:
+        p.screenshot(path=f".artifacts/sale-catalog-{w}.jpg")
+    for term in ("paga","comprar","premium"):
+        q.fill(term)
+        expect(cards).to_have_count(2)
+    q.fill("semresultados")
+    p.click("#show-upgrades")
+    expect(cards).to_have_count(2)
+    p.click("#catalog-clear")
     for term in ("gratis","grátis","gratuita","gratuito"):
         q.fill(term)
         expect(summary).to_contain_text("16 skills")
+    if w<=780:
+        p.click("#toggle-filters")
     p.select_option("#edition","free")
     expect(summary).to_contain_text("14 skills")
     p.select_option("#edition","plus")
@@ -80,6 +98,22 @@ def check(browser, w):
         expect(card.locator(".compare p").last).to_be_visible()
         card.locator(".skill-footer button").click()
         expect(p.locator("#skill-demo")).to_be_visible()
+        if i==0:
+            price=p.locator("#orcamento [name=price]")
+            for value,total in [("1.250,00","2.500,00"),("R$ 350,00","700,00"),("350.50","701,00"),
+                                ("1.000","2.000,00"),("0,01","0,02")]:
+                price.fill(value)
+                expect(p.locator("#demo-total")).to_contain_text(total)
+            for value in ("-25","1,234","0","5,1234","1.5.2","1.000.000,00"):
+                price.fill(value)
+                expect(p.locator("#price-error")).not_to_be_empty()
+                expect(p.locator("#demo-total")).to_be_empty()
+            price.fill("R$ 1.250,00")
+            p.fill("#orcamento [name=quantity]","100")
+            expect(p.locator("#quantity-error")).not_to_be_empty()
+            expect(p.locator("#price-error")).to_be_empty()
+            p.fill("#orcamento [name=quantity]","2")
+            expect(p.locator("#demo-total")).to_contain_text("2.500,00")
         width()
         p.keyboard.press("Escape")
     p.click("#catalog-clear")
@@ -145,6 +179,24 @@ def check(browser, w):
     expect(p.locator("#results")).to_contain_text("Richiedi un dominio")
     language("pt-BR")
     expect(p.locator("#results")).to_contain_text("Solicitar registro")
+    p.click("#results .request-help button")
+    expect(p.locator("#auth-context")).to_contain_text("meunegocio.com.br")
+    expect(p.locator("#auth-context")).to_contain_text("não reserva")
+    if "--shots" in sys.argv:
+        p.screenshot(path=f".artifacts/sale-domain-{w}.jpg")
+    p.keyboard.press("Escape")
+    p.goto(BASE+"/empresas/")
+    p.click(".package-link")
+    quote=p.locator('#oferta a[href*="wa.me"]')
+    expect(quote).to_be_in_viewport()
+    assert "Site%20Essencial" in quote.get_attribute("href")
+    width()
+    if "--shots" in sys.argv:
+        p.screenshot(path=f".artifacts/sale-site-{w}.jpg")
+    p.goto(BASE+"/")
+    p.fill("#skills-ia input[type=search]", "cabana")
+    p.click('[data-example=arquitetura-editorial] .skill-footer button')
+    expect(p.locator("#arquitetura-editorial img")).to_have_attribute("src","/demos/aura/cabana.webp")
     assert not errors,errors
     print(w,"OK",flush=True)
     context.close()

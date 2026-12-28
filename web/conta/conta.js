@@ -155,7 +155,11 @@ async function signedIn(user) {
   $('#session').after(status);
   status.textContent = '';
   for (const card of cards) {
-    card.lastElementChild.append(downloads(card, false),node('output',''));
+    const free=node('details','');
+    free.className='free-download';
+    free.append(node('summary',card.hasAttribute('data-free')?'Baixar skill grátis':'Baixar Essencial grátis'),
+      downloads(card,false));
+    card.lastElementChild.append(free,node('output',''));
   }
   try {
     const payment = query.get('payment_id') || query.get('collection_id');
@@ -183,7 +187,11 @@ async function signedIn(user) {
       if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
     }
     display();
-    if(status.textContent && Object.values(catalog).some(p=>p.orders?.some(o=>o.id===query.get('pedido')))){
+    const returned=cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===query.get('pedido')));
+    if(returned && query.has('pedido')){
+      const product=catalog[returned.dataset.slug];
+      const order=product.orders.find(o=>o.id===query.get('pedido'));
+      if(!uncertain) showPaymentResult(returned,product,order);
       const receipt=node('button','Ver pedido');
       receipt.onclick=()=>{
         switchTo('orders');
@@ -205,6 +213,49 @@ async function signedIn(user) {
     $('#intro').append(node('button','Recarregar'));
     $('#intro button').onclick=()=>location.reload();
   }
+}
+
+// Use the server's order and entitlement, never a status supplied in the return URL.
+function showPaymentResult(card,product,order){
+  const box=card.querySelector('.offer');
+  const refresh=box.querySelector('.recheck');
+  const checkout=box.querySelector('.primary');
+  const actions=node('div','');
+  actions.className='payment-actions';
+  const shortcut=(text,target)=>{
+    if(!target)return;
+    const button=node('button',text);
+    button.onclick=()=>{
+      if(view!=='all'||card.hidden) switchTo('all');
+      target.scrollIntoView({block:'center'});
+      target.focus({preventScroll:true});
+    };
+    actions.append(button);
+  };
+  let message=label(order.status);
+  if(order.status==='approved' && product.owned){
+    message='Pagamento aprovado. Sua versão completa está disponível.';
+  }else if(product.pending || product.needsCheck){
+    message=label(product.state)+' · Aguarde a confirmação. Não pague novamente.';
+  }else if(order.status==='open'){
+    message='Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.';
+    if(product.started) shortcut('Retomar pagamento',checkout);
+  }else if(['rejected','cancelled','failed','expired'].includes(order.status) && checkout){
+    message=label(order.status)+' · Confira os dados e tente novamente no Mercado Pago.';
+    shortcut('Tentar novamente',checkout);
+  }
+  if(refresh){
+    const check=node('button','Conferir pagamento');
+    check.onclick=()=>{
+      if(refresh.disabled)return;
+      if(card.hidden || view!=='all')switchTo('all');
+      refresh.scrollIntoView({block:'center'});
+      refresh.click();
+    };
+    actions.append(check);
+  }
+  status.replaceChildren(node('strong',card.querySelector('h2').textContent),node('p',message));
+  if(actions.childElementCount)status.append(actions);
 }
 
 function downloads(card, paid) {
@@ -238,7 +289,7 @@ function renderOffer(card, product) {
   if (product.owned) box.append(downloads(card, true));
   else if (waiting || product.pending || product.needsCheck || !product.available) {
     const note = document.createElement('p');
-    note.textContent = waiting ? 'Confirme o pagamento no aviso acima.' : product.needsCheck ? 'Confira o pedido anterior antes de comprar de novo.' : product.pending ? label(product.state) : 'Compra temporariamente indisponível.';
+    note.textContent = waiting ? 'Confirme o pagamento no aviso acima.' : product.needsCheck ? 'Confira o pedido anterior antes de comprar de novo.' : product.pending ? label(product.state)+' · Aguarde a confirmação. Não pague novamente.' : 'Compra temporariamente indisponível.';
     box.append(note);
   } else {
     const price = (product.price / 100).toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
@@ -246,7 +297,9 @@ function renderOffer(card, product) {
     terms.textContent = price + ' · Compra única. Baixe o ZIP e o TXT aqui após a aprovação. Não inclui assinatura de IA.';
     const button = document.createElement('button');
     button.className = 'primary';
-    button.textContent = product.started ? 'Retomar no Mercado Pago · '+price : 'Comprar por '+price+' · Mercado Pago';
+    const retry=product.orders?.some(o=>['cancelled','failed','rejected','expired'].includes(o.status));
+    button.textContent=product.started?'Retomar no Mercado Pago · '+price
+      :retry?'Tentar novamente · '+price+' · Mercado Pago':'Comprar Completa por '+price+' · Mercado Pago';
     button.setAttribute('aria-label', button.textContent + ' · ' + title);
     button.onclick = () => busy(button, async () => {
       const {url} = await api('library/' + slug + '/buy', {});
@@ -269,9 +322,10 @@ function renderOffer(card, product) {
     });
     box.append(refresh);
   }
-  if (product.state && !product.owned && !product.pending) box.prepend(node('p',label(product.state)));
+  if (product.state && !product.owned && !product.pending)
+    box.prepend(node('p',product.started?'Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.':label(product.state)));
   const content=card.lastElementChild;
-  content.insertBefore(box,content.querySelector('.actions'));
+  content.insertBefore(box,content.querySelector('.free-download'));
   if(product.owned) card.querySelector('small').textContent='Comprada · Completa';
   if(product.state==='in_mediation') box.append(help(product.orders.find(o=>o.status==='in_mediation').id));
 }

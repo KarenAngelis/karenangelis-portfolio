@@ -25,6 +25,7 @@ SLUG = "orcamento-inteligente"
 
 class Checkout(Payments):
     body = None
+    result = "approved"
 
     def call(self, method, path, body=None, key=None):
         assert (method,path) == ("POST","/checkout/preferences")
@@ -33,7 +34,7 @@ class Checkout(Payments):
 
     def payment(self, payment_id):
         assert payment_id == "12345"
-        return dict(id=12345,status="approved",currency_id="BRL",collector_id=42,live_mode=True,
+        return dict(id=12345,status=self.result,currency_id="BRL",collector_id=42,live_mode=True,
                     transaction_amount=self.body["items"][0]["unit_price"],
                     external_reference=self.body["external_reference"],metadata=self.body["metadata"])
 
@@ -41,13 +42,14 @@ class Checkout(Payments):
         return payment_id == "12345"
 
 
-def visit(browser, width, flow, tmp, mail):
+def visit(browser, width, flow, tmp, mail, scenario="approved"):
     domain="primeiravisita.com.br" if flow=="br" else "primeiravisita.com"
     settings=main.Settings(db=str(tmp/"db"), origin=BASE, enabled=flow=="automatic",live=True,
         reseller_id="test",reseller_key="test",mp_token="test",mp_secret="test",mp_collector="42",
         google_id="",smtp_host="test",smtp_user="test",smtp_password="test",mail_from="test@example.org",
         nameservers=["ns1.example.org","ns2.example.org"],prices={"com":{"register":7500,"renew":8500}})
     registrar, payments = FakeRegistrar(), Checkout(settings)
+    if scenario in ("pending","rejected"): payments.result=scenario
     app=main.create_app(settings,registrar=registrar,payments=payments,worker=False)
     app.mount("/",StaticFiles(directory=ROOT/"web",html=True))
     store=app.state.store
@@ -106,6 +108,12 @@ def visit(browser, width, flow, tmp, mail):
         credentials()
         page.click("#submit" if flow=="skill" else form+" [value=login]")
         if flow=="skill":
+            expect(page.locator(".selected .offer .primary")).to_be_visible()
+            free=page.locator(".selected .free-download")
+            expect(free.locator("button")).to_have_count(2)
+            expect(free.locator("button").first).to_be_hidden()
+            free.locator("summary").click()
+            expect(free.locator("button").first).to_be_visible()
             page.click(".selected .offer .primary")
         else:
             expect(page.locator("#my-domains")).to_be_visible()
@@ -170,11 +178,44 @@ def visit(browser, width, flow, tmp, mail):
                 for _ in range(2):
                     process_order(store,registrar,payments,store.one("SELECT * FROM orders WHERE id=?",(order,)))
                 assert registrar.register_calls==1
+            if scenario=="abandoned":
+                back=payments.body["back_urls"]["failure"]
             page.goto(back)
+            if scenario!="approved":
+                expected={"pending":"Não pague novamente","rejected":"Tentar novamente",
+                          "abandoned":"Pagamento ainda não confirmado"}[scenario]
+                expect(page.locator("#status")).to_contain_text(expected)
+                expect(page.locator("#purchased strong")).to_have_text("0")
+                expect(page.locator(".selected .offer .actions")).to_have_count(0)
+                if scenario=="pending":
+                    expect(page.locator(".selected .offer .primary")).to_have_count(0)
+                    expect(page.locator("#status .payment-actions")).to_contain_text("Conferir pagamento")
+                else:
+                    page.locator("#status .payment-actions button").first.click()
+                    expect(page.locator(".selected .offer .primary")).to_be_focused()
+                assert not errors,errors
+                ctx.close()
+                print(width,scenario,"OK",flush=True)
+                return
             if flow=="skill":
                 expect(page.locator("#purchased strong")).to_have_text("1")
                 page.click("#status button")
                 expect(page.locator("#records")).to_contain_text(order)
+                for code, approved, action in [
+                    ("en-US","Payment approved","Download full edition"),
+                    ("it-IT","Pagamento approvato","Scarica versione completa"),
+                    ("pt-PT","Pagamento aprovado","Descarregar versão completa"),
+                    ("pt-BR","Pagamento aprovado","Baixar versão completa")]:
+                    if width<=1100:
+                        page.select_option(".language-short select",code)
+                    else:
+                        page.click(f'[data-locale="{code}"]')
+                    expect(page.locator("#records small")).to_have_text(approved)
+                    expect(page.locator("#records button")).to_have_text(action)
+                    if code=="en-US":
+                        expect(page.locator("#records")).to_contain_text("Payment 12345")
+                        expect(page.locator("#records")).to_contain_text("Order "+order)
+                        expect(page.locator("#records a")).to_have_text("Contact support")
                 page.click("#records button")
                 with page.expect_download() as download:
                     page.locator(".selected .offer button").first.click()
@@ -199,12 +240,15 @@ if __name__=="__main__":
     with sync_playwright() as pw:
         browser=pw.chromium.launch(channel="chrome")
         for width in (1366,390,320):
-            for flow in ("skill","assisted","automatic","br"):
+            scenarios=[(flow,"approved") for flow in ("skill","assisted","automatic","br")]
+            if width!=320:
+                scenarios.extend(("skill",state) for state in ("pending","rejected","abandoned"))
+            for flow,scenario in scenarios:
                 with tempfile.TemporaryDirectory() as folder, patch("main.send_account_mail") as mail:
                     tmp=Path(folder)
                     library.ROOT=tmp
                     (tmp/SLUG).mkdir()
                     (tmp/SLUG/"SKILL.md").write_text("---\nname: "+SLUG+"\n---\nFree")
                     (tmp/SLUG/"completa.md").write_text("Premium")
-                    visit(browser,width,flow,tmp,mail)
+                    visit(browser,width,flow,tmp,mail,scenario)
         browser.close()
