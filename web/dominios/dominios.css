@@ -82,3 +82,8 @@
 .order-card.returned{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
 
 #auth-context strong{display:block;overflow-wrap:anywhere;margin-bottom:6px;color:var(--lime)}
+
+#auth-status strong{display:block;margin-bottom:6px}
+.request-help>p{flex-basis:100%}
+.request-help>button.lime{flex-basis:100%}
+.request-help>.button{margin:0}

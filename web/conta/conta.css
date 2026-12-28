@@ -103,3 +103,10 @@ select{background:var(--panel);color:var(--text);padding:12px;border:1px solid v
 #status .payment-actions{display:inline-flex;flex-wrap:wrap;gap:8px;margin:0 6px 8px 0}
 #status .payment-actions button:first-child{color:var(--bg);background:var(--lime);font-weight:700}
 #status button{white-space:normal;overflow-wrap:anywhere}
+
+#status .actions{margin:12px 0;max-width:440px}
+#status .receipt{margin-top:4px}
+#records .actions{margin-top:14px}
+#records .actions button{margin:0}
+#access #status:not(:empty){margin-bottom:18px}
+.cards article,#records article,#empty{scroll-margin-top:20px}

@@ -9108,5 +9108,25 @@
     "en-US": "Interactive example",
     "it-IT": "Esempio interattivo",
     "pt-PT": "Exemplo interativo"
+  },
+  "Confira seu e-mail": {
+    "en-US": "Check your email",
+    "it-IT": "Controlla la tua e-mail",
+    "pt-PT": "Verifique o seu e-mail"
+  },
+  "Salvar e continuar no WhatsApp": {
+    "en-US": "Save and continue on WhatsApp",
+    "it-IT": "Salva e continua su WhatsApp",
+    "pt-PT": "Guardar e continuar no WhatsApp"
+  },
+  "Continuar no WhatsApp": {
+    "en-US": "Continue on WhatsApp",
+    "it-IT": "Continua su WhatsApp",
+    "pt-PT": "Continuar no WhatsApp"
+  },
+  "A consulta pelo WhatsApp não salva o pedido. Salvar não reserva o domínio nem gera cobrança.": {
+    "en-US": "A WhatsApp enquiry does not save your request. Saving does not reserve the domain or incur a charge.",
+    "it-IT": "La richiesta su WhatsApp non viene salvata. Salvare non prenota il dominio e non comporta addebiti.",
+    "pt-PT": "A consulta pelo WhatsApp não guarda o pedido. Guardar não reserva o domínio nem implica pagamento."
   }
 }

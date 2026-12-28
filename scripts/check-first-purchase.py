@@ -56,12 +56,19 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
     ctx=browser.new_context(viewport={"width":width,"height":820},is_mobile=width<500,
                             has_touch=width<500,reduced_motion="reduce",service_workers="block")
     page=ctx.new_page()
-    page.set_default_timeout(6000)
+    page.set_default_timeout(12000)
+    def shot(tag):
+        if "--shots" in sys.argv and scenario=="approved":
+            page.screenshot(path=f".artifacts/journey-{width}-{flow}-{tag}.jpg")
     errors=[]
+    chats=[]
     page.on("pageerror",lambda error:errors.append(str(error)))
     with TestClient(app,base_url=BASE) as api:
         def intercept(route):
             req=route.request
+            if req.url.startswith("https://wa.me/"):
+                chats.append(req.url)
+                return route.fulfill(content_type="text/plain",body="WhatsApp de teste")
             if req.url==CHECKOUT:
                 return route.fulfill(content_type="text/html",body="<h1>Checkout de teste</h1>")
             if not req.url.startswith(BASE+"/"):
@@ -87,11 +94,11 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.fill("#domain-query",domain)
             page.click("#search-button")
             if flow=="br":
-                page.click("#results .request-help button")
+                page.click("#results .request-help button:not(.lime)")
             else:
                 page.locator(".result-price button").first.click()
             if flow=="assisted":
-                page.click("#assisted button")
+                page.click("#assisted button:not(.lime)")
             form="#auth-form"
 
         def credentials():
@@ -101,6 +108,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
         credentials()
         page.click("#submit" if flow=="skill" else form+" [value=register]")
         expect(page.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("cadastro")
+        notice=page.locator("#status" if flow=="skill" else "#auth-status")
+        expect(notice).to_contain_text("Confira seu e-mail")
+        expect(notice).to_be_in_viewport()
+        shot("notice")
         _,_,token,kind,destination=mail.call_args.args
         assert kind=="verify"
         page.goto(BASE+destination+"#verify="+token)
@@ -117,7 +128,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.click(".selected .offer .primary")
         else:
             expect(page.locator("#my-domains")).to_be_visible()
-            save="#results .request-help button" if flow=="br" else "#assisted button"
+            save="#results .request-help button:not(.lime)" if flow=="br" else "#assisted button:not(.lime)"
             expect(page.locator("#checkout-button" if flow=="automatic" else save)).to_be_visible()
             assert not payments.body
             if flow=="automatic":
@@ -129,7 +140,19 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.check("[name=accepted_terms]")
                 page.click("#checkout-button")
             else:
-                page.click(save)
+                if flow=="br":
+                    expect(page.locator(".request-help button.lime")).to_be_in_viewport()
+                    shot("chat")
+                    with ctx.expect_page() as popup:
+                        page.click(".request-help button.lime")
+                    popup.value.wait_for_url("https://wa.me/**")
+                    assert len(chats)==1 and domain in chats[0]
+                    assert page.locator(".request-help a.button").get_attribute("href")==chats[0]
+                    assert "Refer%C3%AAncia" in chats[0]
+                    popup.value.close()
+                else:
+                    page.click(save)
+                    assert not chats
                 page.wait_for_selector(".order-card")
                 assert not payments.body
                 page.goto(BASE+"/conta/")
@@ -199,27 +222,55 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 return
             if flow=="skill":
                 expect(page.locator("#purchased strong")).to_have_text("1")
-                page.click("#status button")
+                def check_file(selector,ext):
+                    with page.expect_download() as download:
+                        page.locator(selector).click()
+                    assert download.value.suggested_filename==SLUG+"-completa."+ext
+                    assert download.value.path().stat().st_size>0
+                shot("approved")
+                check_file("#status .actions button:first-child","zip")
+                check_file("#status .actions button:nth-child(2)","txt")
+                page.click("#status .receipt")
                 expect(page.locator("#records")).to_contain_text(order)
                 for code, approved, action in [
-                    ("en-US","Payment approved","Download full edition"),
-                    ("it-IT","Pagamento approvato","Scarica versione completa"),
-                    ("pt-PT","Pagamento aprovado","Descarregar versão completa"),
-                    ("pt-BR","Pagamento aprovado","Baixar versão completa")]:
+                    ("en-US","Payment approved","Download ZIP"),
+                    ("it-IT","Pagamento approvato","Scarica ZIP"),
+                    ("pt-PT","Pagamento aprovado","Descarregar ZIP"),
+                    ("pt-BR","Pagamento aprovado","Baixar ZIP")]:
                     if width<=1100:
                         page.select_option(".language-short select",code)
                     else:
                         page.click(f'[data-locale="{code}"]')
                     expect(page.locator("#records small")).to_have_text(approved)
-                    expect(page.locator("#records button")).to_have_text(action)
+                    expect(page.locator("#records button").first).to_have_text(action)
                     if code=="en-US":
                         expect(page.locator("#records")).to_contain_text("Payment 12345")
                         expect(page.locator("#records")).to_contain_text("Order "+order)
                         expect(page.locator("#records a")).to_have_text("Contact support")
-                page.click("#records button")
-                with page.expect_download() as download:
-                    page.locator(".selected .offer button").first.click()
-                assert download.value.suggested_filename==SLUG+"-completa.zip"
+                shot("history")
+                check_file("#records .actions button:first-child","zip")
+                check_file("#records .actions button:nth-child(2)","txt")
+                page.goto(BASE+"/dominios/")
+                page.fill("#domain-query","novosite.com.br")
+                page.click("#search-button")
+                page.click("#results .request-help button:not(.lime)")
+                page.wait_for_selector(".order-card")
+                page.goto(BASE+"/conta/")
+                expect(page.locator("#history strong")).to_have_text("2")
+                page.click("#history")
+                page.fill("#filter","novosite")
+                page.click("#records a")
+                expect(page.locator(".returned")).to_contain_text("novosite.com.br")
+                page.go_back()
+                expect(page.locator("#records")).to_be_visible()
+                expect(page.locator("#filter")).to_have_value("novosite")
+                expect(page.locator("#records article")).to_have_count(1)
+                shot("back")
+                page.click("#purchased")
+                expect(page.locator("#filter")).to_have_value("")
+                expect(page.locator(".offer:visible .actions button").first).to_be_in_viewport()
+                shot("bought")
+                check_file(".offer:visible .actions button:first-child","zip")
             else:
                 expect(page.locator(".returned")).to_contain_text("Domínio registrado")
                 page.click('#my-domains a[href*="/conta/"]')

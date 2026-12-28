@@ -75,6 +75,10 @@ def check(browser, w):
     assert not previews, previews
     if "--shots" in sys.argv:
         p.screenshot(path=f".artifacts/sale-catalog-{w}.jpg")
+    for term in ("orçamento","orçamentos","orcamentos"):
+        q.fill(term)
+        expect(cards).to_have_count(1)
+        expect(cards.first).to_have_attribute("data-example","orcamento")
     for term in ("paga","comprar","premium"):
         q.fill(term)
         expect(cards).to_have_count(2)
@@ -179,7 +183,10 @@ def check(browser, w):
     expect(p.locator("#results")).to_contain_text("Richiedi un dominio")
     language("pt-BR")
     expect(p.locator("#results")).to_contain_text("Solicitar registro")
-    p.click("#results .request-help button")
+    p.reload()
+    expect(p.locator("#domain-query")).to_have_value("meunegocio.com.br")
+    expect(p.locator("#results")).to_contain_text("meunegocio.com.br")
+    p.click("#results .request-help button:not(.lime)")
     expect(p.locator("#auth-context")).to_contain_text("meunegocio.com.br")
     expect(p.locator("#auth-context")).to_contain_text("não reserva")
     if "--shots" in sys.argv:
@@ -194,6 +201,16 @@ def check(browser, w):
     if "--shots" in sys.argv:
         p.screenshot(path=f".artifacts/sale-site-{w}.jpg")
     p.goto(BASE+"/")
+    p.fill("#skills-ia input[type=search]", "orçamentos")
+    p.click("[data-example=orcamento] .skill-footer button")
+    p.fill("#orcamento [name=price]", "1.250,00")
+    p.fill("#orcamento [name=quantity]", "4")
+    p.click("#demo-account")
+    expect(p.locator("#submit")).to_be_visible()
+    p.go_back()
+    expect(p.locator("#skill-demo")).to_be_visible()
+    expect(p.locator("#demo-total")).to_contain_text("5.000,00")
+    p.click("#demo-close")
     p.fill("#skills-ia input[type=search]", "cabana")
     p.click('[data-example=arquitetura-editorial] .skill-footer button')
     expect(p.locator("#arquitetura-editorial img")).to_have_attribute("src","/demos/aura/cabana.webp")

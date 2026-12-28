@@ -60,7 +60,7 @@ function filter() {
     const content=normalize([source,card.textContent,category,labels.get(category),card.dataset.terms,
       hasPaid?'paga pagas pago pagos comprar premium paid buy acquista pagamento':'',
       'gratis claude chatgpt codex'].join(' '));
-    return words.every(word => content.includes(word));
+    return words.every(word => content.includes(word) || (word.length>4 && word.endsWith('s') && content.includes(word.slice(0,-1))));
   });
   const size = pageSize();
   const count = Math.ceil(matches.length / size);
@@ -254,6 +254,7 @@ for (const card of cards) {
     panel.oninput = () => examples[key](panel);
   }
   function openExample() {
+    dialog.dataset.activeExample=key;
     for(const img of panel.querySelectorAll('img[data-preview]')){
       img.src=img.dataset.preview;
       delete img.dataset.preview;
@@ -297,6 +298,20 @@ for (const card of cards) {
     button.onclick = openExample;
   }
 }
+// Save only the ID on the originating entry, never the contents of an editable prompt.
+account.addEventListener('click',()=>{
+  if(dialog.open) {
+    try { history.replaceState({...history.state,example:dialog.dataset.activeExample},''); } catch {}
+  }
+});
+window.addEventListener('pageshow',()=>{
+  const key=history.state?.example;
+  if(!key)return;
+  history.replaceState({...history.state,example:null},'');
+  const card=cards.find(item=>item.dataset.example===key);
+  if(!dialog.open) card?.querySelector('.skill-footer button')?.click();
+  else if(Object.hasOwn(examples,key)) examples[key](document.getElementById(key));
+});
 dialog.addEventListener('close',()=>dialog.querySelectorAll('video').forEach(clip=>clip.pause()));
 find('#demo-close').onclick = () => dialog.close();
 dialog.addEventListener('click', event => {
