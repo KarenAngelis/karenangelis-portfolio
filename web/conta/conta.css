@@ -182,3 +182,9 @@ main:has(#session:not([hidden])){margin-top:16px}
 
 .actions .format-guide{flex-basis:100%;margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
 #domain-info button{margin:6px 0}
+
+.order-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}
+#records .order-tools button{margin:0}
+.order-tools output:empty{display:none}
+.order-tools output{color:var(--lime);max-width:100%}
+#records .payment-time{font-size:.88rem;color:var(--muted)}

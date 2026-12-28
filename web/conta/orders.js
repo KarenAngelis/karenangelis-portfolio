@@ -26,7 +26,7 @@ export function matchesOrder(row,words){
     validity(row),...states,...payments.map(p=>p.payment_id)];
   if(row.amount){
     const amount=(row.amount/100).toFixed(2);
-    text.push(brl(row.amount),amount,amount.replace('.',','));
+    text.push(brl(row.amount),amount,amount.replace('.',','),'R$'+amount.replace('.',','),'R$'+amount);
   }
   if(row.payment_id || payments.length)text.push('pagamento payment');
   const content=normalize(text.flatMap(value=>value?[String(value),t(String(value))]:[]).join(' '));

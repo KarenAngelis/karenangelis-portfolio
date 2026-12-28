@@ -1,4 +1,4 @@
-import {label,validity,date} from '/conta/states.js';
+import {label,validity,date,domainName} from '/conta/states.js';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
 let requested='', focusedOrder=false, googleTimer;
@@ -44,7 +44,7 @@ function showDomainContext(){
   const context=$('#auth-context');
   context.replaceChildren();
   if(!requested)return;
-  context.append(element('strong',requested),element('span',state.selected && state.config.sales_ready
+  context.append(domainName('strong',requested),element('span',state.selected && state.config.sales_ready
     ? 'Depois de entrar, preencha os dados do titular.'
     : 'Depois de entrar, salve a solicitação. Isso não reserva o domínio nem gera cobrança.'));
 }
@@ -200,7 +200,7 @@ function resultRow(item) {
   const selected = state.selected === item;
   const row = element('article', '', 'result-row' + (selected ? ' selected' : ''));
   const identity = element('div');
-  identity.append(element('strong',item.domain,'result-name'));
+  identity.append(domainName('strong',item.domain,'result-name'));
   const labels = {special:'Requer consulta especial',regthroughus:'Já registrado',regthroughothers:'Já registrado',unavailable:'Indisponível'};
   const expired = item.available && item.quote_expires*1000 <= Date.now();
   const label = item.available ? (expired?'Consulta vencida':'Disponível nesta consulta') : (labels[item.status] || 'Disponibilidade não confirmada');
@@ -345,7 +345,7 @@ async function search(raw) {
     if(suffix==='com.br'){
       query.value=term;
       results.append(element('h2','Solicitar registro de domínio brasileiro'),
-        element('p',term,'chosen-domain'),
+        domainName('p',term,'chosen-domain'),
         element('p','A disponibilidade e o preço são confirmados pelo WhatsApp. A consulta manual não reserva o domínio.','hint'),
         contact(term,'Consultar pelo WhatsApp'),
         action('Buscar outras extensões',()=>{query.value=label;search(label)}));
@@ -583,7 +583,7 @@ async function loadOrders() {
       const waiting=order.status==='awaiting_payment';
       const stateText=waiting && order.attempt ? (order.checkout_url?'Pedido aberto':'Pedido em conferência')
         : validity(order) || statuses[order.status] || label(order.status);
-      card.append(element('h3',order.domain),element('span',stateText,'order-state'));
+      card.append(domainName('h3',order.domain),element('span',stateText,'order-state'));
       if(order.id===wanted) card.classList.add('returned');
       const copyId=element('button','Copiar número','text-button');
       copyId.onclick=async()=>{try{await navigator.clipboard.writeText(order.id);copyId.textContent='Copiado';}

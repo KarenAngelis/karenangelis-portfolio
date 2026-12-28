@@ -58,6 +58,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
     store=app.state.store
     ctx=browser.new_context(viewport={"width":width,"height":820},is_mobile=width<500,
                             has_touch=width<500,reduced_motion="reduce",service_workers="block")
+    ctx.add_init_script("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})")
     page=ctx.new_page()
     page.set_default_timeout(18000)
     def shot(tag):
@@ -159,6 +160,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             else:
                 if flow=="br":
                     expect(page.locator(".request-help button.lime")).to_be_in_viewport()
+                    suffix=page.locator(".chosen-domain span").first
+                    expect(suffix).to_have_text(".com.br")
+                    assert suffix.evaluate("el=>el.getClientRects().length===1")
                     shot("chat")
                     with ctx.expect_page() as popup:
                         page.click(".request-help button.lime")
@@ -223,6 +227,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 assert registrar.register_calls==1
             if scenario=="abandoned":
                 back=payments.body["back_urls"]["failure"]
+            if flow=="skill" and scenario=="approved":
+                held=[]
+                page.route("**/api/domains/orders",lambda route:held.append(route))
             page.goto(back)
             if scenario!="approved":
                 expected={"pending":"Não pague novamente","rejected":"Tentar novamente",
@@ -237,11 +244,17 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(page.locator("#records article")).to_have_count(1)
                     if "--shots" in sys.argv:
                         page.screenshot(path=f".artifacts/journey-{width}-pending.jpg")
-                    expect(page.locator("#status .payment-actions")).to_contain_text("Conferir pagamento")
+                    expect(page.locator("#records .order-tools")).to_contain_text("Conferir pagamento")
+                    expect(page.locator("#records time")).to_be_visible()
                     with page.expect_navigation():
-                        page.click("#status .payment-actions button")
+                        page.click("#records .order-tools .primary")
                     expect(page.locator("#history")).to_have_attribute("aria-pressed","true")
                     expect(page.locator("#records article")).to_contain_text("Pagamento pendente")
+                    expect(page.locator("#records .payment-time")).to_contain_text("Última consulta")
+                    expect(page.locator("#records .order-tools .primary")).to_be_visible()
+                    if "--shots" in sys.argv:
+                        page.locator("#records article").scroll_into_view_if_needed()
+                        page.screenshot(path=f".artifacts/journey-{width}-checked.jpg")
                     expect(page.locator("#attention")).to_be_hidden()
                 else:
                     page.locator("#status .payment-actions button").first.click()
@@ -252,12 +265,27 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 return
             if flow=="skill":
                 expect(page.locator("#purchased strong")).to_have_text("1")
+                expect(page.locator(".selected .offer .actions")).to_be_visible()
+                assert held
+                shot("slow")
+                page.click("[data-view=domains]")
+                with page.expect_response(BASE+"/api/domains/orders"):
+                    for pending_route in held: intercept(pending_route)
+                page.unroute("**/api/domains/orders")
+                expect(page.locator("#domain-info a").first).to_be_visible()
+                expect(page.locator("[data-view=domains]")).to_have_attribute("aria-pressed","true")
+                page.click("#purchased")
                 def check_file(selector,ext):
                     with page.expect_download() as download:
                         page.locator(selector).click()
                     assert download.value.suggested_filename==SLUG+"-completa."+ext
                     assert download.value.path().stat().st_size>0
                 shot("approved")
+                page.click("[data-view=domains]")
+                expect(page.locator("#status")).to_be_hidden()
+                shot("context")
+                page.click("#purchased")
+                expect(page.locator("#status")).to_be_visible()
                 previous.bring_to_front()
                 expect(previous.locator("#purchased strong")).to_have_text("1")
                 expect(previous.locator(".offer:visible .actions button").first).to_be_visible()
@@ -291,6 +319,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                             expect(page.locator("#records article")).to_have_count(1)
                         shot("english")
                         page.fill("#filter","")
+                page.click("#records .order-tools button")
+                assert page.evaluate("window.copied")==order
+                expect(page.locator("#records output:visible")).to_contain_text("Código copiado")
                 shot("history")
                 check_file("#records .actions button:first-child","zip")
                 check_file("#records .actions button:nth-child(2)","txt")
@@ -312,10 +343,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 shot("zero")
                 page.click("#clear-orders")
                 expect(page.locator("#records article")).to_have_count(2)
-                for term in ("29,90","R$ 29,90","29.90","pago","orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
+                for term in ("R$29,90","29,90","R$ 29,90","29.90","pago","orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
                     page.fill("#filter",term)
                     expect(page.locator("#records article")).to_have_count(1)
                     expect(page.locator("#records")).to_contain_text(order)
+                page.fill("#filter","")
+                page.fill("#filter","R$29,90")
+                shot("price")
                 page.fill("#filter","")
                 page.select_option("#situation","requested")
                 expect(page.locator("#records article")).to_have_count(1)
@@ -323,6 +357,8 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.reload()
                 expect(page.locator("#situation")).to_have_value("requested")
                 expect(page.locator("#filter")).to_have_value("novosite")
+                page.click("#records .order-tools button")
+                assert page.evaluate("window.copied") in page.inner_text("#records")
                 page.click("#records a")
                 expect(page.locator(".returned")).to_contain_text("novosite.com.br")
                 page.go_back()

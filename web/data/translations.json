@@ -9303,5 +9303,25 @@
     "en-US": "Use ZIP to install in Claude or Codex. Use TXT to copy the instructions into another AI tool.",
     "it-IT": "Usa ZIP per installare su Claude o Codex. Usa TXT per copiare le istruzioni in un altro strumento di IA.",
     "pt-PT": "ZIP para instalar no Claude ou Codex. TXT para copiar as instruções e colar noutra IA."
+  },
+  "Copiar código do pedido": {
+    "en-US": "Copy order ID",
+    "it-IT": "Copia codice ordine",
+    "pt-PT": "Copiar código da encomenda"
+  },
+  "Código copiado": {
+    "en-US": "Order ID copied",
+    "it-IT": "Codice copiato",
+    "pt-PT": "Código copiado"
+  },
+  "Última atualização": {
+    "en-US": "Last updated",
+    "it-IT": "Ultimo aggiornamento",
+    "pt-PT": "Última atualização"
+  },
+  "Última consulta": {
+    "en-US": "Last checked",
+    "it-IT": "Ultima verifica",
+    "pt-PT": "Última consulta"
   }
 }

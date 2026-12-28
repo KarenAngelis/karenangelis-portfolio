@@ -22,3 +22,14 @@ export function node(tag,text) {
   el.textContent=text;
   return el;
 }
+
+export function domainName(tag,name,style){
+  const title=node(tag,name);
+  if(style)title.className=style;
+  if(name.endsWith('.com.br')){
+    const suffix=node('span','.com.br');
+    suffix.style.whiteSpace='nowrap';
+    title.replaceChildren(name.slice(0,-7),document.createElement('wbr'),suffix);
+  }
+  return title;
+}
