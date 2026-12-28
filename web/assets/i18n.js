@@ -18,6 +18,23 @@ export function t(source){
   if(locale==='pt-BR'||!source)return source;
   const text=source.trim(), direct=catalog[text]?.[locale];
   if(direct!==undefined&&direct!==text)return source.replace(text,direct);
+  const localized=(en,it,pt=text)=>locale==='en-US'?en:locale==='it-IT'?it:pt;
+  let m;
+  if((m=text.match(/^Consulta automática: (.+)\. Atendimento manual para \.com\.br\.$/)))
+    return localized('Automatic search: '+m[1]+'. Manual requests for .com.br.','Ricerca automatica: '+m[1]+'. Richiesta manuale per .com.br.');
+  if((m=text.match(/^Essencial grátis ou Completa por (.+)\. Entre ou crie sua conta para escolher\.$/)))
+    return localized('Essential is free or get the full edition for '+m[1]+'. Sign in or register to choose.','Essenziale gratis o completa a '+m[1]+'. Accedi o registrati per scegliere.','Essencial grátis ou Completa por '+m[1]+'. Inicie sessão ou crie uma conta para escolher.');
+  if((m=text.match(/^Comprar por (.+)$/)))return localized('Buy for '+m[1],'Acquista a '+m[1]);
+  if((m=text.match(/^Renovação de (.+)\/ano$/)))return localized('Renews at '+m[1]+'/year','Rinnovo a '+m[1]+'/anno');
+  if((m=text.match(/^Renovação pelo preço atual de (.+)\/ano\.$/)))return localized('Current renewal price: '+m[1]+'/year.','Prezzo di rinnovo attuale: '+m[1]+'/anno.');
+  if((m=text.match(/^(Escolher|Selecionado|Verificar de novo) ([a-z0-9.-]+)$/)))return t(m[1])+' '+m[2];
+  if((m=text.match(/^Verificando (.+)…$/)))return localized('Checking '+m[1]+'…','Verifica di '+m[1]+'…','A verificar '+m[1]+'…');
+  if((m=text.match(/^“Quanto fica instalar (\d+) aparelhos?\?([^”]*)”$/)))
+    return localized('“How much to install '+m[1]+(m[1]==1?' unit?':' units?')+(m[2]?' I also need cleaning.':'')+'”','“Quanto costa installare '+m[1]+' unità?'+(m[2]?' Mi serve anche la pulizia.':'')+'”');
+  if((m=text.match(/^Olá! A instalação de (\d+) aparelhos? fica em (.+?)\. (A limpeza|Posso)/)))
+    return localized('Hi! Installation of '+m[1]+(m[1]==1?' unit':' units')+' costs '+m[2]+(m[3]==='Posso'?'. Can I confirm your address and check dates?':'. Cleaning is extra. How many units need cleaning?'),'Salve! Installare '+m[1]+' unità costa '+m[2]+(m[3]==='Posso'?'. Posso verificare indirizzo e data?':'. Pulizia esclusa. Quante unità vanno pulite?'));
+  if((m=text.match(/^(\d+) de (\d+) unidades exigidas \(item 7\)\. (?:Falta comprovar (\d+)|Quantidade suficiente)/)))
+    return localized(m[1]+' of '+m[2]+' required units (item 7). '+(m[3]?'Missing proof for '+m[3]+(m[3]==1?' unit.':' units.'):'Requirement met.'),m[1]+' su '+m[2]+' unità richieste (punto 7). '+(m[3]?'Manca la prova per '+m[3]+' unità.':'Requisito soddisfatto.'));
   let match;
   if ((match=text.match(/^(\d+–\d+) de (\d+) skills$/))) {
     const join=locale==='en-US'?'of':locale==='it-IT'?'di':'de';
@@ -77,9 +94,13 @@ function translatePage(){
   for(const anchor of document.querySelectorAll('a[href]')){
     const raw=anchor.getAttribute('href');if(raw.startsWith('#'))continue;
     const target=new URL(raw,location.href);
-    if(target.origin===location.origin&&!target.pathname.startsWith('/assets/')&&!target.pathname.startsWith('/downloads/')){
+    if(['http:','https:'].includes(target.protocol)&&target.origin===location.origin&&!target.pathname.startsWith('/assets/')&&!target.pathname.startsWith('/downloads/')){
       target.searchParams.set('lang',locale);if(anchor.href!==target.href)anchor.href=target.href;
     }
+  }
+  if(languageSelect){
+    languageSelect.value=locale;
+    languageCode.textContent=locale==='pt-BR'?'BR':locale.slice(-2)==='US'?'EN':locale.slice(-2);
   }
   picker?.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.locale===locale)));
   observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attributes});
@@ -90,12 +111,33 @@ function flag(country){
   if(country==='IT')return '<rect width="30" height="20" fill="#f7f7f2"/><rect width="10" height="20" fill="#009246"/><rect x="20" width="10" height="20" fill="#ce2b37"/>';
   return '<rect width="30" height="20" fill="white"/>'+Array.from({length:7},(_,i)=>`<rect y="${i*40/13}" width="30" height="${20/13}" fill="#b22234"/>`).join('')+'<rect width="13" height="10.77" fill="#3c3b6e"/>'+Array.from({length:4},(_,y)=>Array.from({length:5},(_,x)=>`<circle cx="${1.4+x*2.5}" cy="${1.5+y*2.5}" r=".5" fill="white"/>`).join('')).join('');
 }
-let picker,notice,noticeTimer;
+let picker,notice,noticeTimer,languageSelect,languageCode;
 function addPicker(){
   const header=document.querySelector('header.nav');if(!header)return;
   picker=document.createElement('div');picker.className='language-picker';picker.setAttribute('role','group');picker.setAttribute('aria-label','Idioma da página');
   const names=['Português do Brasil','Português de Portugal','Inglês dos Estados Unidos','Italiano'];
-  locales.forEach((code,index)=>{const button=document.createElement('button');button.type='button';button.dataset.locale=code;button.setAttribute('aria-label',names[index]);button.title=names[index];button.innerHTML=`<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" focusable="false">${flag(['BR','PT','US','IT'][index])}</svg>`;button.addEventListener('click',()=>setLocale(code));picker.append(button);});header.append(picker);
+  locales.forEach((code,index)=>{const button=document.createElement('button');button.type='button';button.dataset.locale=code;button.setAttribute('aria-label',names[index]);button.title=names[index];button.innerHTML=`<svg viewBox="0 0 30 20" width="30" height="20" aria-hidden="true" focusable="false">${flag(['BR','PT','US','IT'][index])}</svg>`;button.addEventListener('click',()=>setLocale(code));picker.append(button);});
+  if(header.hasAttribute('data-compact-language')){
+    const label=document.createElement('label');
+    label.className='language-short';
+    languageCode=document.createElement('span');
+    languageCode.setAttribute('aria-hidden','true');
+    languageSelect=document.createElement('select');
+    languageSelect.setAttribute('aria-label','Idioma da página');
+    const names=['Português (Brasil)','Português (Portugal)','English','Italiano'];
+    locales.forEach((code,index)=>{
+      const option=new Option(names[index],code);
+      option.dataset.noTranslate='';
+      option.lang=code;
+      languageSelect.add(option);
+    });
+    languageSelect.onchange=async()=>{
+      if(!await setLocale(languageSelect.value)) languageSelect.value=locale;
+    };
+    label.append(languageCode,languageSelect);
+    picker.append(label);
+  }
+  header.append(picker);
 }
 export async function setLocale(code){
   if(!locales.includes(code))return false;

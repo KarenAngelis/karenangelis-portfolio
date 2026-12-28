@@ -39,12 +39,13 @@ const cards = [...document.querySelectorAll('article[data-slug]')];
 let choice = query.get('skill');
 const selected = cards.find(card => card.dataset.slug === choice);
 if (selected) {
+  const chosenName=selected.querySelector('h2').textContent;
   $('#chosen').hidden = false;
-  $('#chosen').textContent = selected.querySelector('h2').textContent + (selected.hasAttribute('data-free') ? ' · Entre para baixar a skill gratuita.' : ' · Entre para comparar as versões.');
+  $('#chosen').textContent = chosenName + (selected.hasAttribute('data-free') ? ' · Entre para baixar a skill gratuita.' : ' · Entre para comparar as versões.');
   selected.parentNode.prepend(selected);
   if(!selected.hasAttribute('data-free')){
     api('prices').then(prices=>{
-      if(Number.isInteger(prices[choice])) $('#chosen').textContent=selected.querySelector('h2').textContent+
+      if(Number.isInteger(prices[choice])) $('#chosen').textContent=chosenName+
         ' · Essencial grátis ou Completa por '+brl(prices[choice])+'. Entre ou crie sua conta para escolher.';
     }).catch(()=>{});
   }
@@ -114,11 +115,12 @@ async function busy(button, action) {
   const card=button.closest('article');
   const output=card?.querySelector('output') || status;
   if(card) button.after(output);
-  output.textContent = 'Aguarde…';
+  const pending=document.createTextNode('Aguarde…');
+  output.replaceChildren(pending);
   try { await action(); }
   catch (error) { if (error.code === 401 && authenticated) location.reload(); else output.textContent = error.message; }
   finally {
-    if(output.textContent==='Aguarde…') output.textContent='';
+    if(output.firstChild===pending) output.textContent='';
     else if(card && output.textContent) output.scrollIntoView({block:'nearest'});
     button.disabled = false;
     if (button === $('#submit')) $('#links').inert = false;
@@ -244,7 +246,7 @@ function renderOffer(card, product) {
     terms.textContent = price + ' · Compra única. Baixe o ZIP e o TXT aqui após a aprovação. Não inclui assinatura de IA.';
     const button = document.createElement('button');
     button.className = 'primary';
-    button.textContent = (product.started ? 'Retomar no Mercado Pago' : 'Comprar pelo Mercado Pago')+' · '+price;
+    button.textContent = product.started ? 'Retomar no Mercado Pago · '+price : 'Comprar por '+price+' · Mercado Pago';
     button.setAttribute('aria-label', button.textContent + ' · ' + title);
     button.onclick = () => busy(button, async () => {
       const {url} = await api('library/' + slug + '/buy', {});
@@ -319,7 +321,7 @@ async function googleLogin() {
     clearTimeout(googleTimer);
     googleTimer=setTimeout(googleLogin,240000);
     $('#google').replaceChildren();
-    google.accounts.id.renderButton($('#google'), {theme:'outline',size:'large',text:'continue_with',locale:'pt-BR'});
+    google.accounts.id.renderButton($('#google'), {theme:'outline',size:'large',text:'continue_with',locale:document.documentElement.lang});
     $('#social').hidden = !['login','register'].includes(mode);
   } catch {
     $('#hint').replaceChildren('Google indisponível agora. Entre com e-mail e senha. ');

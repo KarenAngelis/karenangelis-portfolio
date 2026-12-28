@@ -1,4 +1,1414 @@
 {
+  "Modelos": {
+    "en-US": "Templates",
+    "it-IT": "Modelli",
+    "pt-PT": "Modelos"
+  },
+  "Caneca": {
+    "en-US": "Mug",
+    "it-IT": "Tazza",
+    "pt-PT": "Caneca"
+  },
+  "Vinheta": {
+    "en-US": "Intro",
+    "it-IT": "Sigla",
+    "pt-PT": "Vinheta"
+  },
+  "Perfume": {
+    "en-US": "Perfume",
+    "it-IT": "Profumo",
+    "pt-PT": "Perfume"
+  },
+  "Convite": {
+    "en-US": "Invitation",
+    "it-IT": "Invito",
+    "pt-PT": "Convite"
+  },
+  "Fones": {
+    "en-US": "Headphones",
+    "it-IT": "Cuffie",
+    "pt-PT": "Auscultadores"
+  },
+  "Oferta": {
+    "en-US": "Offer",
+    "it-IT": "Offerta",
+    "pt-PT": "Oferta"
+  },
+  "Paleta": {
+    "en-US": "Palette",
+    "it-IT": "Tavolozza",
+    "pt-PT": "Paleta"
+  },
+  "Minha logo": {
+    "en-US": "My logo",
+    "it-IT": "Il mio logo",
+    "pt-PT": "O meu logótipo"
+  },
+  "Tamanho da logo": {
+    "en-US": "Logo size",
+    "it-IT": "Dimensione del logo",
+    "pt-PT": "Tamanho do logótipo"
+  },
+  "Remover logo": {
+    "en-US": "Remove logo",
+    "it-IT": "Rimuovi logo",
+    "pt-PT": "Remover logótipo"
+  },
+  "PNG, JPG ou WebP": {
+    "en-US": "PNG, JPG or WebP",
+    "it-IT": "PNG, JPG o WebP",
+    "pt-PT": "PNG, JPG ou WebP"
+  },
+  "até 5 MB": {
+    "en-US": "up to 5 MB",
+    "it-IT": "fino a 5 MB",
+    "pt-PT": "até 5 MB"
+  },
+  "só neste aparelho": {
+    "en-US": "only on this device",
+    "it-IT": "solo su questo dispositivo",
+    "pt-PT": "apenas neste dispositivo"
+  },
+  "Logo aplicada neste aparelho.": {
+    "en-US": "Logo applied on this device.",
+    "it-IT": "Logo applicato sul dispositivo.",
+    "pt-PT": "Logótipo aplicado neste dispositivo."
+  },
+  "Escolha uma imagem PNG, JPG ou WebP de até 5 MB e 24 megapixels.": {
+    "en-US": "Choose a PNG, JPG or WebP up to 5 MB and 24 megapixels.",
+    "it-IT": "Scegli un PNG, JPG o WebP fino a 5 MB e 24 megapixel.",
+    "pt-PT": "Escolha uma imagem PNG, JPG ou WebP de até 5 MB e 24 megapixels."
+  },
+  "Site de produto": {
+    "en-US": "Product website",
+    "it-IT": "Sito prodotto",
+    "pt-PT": "Site de produto"
+  },
+  "Vídeo vertical": {
+    "en-US": "Vertical video",
+    "it-IT": "Video verticale",
+    "pt-PT": "Vídeo vertical"
+  },
+  "8 segundos": {
+    "en-US": "8 seconds",
+    "it-IT": "8 secondi",
+    "pt-PT": "8 segundos"
+  },
+  "Chamada final": {
+    "en-US": "Closing line",
+    "it-IT": "Frase finale",
+    "pt-PT": "Chamada final"
+  },
+  "Narração em português": {
+    "en-US": "Portuguese voice-over",
+    "it-IT": "Voce in portoghese",
+    "pt-PT": "Narração em português"
+  },
+  "opcional": {
+    "en-US": "optional",
+    "it-IT": "facoltativa",
+    "pt-PT": "opcional"
+  },
+  "Escreva o que a voz deve dizer": {
+    "en-US": "Write what the voice should say",
+    "it-IT": "Scrivi il testo da leggere",
+    "pt-PT": "Escreva o que a voz deve dizer"
+  },
+  "Voz sintética Cadu": {
+    "en-US": "Cadu synthetic voice",
+    "it-IT": "Voce sintetica Cadu",
+    "pt-PT": "Voz sintética Cadu"
+  },
+  "até 110 caracteres. Ao reproduzir ou gerar o vídeo, o texto vai ao nosso servidor para criar a voz. Não inclua dados sensíveis.": {
+    "en-US": "up to 110 characters. Playing or generating the video sends this text to our server to create speech. Do not include sensitive data.",
+    "it-IT": "fino a 110 caratteri. Quando riproduci o generi il video, il testo viene inviato al nostro server per creare la voce. Non includere dati sensibili.",
+    "pt-PT": "até 110 caracteres. Ao reproduzir ou gerar o vídeo, o texto vai ao nosso servidor para criar a voz. Não inclua dados sensíveis."
+  },
+  "Trilha original": {
+    "en-US": "Original soundtrack",
+    "it-IT": "Colonna sonora originale",
+    "pt-PT": "Banda sonora original"
+  },
+  "Eletrônica": {
+    "en-US": "Electronic",
+    "it-IT": "Elettronica",
+    "pt-PT": "Eletrónica"
+  },
+  "Piano suave": {
+    "en-US": "Soft piano",
+    "it-IT": "Pianoforte delicato",
+    "pt-PT": "Piano suave"
+  },
+  "Sem música": {
+    "en-US": "No music",
+    "it-IT": "Senza musica",
+    "pt-PT": "Sem música"
+  },
+  "Posição no vídeo": {
+    "en-US": "Video position",
+    "it-IT": "Posizione nel video",
+    "pt-PT": "Posição no vídeo"
+  },
+  "Rotação": {
+    "en-US": "Rotation",
+    "it-IT": "Rotazione",
+    "pt-PT": "Rotação"
+  },
+  "Reproduzir": {
+    "en-US": "Play",
+    "it-IT": "Riproduci",
+    "pt-PT": "Reproduzir"
+  },
+  "Restaurar": {
+    "en-US": "Reset",
+    "it-IT": "Ripristina",
+    "pt-PT": "Repor"
+  },
+  "Salvar imagem": {
+    "en-US": "Save image",
+    "it-IT": "Salva immagine",
+    "pt-PT": "Guardar imagem"
+  },
+  "Voltar às skills": {
+    "en-US": "Back to skills",
+    "it-IT": "Torna alle skill",
+    "pt-PT": "Voltar às skills"
+  },
+  "Exemplo fictício": {
+    "en-US": "Fictional example",
+    "it-IT": "Esempio fittizio",
+    "pt-PT": "Exemplo fictício"
+  },
+  "Edição no seu navegador": {
+    "en-US": "Edit in your browser",
+    "it-IT": "Modifica nel browser",
+    "pt-PT": "Edição no seu navegador"
+  },
+  "Nome da marca": {
+    "en-US": "Brand name",
+    "it-IT": "Nome del marchio",
+    "pt-PT": "Nome da marca"
+  },
+  "Frase da coleção": {
+    "en-US": "Collection tagline",
+    "it-IT": "Slogan della collezione",
+    "pt-PT": "Frase da coleção"
+  },
+  "Arraste para girar": {
+    "en-US": "Drag to rotate",
+    "it-IT": "Trascina per ruotare",
+    "pt-PT": "Arraste para rodar"
+  },
+  "Gerar vídeo": {
+    "en-US": "Generate video",
+    "it-IT": "Genera video",
+    "pt-PT": "Gerar vídeo"
+  },
+  "Nome do evento ou do casal": {
+    "en-US": "Event or couple’s name",
+    "it-IT": "Nome dell’evento o della coppia",
+    "pt-PT": "Nome do evento ou do casal"
+  },
+  "Destaque da oferta": {
+    "en-US": "Offer headline",
+    "it-IT": "Titolo dell’offerta",
+    "pt-PT": "Destaque da oferta"
+  },
+  "Assinatura": {
+    "en-US": "Tagline",
+    "it-IT": "Slogan",
+    "pt-PT": "Assinatura"
+  },
+  "Data e local": {
+    "en-US": "Date and location",
+    "it-IT": "Data e luogo",
+    "pt-PT": "Data e local"
+  },
+  "Produto ou condição": {
+    "en-US": "Product or terms",
+    "it-IT": "Prodotto o condizioni",
+    "pt-PT": "Produto ou condição"
+  },
+  "Gerando vídeo com a trilha escolhida. Mantenha esta aba aberta.": {
+    "en-US": "Generating video with music. Keep this tab open.",
+    "it-IT": "Creazione del video con musica. Mantieni aperta la scheda.",
+    "pt-PT": "Gerando vídeo com a trilha escolhida. Mantenha esta aba aberta."
+  },
+  "Reproduzindo": {
+    "en-US": "Playing",
+    "it-IT": "In riproduzione",
+    "pt-PT": "Reproduzindo"
+  },
+  "Preparando a narração…": {
+    "en-US": "Preparing narration…",
+    "it-IT": "Preparazione della voce…",
+    "pt-PT": "Preparando a narração…"
+  },
+  "Gerando vídeo. Mantenha esta aba aberta.": {
+    "en-US": "Generating video. Keep this tab open.",
+    "it-IT": "Creazione del video. Mantieni aperta la scheda.",
+    "pt-PT": "Gerando vídeo. Mantenha esta aba aberta."
+  },
+  "Baixar PNG": {
+    "en-US": "Download PNG",
+    "it-IT": "Scarica PNG",
+    "pt-PT": "Descarregar PNG"
+  },
+  "Baixar MP4": {
+    "en-US": "Download MP4",
+    "it-IT": "Scarica MP4",
+    "pt-PT": "Descarregar MP4"
+  },
+  "Baixar WEBM": {
+    "en-US": "Download WEBM",
+    "it-IT": "Scarica WEBM",
+    "pt-PT": "Descarregar WEBM"
+  },
+  "Prévia estática. Ative a aceleração gráfica para editar em 3D.": {
+    "en-US": "Static preview. Enable graphics acceleration for 3D editing.",
+    "it-IT": "Anteprima statica. Attiva l’accelerazione grafica per modificare in 3D.",
+    "pt-PT": "Prévia estática. Ative a aceleração gráfica para editar em 3D."
+  },
+  "Abra o editor pela imagem ou adapte o prompt para usar na sua IA.": {
+    "en-US": "Open the editor from the image or adapt the prompt for your AI tool.",
+    "it-IT": "Apri l’editor dall’immagine o adatta il prompt alla tua IA.",
+    "pt-PT": "Abra o editor pela imagem ou adapte o prompt para usar na sua IA."
+  },
+  "Personalize o nome e as cores para atualizar a imagem e o prompt. A edição do texto é livre.": {
+    "en-US": "Change the name and colors to update the image and prompt. You can also edit the text.",
+    "it-IT": "Cambia nome e colori per aggiornare immagine e prompt. Puoi modificare il testo.",
+    "pt-PT": "Personalize o nome e as cores para atualizar a imagem e o prompt. A edição do texto é livre."
+  },
+  "Exemplo fictício. Edite e copie o prompt para usar na sua IA. A prévia é fixa.": {
+    "en-US": "Fictional example. Edit and copy the prompt for your AI tool. The preview is fixed.",
+    "it-IT": "Esempio fittizio. Modifica e copia il prompt per la tua IA. L’anteprima è fissa.",
+    "pt-PT": "Exemplo fictício. Edite e copie o prompt para usar na sua IA. A prévia é fixa."
+  },
+  "Prompt para adaptar": {
+    "en-US": "Editable prompt",
+    "it-IT": "Prompt modificabile",
+    "pt-PT": "Prompt para adaptar"
+  },
+  "Copiar prompt": {
+    "en-US": "Copy prompt",
+    "it-IT": "Copia prompt",
+    "pt-PT": "Copiar prompt"
+  },
+  "Escreva um prompt para copiar.": {
+    "en-US": "Write a prompt to copy.",
+    "it-IT": "Scrivi un prompt da copiare.",
+    "pt-PT": "Escreva um prompt para copiar."
+  },
+  "Prompt copiado!": {
+    "en-US": "Prompt copied!",
+    "it-IT": "Prompt copiato!",
+    "pt-PT": "Prompt copiado!"
+  },
+  "Texto selecionado. Use Copiar no seu dispositivo.": {
+    "en-US": "Text selected. Use Copy on your device.",
+    "it-IT": "Testo selezionato. Usa Copia sul dispositivo.",
+    "pt-PT": "Texto selecionado. Use Copiar no seu dispositivo."
+  },
+  "Filtrar por versão": {
+    "en-US": "Filter by edition",
+    "it-IT": "Filtra per versione",
+    "pt-PT": "Filtrar por versão"
+  },
+  "Salvar PNG": {
+    "en-US": "Save PNG",
+    "it-IT": "Salva PNG",
+    "pt-PT": "Guardar PNG"
+  },
+  "Disponível": {
+    "en-US": "Available",
+    "it-IT": "Disponibile",
+    "pt-PT": "Disponível"
+  },
+  "Fale com Karen": {
+    "en-US": "Contact Karen",
+    "it-IT": "Contatta Karen",
+    "pt-PT": "Fale com Karen"
+  },
+  "Verificar de novo": {
+    "en-US": "Check again",
+    "it-IT": "Verifica di nuovo",
+    "pt-PT": "Verificar de novo"
+  },
+  "Escolha seu endereço. O preço anual e a renovação aparecem antes do pagamento.": {
+    "en-US": "Choose your address. Annual and renewal rates are shown before payment.",
+    "it-IT": "Scegli l’indirizzo. Vedrai il prezzo annuale e quello di rinnovo prima del pagamento.",
+    "pt-PT": "Escolha seu endereço. O preço anual e a renovação aparecem antes do pagamento."
+  },
+  "Entre para continuar": {
+    "en-US": "Sign in to continue",
+    "it-IT": "Accedi per continuare",
+    "pt-PT": "Iniciar sessão para continuar"
+  },
+  "Pagamento aprovado. Sua versão completa está disponível.": {
+    "en-US": "Payment approved. Your full edition is ready.",
+    "it-IT": "Pagamento approvato. La versione completa è disponibile.",
+    "pt-PT": "Pagamento aprovado. Sua versão completa está disponível."
+  },
+  "Falar com suporte": {
+    "en-US": "Contact support",
+    "it-IT": "Contatta l’assistenza",
+    "pt-PT": "Falar com suporte"
+  },
+  "Aguardando pagamento": {
+    "en-US": "Awaiting payment",
+    "it-IT": "In attesa di pagamento",
+    "pt-PT": "Aguardando pagamento"
+  },
+  "Domínio registrado": {
+    "en-US": "Domain registered",
+    "it-IT": "Dominio registrato",
+    "pt-PT": "Domínio registado"
+  },
+  "Solicitação de atendimento": {
+    "en-US": "Service request",
+    "it-IT": "Richiesta di assistenza",
+    "pt-PT": "Solicitação de atendimento"
+  },
+  "sem pagamento": {
+    "en-US": "unpaid",
+    "it-IT": "non pagata",
+    "pt-PT": "sem pagamento"
+  },
+  "Retomar no Mercado Pago": {
+    "en-US": "Resume on Mercado Pago",
+    "it-IT": "Riprendi su Mercado Pago",
+    "pt-PT": "Retomar no Mercado Pago"
+  },
+  "Skills de IA": {
+    "en-US": "AI skills",
+    "it-IT": "Skill di IA",
+    "pt-PT": "Skills de IA"
+  },
+  "Crio sites, aplicativos e ferramentas de IA para o seu negócio.": {
+    "en-US": "I build websites, apps and AI tools for your business.",
+    "it-IT": "Creo siti, app e strumenti di IA per la tua attività.",
+    "pt-PT": "Crio sites, aplicações e ferramentas de IA para o seu negócio."
+  },
+  "Testar uma skill grátis": {
+    "en-US": "Try a skill for free",
+    "it-IT": "Prova una skill gratis",
+    "pt-PT": "Experimentar uma skill grátis"
+  },
+  "Criar meu site": {
+    "en-US": "Build my website",
+    "it-IT": "Crea il mio sito",
+    "pt-PT": "Criar o meu site"
+  },
+  "Registrar um domínio": {
+    "en-US": "Register a domain",
+    "it-IT": "Registra un dominio",
+    "pt-PT": "Registar um domínio"
+  },
+  "Consultar disponibilidade": {
+    "en-US": "Check availability",
+    "it-IT": "Verifica disponibilità",
+    "pt-PT": "Consultar disponibilidade"
+  },
+  "Pedir orçamento pelo WhatsApp": {
+    "en-US": "Request a quote on WhatsApp",
+    "it-IT": "Chiedi un preventivo su WhatsApp",
+    "pt-PT": "Pedir orçamento pelo WhatsApp"
+  },
+  "Biblioteca de IA": {
+    "en-US": "AI library",
+    "it-IT": "Raccolta di IA",
+    "pt-PT": "Biblioteca de IA"
+  },
+  "Simule uma proposta, confira um edital ou personalize um produto 3D. Teste sem cadastro e entre para baixar.": {
+    "en-US": "Try a quote, review a tender or customize a 3D product. Try without signing up. Sign in to download.",
+    "it-IT": "Simula un preventivo, verifica un bando o personalizza un prodotto 3D. Prova senza registrarti e accedi per scaricare.",
+    "pt-PT": "Simule uma proposta, analise um concurso ou personalize um produto 3D. Experimente sem registo e inicie sessão para descarregar."
+  },
+  "Todas as versões": {
+    "en-US": "All editions",
+    "it-IT": "Tutte le versioni",
+    "pt-PT": "Todas as versões"
+  },
+  "100% gratuitas": {
+    "en-US": "Entirely free",
+    "it-IT": "Solo gratuite",
+    "pt-PT": "100% gratuitas"
+  },
+  "Com versão paga": {
+    "en-US": "Paid upgrade available",
+    "it-IT": "Con versione a pagamento",
+    "pt-PT": "Com versão paga"
+  },
+  "Proposta de serviço": {
+    "en-US": "Service quote",
+    "it-IT": "Preventivo",
+    "pt-PT": "Proposta de serviço"
+  },
+  "Instalação de ar-condicionado": {
+    "en-US": "AC installation",
+    "it-IT": "Installazione climatizzatore",
+    "pt-PT": "Instalação de ar-condicionado"
+  },
+  "Orçamento Inteligente": {
+    "en-US": "Smart Quotes",
+    "it-IT": "Preventivo intelligente",
+    "pt-PT": "Orçamento Inteligente"
+  },
+  "Transforme um pedido de WhatsApp e sua tabela de preços em uma proposta. Veja o subtotal, o que falta confirmar e uma resposta para o cliente.": {
+    "en-US": "Turn a WhatsApp request and your price list into a quote. Review the subtotal, open questions and a reply to the customer.",
+    "it-IT": "Trasforma una richiesta WhatsApp e il tuo listino in un preventivo con subtotale, punti da chiarire e risposta al cliente.",
+    "pt-PT": "Transforme um pedido do WhatsApp e a sua tabela de preços numa proposta. Veja o subtotal, as questões por esclarecer e a resposta ao cliente."
+  },
+  "Essencial grátis": {
+    "en-US": "Essential for free",
+    "it-IT": "Essenziale gratis",
+    "pt-PT": "Essencial grátis"
+  },
+  "Completa por": {
+    "en-US": "Full edition for",
+    "it-IT": "Completa a",
+    "pt-PT": "Completa por"
+  },
+  "ver preço": {
+    "en-US": "see price",
+    "it-IT": "vedi prezzo",
+    "pt-PT": "ver preço"
+  },
+  "Comparar versões": {
+    "en-US": "Compare editions",
+    "it-IT": "Confronta versioni",
+    "pt-PT": "Comparar versões"
+  },
+  "· Calcule o subtotal e prepare uma resposta para o cliente.": {
+    "en-US": "· Calculate the subtotal and draft a customer reply.",
+    "it-IT": "· Calcola il subtotale e prepara una risposta per il cliente.",
+    "pt-PT": "· Calcule o subtotal e prepare uma resposta para o cliente."
+  },
+  "Completa": {
+    "en-US": "Full edition",
+    "it-IT": "Completa",
+    "pt-PT": "Completa"
+  },
+  "· Compare até três propostas e calcule a margem e o desconto máximo.": {
+    "en-US": "· Compare up to three quotes and calculate margin and maximum discount.",
+    "it-IT": "· Confronta fino a tre preventivi e calcola margine e sconto massimo.",
+    "pt-PT": "· Compare até três propostas e calcule a margem e o desconto máximo."
+  },
+  "Testar sem cadastro": {
+    "en-US": "Try without signing up",
+    "it-IT": "Prova senza registrarti",
+    "pt-PT": "Testar sem registo"
+  },
+  "Entrar para escolher": {
+    "en-US": "Sign in to choose",
+    "it-IT": "Accedi per scegliere",
+    "pt-PT": "Iniciar sessão para escolher"
+  },
+  "Edital 08/2027": {
+    "en-US": "Tender 08/2027",
+    "it-IT": "Bando 08/2027",
+    "pt-PT": "Concurso 08/2027"
+  },
+  "Lote 2": {
+    "en-US": "Lot 2",
+    "it-IT": "Lotto 2",
+    "pt-PT": "Lote 2"
+  },
+  "Documentos para habilitação": {
+    "en-US": "Qualification documents",
+    "it-IT": "Documenti di qualificazione",
+    "pt-PT": "Documentos para habilitação"
+  },
+  "2 de 3 conferidos": {
+    "en-US": "2 of 3 checked",
+    "it-IT": "2 su 3 verificati",
+    "pt-PT": "2 de 3 conferidos"
+  },
+  "1 pendente": {
+    "en-US": "1 pending",
+    "it-IT": "1 in sospeso",
+    "pt-PT": "1 pendente"
+  },
+  "Analista de Editais": {
+    "en-US": "Tender Analyst",
+    "it-IT": "Analista di bandi",
+    "pt-PT": "Analista de concursos"
+  },
+  "Organize um edital e seus anexos em uma lista de prazos e documentos. Confira a fonte de cada exigência e identifique pendências por lote.": {
+    "en-US": "Organize a tender and its attachments by deadline and document. Check sources and identify gaps in each lot.",
+    "it-IT": "Organizza scadenze e documenti del bando e degli allegati. Controlla le fonti e le lacune per lotto.",
+    "pt-PT": "Organize os prazos e documentos de um concurso e dos seus anexos. Confirme a origem dos requisitos e o que falta em cada lote."
+  },
+  "· Organize documentos, prazos e exigências por lote.": {
+    "en-US": "· Organize documents, deadlines and requirements by lot.",
+    "it-IT": "· Organizza documenti, scadenze e requisiti per lotto.",
+    "pt-PT": "· Organize documentos, prazos e exigências por lote."
+  },
+  "· Compare retificações e monte uma matriz de riscos com responsáveis.": {
+    "en-US": "· Compare amendments and assign owners in a risk matrix.",
+    "it-IT": "· Confronta rettifiche e crea una matrice dei rischi con i responsabili.",
+    "pt-PT": "· Compare retificações e monte uma matriz de riscos com responsáveis."
+  },
+  "Gratuita": {
+    "en-US": "Free",
+    "it-IT": "Gratuita",
+    "pt-PT": "Gratuita"
+  },
+  "Caneca 3D": {
+    "en-US": "3D Mug",
+    "it-IT": "Tazza 3D",
+    "pt-PT": "Caneca 3D"
+  },
+  "Aplique sua logo na cerâmica, ajuste o tamanho e gire a caneca para salvar uma foto.": {
+    "en-US": "Put your logo on a ceramic mug, resize it and rotate the mug to save a photo.",
+    "it-IT": "Applica il logo sulla tazza, regola le dimensioni e ruota la tazza per salvare una foto.",
+    "pt-PT": "Aplique o seu logótipo na caneca, ajuste o tamanho e rode a caneca para guardar uma fotografia."
+  },
+  "Editar site 3D": {
+    "en-US": "Edit 3D site",
+    "it-IT": "Modifica sito 3D",
+    "pt-PT": "Editar site 3D"
+  },
+  "Entrar para baixar": {
+    "en-US": "Sign in to download",
+    "it-IT": "Accedi per scaricare",
+    "pt-PT": "Iniciar sessão para descarregar"
+  },
+  "Vinheta com voz": {
+    "en-US": "Voice intro",
+    "it-IT": "Sigla con voce",
+    "pt-PT": "Genérico com voz"
+  },
+  "Envie sua logo, escreva a fala e gere um vídeo de oito segundos com música e narração.": {
+    "en-US": "Upload your logo and write a script for an eight-second video with music and narration.",
+    "it-IT": "Carica il logo e scrivi il testo per un video di otto secondi con musica e voce.",
+    "pt-PT": "Carregue o seu logótipo e escreva o texto de um vídeo de oito segundos com música e narração."
+  },
+  "Criar vídeo": {
+    "en-US": "Create video",
+    "it-IT": "Crea video",
+    "pt-PT": "Criar vídeo"
+  },
+  "Perfumaria 3D": {
+    "en-US": "3D Perfume",
+    "it-IT": "Profumo 3D",
+    "pt-PT": "Perfumaria 3D"
+  },
+  "Aplique sua logo no frasco, mude o acabamento e gire para escolher o ângulo da foto.": {
+    "en-US": "Add your logo to the bottle, change the finish and rotate it to frame the photo.",
+    "it-IT": "Aggiungi il logo al flacone, cambia la finitura e ruotalo per scegliere la foto.",
+    "pt-PT": "Aplique o seu logótipo no frasco, altere o acabamento e rode-o para escolher o ângulo."
+  },
+  "Convite animado": {
+    "en-US": "Animated invitation",
+    "it-IT": "Invito animato",
+    "pt-PT": "Convite animado"
+  },
+  "Escolha nomes, data, local, narração e música para um convite floral de oito segundos.": {
+    "en-US": "Choose names, a date, a location, narration and music for an eight-second floral invitation.",
+    "it-IT": "Scegli nomi, data, luogo, voce e musica per un invito floreale di otto secondi.",
+    "pt-PT": "Escolha nomes, data, local, narração e música para um convite floral de oito segundos."
+  },
+  "Fones em 3D": {
+    "en-US": "3D Headphones",
+    "it-IT": "Cuffie 3D",
+    "pt-PT": "Auscultadores 3D"
+  },
+  "Personalize as conchas do fone com sua logo e compare as cores por todos os lados.": {
+    "en-US": "Brand the ear cups and compare colors from every angle.",
+    "it-IT": "Applica il logo alle cuffie e confronta i colori da ogni angolazione.",
+    "pt-PT": "Personalize os auscultadores com o seu logótipo e compare as cores de todos os ângulos."
+  },
+  "Oferta animada": {
+    "en-US": "Animated offer",
+    "it-IT": "Offerta animata",
+    "pt-PT": "Oferta animada"
+  },
+  "Monte um anúncio vertical com seu destaque, produto, chamada, voz e trilha sonora.": {
+    "en-US": "Create a vertical ad with your headline, product, call to action, voice and music.",
+    "it-IT": "Crea un annuncio verticale con titolo, prodotto, invito all’azione, voce e musica.",
+    "pt-PT": "Crie um anúncio vertical com título, produto, apelo à ação, voz e música."
+  },
+  "Luminária em 3D": {
+    "en-US": "3D Lamp",
+    "it-IT": "Lampada 3D",
+    "pt-PT": "Candeeiro 3D"
+  },
+  "Escolha o acabamento, ajuste a intensidade da luz e compare o resultado de dia e à noite.": {
+    "en-US": "Choose a finish, adjust brightness and compare day and night views.",
+    "it-IT": "Scegli la finitura, regola la luminosità e confronta giorno e notte.",
+    "pt-PT": "Escolha o acabamento, ajuste a intensidade da luz e compare o resultado de dia e à noite."
+  },
+  "Personalizar": {
+    "en-US": "Customize",
+    "it-IT": "Personalizza",
+    "pt-PT": "Personalizar"
+  },
+  "Capa de disco": {
+    "en-US": "Album cover",
+    "it-IT": "Copertina del disco",
+    "pt-PT": "Capa de disco"
+  },
+  "Crie a identidade de um álbum, experimente cores e veja a capa junto ao vinil.": {
+    "en-US": "Design an album, test colors and preview the cover with the vinyl.",
+    "it-IT": "Crea l’identità di un album, prova i colori e guarda la copertina accanto al vinile.",
+    "pt-PT": "Crie a identidade de um álbum, experimente cores e veja a capa junto ao vinil."
+  },
+  "Rótulo de café": {
+    "en-US": "Coffee label",
+    "it-IT": "Etichetta del caffè",
+    "pt-PT": "Rótulo de café"
+  },
+  "Dê nome ao café, escolha uma paleta e veja o rótulo aplicado em uma caixa.": {
+    "en-US": "Name your coffee, pick colors and see the label on a box.",
+    "it-IT": "Dai un nome al caffè, scegli i colori e guarda l’etichetta sulla confezione.",
+    "pt-PT": "Dê nome ao café, escolha uma paleta e veja o rótulo aplicado em uma caixa."
+  },
+  "Vinheta musical": {
+    "en-US": "Music intro",
+    "it-IT": "Sigla musicale",
+    "pt-PT": "Vinheta musical"
+  },
+  "Sincronize uma escultura digital, palavras e narração com as 16 batidas de um anúncio de oito segundos.": {
+    "en-US": "Sync a digital sculpture, text and narration to the 16 beats of an ad.",
+    "it-IT": "Sincronizza una scultura digitale, parole e voce con i 16 battiti di un annuncio.",
+    "pt-PT": "Sincronize uma escultura digital, palavras e narração com as 16 batidas de um anúncio de oito segundos."
+  },
+  "Ouvir e assistir": {
+    "en-US": "Watch and listen",
+    "it-IT": "Guarda e ascolta",
+    "pt-PT": "Ouvir e assistir"
+  },
+  "Arquitetura editorial": {
+    "en-US": "Editorial architecture",
+    "it-IT": "Architettura editoriale",
+    "pt-PT": "Arquitetura editorial"
+  },
+  "Planeje fotos de uma hospedagem com enquadramento, materiais e luz coerentes entre fachada e interior.": {
+    "en-US": "Plan property photos with consistent framing, materials and lighting inside and out.",
+    "it-IT": "Pianifica foto di un alloggio con inquadrature, materiali e luce coerenti tra esterni e interni.",
+    "pt-PT": "Planeje fotos de uma hospedagem com enquadramento, materiais e luz coerentes entre fachada e interior."
+  },
+  "Ver cabana": {
+    "en-US": "View cabin",
+    "it-IT": "Vedi baita",
+    "pt-PT": "Ver cabana"
+  },
+  "Foto de produto": {
+    "en-US": "Product photo",
+    "it-IT": "Foto di prodotto",
+    "pt-PT": "Foto de produto"
+  },
+  "Crie uma direção de arte com luz, textura e enquadramento para destacar sua marca.": {
+    "en-US": "Use light, texture and composition to make your brand stand out.",
+    "it-IT": "Usa luce, texture e inquadratura per mettere in risalto il marchio.",
+    "pt-PT": "Crie uma direção de arte com luz, textura e enquadramento para destacar sua marca."
+  },
+  "Ver foto": {
+    "en-US": "View photo",
+    "it-IT": "Vedi foto",
+    "pt-PT": "Ver foto"
+  },
+  "Site interativo em 3D": {
+    "en-US": "Interactive 3D site",
+    "it-IT": "Sito 3D interattivo",
+    "pt-PT": "Site interativo em 3D"
+  },
+  "Monte uma página de produto com uma lata que gira por toque, mouse ou teclado.": {
+    "en-US": "Build a product page with a can that rotates by touch, mouse or keyboard.",
+    "it-IT": "Crea una pagina prodotto con una lattina che ruota al tocco, con il mouse o la tastiera.",
+    "pt-PT": "Crie uma página com uma lata que roda por toque, rato ou teclado."
+  },
+  "Explorar site": {
+    "en-US": "Explore site",
+    "it-IT": "Esplora sito",
+    "pt-PT": "Explorar site"
+  },
+  "Anúncio em vídeo": {
+    "en-US": "Video ad",
+    "it-IT": "Annuncio video",
+    "pt-PT": "Anúncio em vídeo"
+  },
+  "Planeje um anúncio vertical com cenas, locução em português, trilha e legendas.": {
+    "en-US": "Plan a vertical ad with scenes, Portuguese narration, music and captions.",
+    "it-IT": "Pianifica un annuncio verticale con scene, voce in portoghese, musica e sottotitoli.",
+    "pt-PT": "Planeje um anúncio vertical com cenas, locução em português, trilha e legendas."
+  },
+  "Assistir vídeo": {
+    "en-US": "Watch video",
+    "it-IT": "Guarda video",
+    "pt-PT": "Ver vídeo"
+  },
+  "Copie os prompts sem cadastro. Na sua conta, baixe as skills em ZIP para Claude e Codex ou TXT para outras IAs. As versões completas pagas usam o Mercado Pago.": {
+    "en-US": "Copy prompts without signing up. Sign in for ZIP files for Claude and Codex or TXT for other AI tools.",
+    "it-IT": "Copia i prompt senza registrarti. Accedi per scaricare ZIP per Claude e Codex o TXT per altre IA.",
+    "pt-PT": "Copie os prompts sem registo. Inicie sessão para descarregar ficheiros ZIP para Claude e Codex ou TXT para outras IA."
+  },
+  "Simulação com dados fictícios, sem envio à IA. O resultado na sua IA pode variar.": {
+    "en-US": "This demo uses fictional data and does not contact an AI service. Your AI results may vary.",
+    "it-IT": "Simulazione con dati fittizi, senza invio all’IA. I risultati possono variare.",
+    "pt-PT": "Simulação com dados fictícios, sem envio à IA. O resultado na sua IA pode variar."
+  },
+  "Pedido do cliente": {
+    "en-US": "Customer request",
+    "it-IT": "Richiesta del cliente",
+    "pt-PT": "Pedido do cliente"
+  },
+  "Unidades": {
+    "en-US": "Units",
+    "it-IT": "Unità",
+    "pt-PT": "Unidades"
+  },
+  "Preço unitário (R$)": {
+    "en-US": "Unit price (R$)",
+    "it-IT": "Prezzo unitario (R$)",
+    "pt-PT": "Preço unitário (R$)"
+  },
+  "O cliente também pediu limpeza, sem preço definido": {
+    "en-US": "The customer also requested cleaning, price unknown",
+    "it-IT": "Il cliente ha richiesto anche la pulizia, prezzo da definire",
+    "pt-PT": "O cliente também pediu limpeza, sem preço definido"
+  },
+  "Resposta sugerida": {
+    "en-US": "Suggested reply",
+    "it-IT": "Risposta suggerita",
+    "pt-PT": "Resposta sugerida"
+  },
+  "Essencial": {
+    "en-US": "Essential",
+    "it-IT": "Essenziale",
+    "pt-PT": "Essencial"
+  },
+  "Na edição completa": {
+    "en-US": "With the full edition",
+    "it-IT": "Con la versione completa",
+    "pt-PT": "Na edição completa"
+  },
+  ", compare até três propostas, calcule sua margem e prepare mensagens de acompanhamento.": {
+    "en-US": ", compare up to three quotes, calculate margins and prepare follow-up messages.",
+    "it-IT": ", confronta fino a tre preventivi, calcola il margine e prepara messaggi di follow-up.",
+    "pt-PT": ", compare até três propostas, calcule sua margem e prepare mensagens de acompanhamento."
+  },
+  "Trecho fictício": {
+    "en-US": "Fictional excerpt",
+    "it-IT": "Estratto fittizio",
+    "pt-PT": "Trecho fictício"
+  },
+  "Item 4. Enviar a proposta até 12/05/2027 às 9h, horário de Brasília.": {
+    "en-US": "Item 4. Submit the offer by May 12, 2027 at 9 a.m. Brasília time.",
+    "it-IT": "Punto 4. Presenta l’offerta entro le 9 del 12/05/2027, ora di Brasilia.",
+    "pt-PT": "Item 4. Enviar a proposta até 12/05/2027 às 9h, horário de Brasília."
+  },
+  "Item 7. Apresentar contrato social, certidão municipal e atestado de 100 unidades para o lote 2 ou 75 para o lote 1.": {
+    "en-US": "Item 7. Provide articles of association, a municipal certificate and proof of 100 units for lot 2 or 75 for lot 1.",
+    "it-IT": "Punto 7. Presenta lo statuto, il certificato comunale e la prova di 100 unità per il lotto 2 o 75 per il lotto 1.",
+    "pt-PT": "Item 7. Apresentar contrato social, certidão municipal e atestado de 100 unidades para o lote 2 ou 75 para o lote 1."
+  },
+  "Lote": {
+    "en-US": "Lot",
+    "it-IT": "Lotto",
+    "pt-PT": "Lote"
+  },
+  "Lote 1": {
+    "en-US": "Lot 1",
+    "it-IT": "Lotto 1",
+    "pt-PT": "Lote 1"
+  },
+  "Unidades no atestado": {
+    "en-US": "Certified units",
+    "it-IT": "Unità certificate",
+    "pt-PT": "Unidades no atestado"
+  },
+  "Conferência por lote": {
+    "en-US": "Check by lot",
+    "it-IT": "Verifica per lotto",
+    "pt-PT": "Conferência por lote"
+  },
+  "Prazo": {
+    "en-US": "Deadline",
+    "it-IT": "Scadenza",
+    "pt-PT": "Prazo"
+  },
+  "12/05/2027 às 9h de Brasília (item 4).": {
+    "en-US": "May 12, 2027, 9 a.m. Brasília time (item 4).",
+    "it-IT": "12/05/2027 alle 9 di Brasilia (punto 4).",
+    "pt-PT": "12/05/2027 às 9h de Brasília (item 4)."
+  },
+  "Contrato social e certidão municipal localizados no exemplo.": {
+    "en-US": "Articles of association and municipal certificate found in this example.",
+    "it-IT": "Statuto e certificato comunale trovati nell’esempio.",
+    "pt-PT": "Contrato social e certidão municipal localizados no exemplo."
+  },
+  "A edição gratuita": {
+    "en-US": "The free edition",
+    "it-IT": "La versione gratuita",
+    "pt-PT": "A edição gratuita"
+  },
+  "identifica retificações e organiza prazos, documentos e fontes. A completa também compara lotes, avalia os impactos das alterações e aponta riscos. Por exemplo, a Essencial indica o novo prazo de 18/05 e a fonte. A Completa mostra a mudança de 20/05 para 18/05, o risco de atraso no lote 2 e quem deve revisar os documentos. Revise o edital antes de decidir.": {
+    "en-US": "identifies amendments and lists deadlines, documents and sources. The full edition also compares lots and builds a risk matrix.",
+    "it-IT": "identifica rettifiche e organizza scadenze, documenti e fonti. La completa confronta anche i lotti e crea una matrice dei rischi.",
+    "pt-PT": "identifica retificações e organiza prazos, documentos e fontes. A completa também compara lotes, avalia os impactos das alterações e aponta riscos. Por exemplo, a Essencial indica o novo prazo de 18/05 e a fonte. A Completa mostra a mudança de 20/05 para 18/05, o risco de atraso no lote 2 e quem deve revisar os documentos. Revise o edital antes de decidir."
+  },
+  "Comparar versões na conta": {
+    "en-US": "Compare editions in your account",
+    "it-IT": "Confronta le versioni nel tuo account",
+    "pt-PT": "Comparar versões na conta"
+  },
+  "Gestão de vendas": {
+    "en-US": "Sales management",
+    "it-IT": "Gestione vendite",
+    "pt-PT": "Gestão de vendas"
+  },
+  "Skills e domínios": {
+    "en-US": "Skills and domains",
+    "it-IT": "Skill e domini",
+    "pt-PT": "Skills e domínios"
+  },
+  "Minha": {
+    "en-US": "My",
+    "it-IT": "Il mio",
+    "pt-PT": "Minha"
+  },
+  "conta": {
+    "en-US": "account",
+    "it-IT": "account",
+    "pt-PT": "conta"
+  },
+  "Crie sua conta grátis para baixar skills, acompanhar compras e consultar seus domínios.": {
+    "en-US": "Create a free account to download skills, track orders and view domains.",
+    "it-IT": "Crea un account gratuito per scaricare skill e gestire acquisti e domini.",
+    "pt-PT": "Crie uma conta grátis para descarregar skills, acompanhar compras e consultar domínios."
+  },
+  "Skills compradas": {
+    "en-US": "Purchased skills",
+    "it-IT": "Skill acquistate",
+    "pt-PT": "Skills compradas"
+  },
+  "Meus pedidos": {
+    "en-US": "My orders",
+    "it-IT": "I miei ordini",
+    "pt-PT": "Meus pedidos"
+  },
+  "Domínios registrados": {
+    "en-US": "Registered domains",
+    "it-IT": "Domini registrati",
+    "pt-PT": "Domínios registados"
+  },
+  "Consultando domínios…": {
+    "en-US": "Loading domains…",
+    "it-IT": "Caricamento domini…",
+    "pt-PT": "Consultando domínios…"
+  },
+  "Biblioteca": {
+    "en-US": "Library",
+    "it-IT": "Libreria",
+    "pt-PT": "Biblioteca"
+  },
+  "Compradas": {
+    "en-US": "Purchased",
+    "it-IT": "Acquistate",
+    "pt-PT": "Compradas"
+  },
+  "Gratuitas": {
+    "en-US": "Free",
+    "it-IT": "Gratuite",
+    "pt-PT": "Gratuitas"
+  },
+  "Pedidos": {
+    "en-US": "Orders",
+    "it-IT": "Ordini",
+    "pt-PT": "Pedidos"
+  },
+  "Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca.": {
+    "en-US": "No results here. Check your library or change your search.",
+    "it-IT": "Nessun risultato. Verifica la libreria o modifica la ricerca.",
+    "pt-PT": "Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca."
+  },
+  "Completa paga": {
+    "en-US": "Paid full edition",
+    "it-IT": "Completa a pagamento",
+    "pt-PT": "Completa paga"
+  },
+  "Transforme um pedido de WhatsApp em uma proposta com valores, pendências e resposta para o cliente.": {
+    "en-US": "Turn a WhatsApp request into a quote with prices, open questions and a customer reply.",
+    "it-IT": "Trasforma una richiesta WhatsApp in un preventivo con prezzi, dubbi e risposta al cliente.",
+    "pt-PT": "Transforme um pedido de WhatsApp em uma proposta com valores, pendências e resposta para o cliente."
+  },
+  "Identifique retificações e organize prazos e documentos por etapa, com referências para conferir cada exigência no edital.": {
+    "en-US": "Identify amendments and organize deadlines and documents by stage, with references to the tender.",
+    "it-IT": "Identifica rettifiche e organizza scadenze e documenti per fase con riferimenti al bando.",
+    "pt-PT": "Identifique retificações e organize prazos e documentos por etapa, com referências para conferir cada exigência no edital."
+  },
+  "Como usar as skills?": {
+    "en-US": "How do I use skills?",
+    "it-IT": "Come si usano le skill?",
+    "pt-PT": "Como usar as skills?"
+  },
+  "· Na área de Skills, escolha a opção de enviar uma skill e selecione o ZIP sem descompactar. A disponibilidade depende das configurações da sua conta.": {
+    "en-US": "· Upload the ZIP in the Skills section without unzipping it.",
+    "it-IT": "· Carica lo ZIP nella sezione Skill senza estrarlo.",
+    "pt-PT": "· Na área de Skills, escolha a opção de enviar uma skill e selecione o ZIP sem descompactar. A disponibilidade depende das configurações da sua conta."
+  },
+  "· Extraia a pasta do ZIP dentro de": {
+    "en-US": "· Extract the ZIP folder into",
+    "it-IT": "· Estrai la cartella dello ZIP in",
+    "pt-PT": "· Extraia a pasta do ZIP dentro de"
+  },
+  "no projeto. O arquivo SKILL.md deve ficar dentro da pasta da skill.": {
+    "en-US": "in your project. Keep SKILL.md inside the skill folder.",
+    "it-IT": "nel progetto. Mantieni SKILL.md nella cartella della skill.",
+    "pt-PT": "no projeto. O arquivo SKILL.md deve ficar dentro da pasta da skill."
+  },
+  "ChatGPT, Gemini e outras IAs": {
+    "en-US": "ChatGPT, Gemini and other AI tools",
+    "it-IT": "ChatGPT, Gemini e altre IA",
+    "pt-PT": "ChatGPT, Gemini e outras IAs"
+  },
+  "· Abra o TXT, copie as instruções para uma conversa e acrescente o seu pedido.": {
+    "en-US": "· Open the TXT, copy the instructions into a chat and add your request.",
+    "it-IT": "· Apri il TXT, copia le istruzioni in una chat e aggiungi la richiesta.",
+    "pt-PT": "· Abra o TXT, copie as instruções para uma conversa e acrescente o seu pedido."
+  },
+  "Remova dados confidenciais antes de compartilhar informações com a IA. Confira os cálculos e as referências antes de usar o resultado.": {
+    "en-US": "Remove confidential information before using AI. Verify calculations and sources.",
+    "it-IT": "Rimuovi i dati riservati prima di usare l’IA. Verifica calcoli e fonti.",
+    "pt-PT": "Remova dados confidenciais antes de compartilhar informações com a IA. Confira os cálculos e as referências antes de usar o resultado."
+  },
+  "Acesse sua conta": {
+    "en-US": "Sign in to your account",
+    "it-IT": "Accedi al tuo account",
+    "pt-PT": "Inicie sessão na sua conta"
+  },
+  "ou use seu e-mail": {
+    "en-US": "or use your email",
+    "it-IT": "oppure usa la tua email",
+    "pt-PT": "ou utilize o seu e-mail"
+  },
+  "Criar conta gratuita": {
+    "en-US": "Create a free account",
+    "it-IT": "Crea un account gratuito",
+    "pt-PT": "Criar conta grátis"
+  },
+  "Voltar para o login": {
+    "en-US": "Back to sign in",
+    "it-IT": "Torna all’accesso",
+    "pt-PT": "Voltar ao início de sessão"
+  },
+  "Ajuda com o acesso": {
+    "en-US": "Sign-in help",
+    "it-IT": "Assistenza per l’accesso",
+    "pt-PT": "Ajuda para iniciar sessão"
+  },
+  "Use a mesma conta da área de domínios.": {
+    "en-US": "Use the same account you use for domains.",
+    "it-IT": "Usa lo stesso account dei domini.",
+    "pt-PT": "Use a mesma conta da área de domínios."
+  },
+  "Verificando acesso…": {
+    "en-US": "Checking access…",
+    "it-IT": "Verifica accesso…",
+    "pt-PT": "A verificar o acesso…"
+  },
+  "Ative o JavaScript para acessar a biblioteca.": {
+    "en-US": "Enable JavaScript to access your library.",
+    "it-IT": "Attiva JavaScript per accedere alla libreria.",
+    "pt-PT": "Ative o JavaScript para acessar a biblioteca."
+  },
+  "Buscar skill": {
+    "en-US": "Search skills",
+    "it-IT": "Cerca skill",
+    "pt-PT": "Pesquisar skill"
+  },
+  "voce@exemplo.com": {
+    "en-US": "you@example.com",
+    "it-IT": "tu@esempio.it",
+    "pt-PT": "voce@exemplo.com"
+  },
+  "Mínimo de 12 caracteres": {
+    "en-US": "At least 12 characters",
+    "it-IT": "Almeno 12 caratteri",
+    "pt-PT": "Mínimo de 12 caracteres"
+  },
+  "Encontre seu": {
+    "en-US": "Find your",
+    "it-IT": "Trova il tuo",
+    "pt-PT": "Encontre o seu"
+  },
+  "domínio.": {
+    "en-US": "domain.",
+    "it-IT": "dominio.",
+    "pt-PT": "domínio."
+  },
+  "Confira se o endereço está disponível e compare os valores de registro e renovação.": {
+    "en-US": "Check availability and compare registration and renewal prices.",
+    "it-IT": "Verifica la disponibilità e confronta i prezzi di registrazione e rinnovo.",
+    "pt-PT": "Verifique a disponibilidade e compare os preços de registo e renovação."
+  },
+  "Digite o nome ou cole o endereço do site.": {
+    "en-US": "Type a name or paste a website address.",
+    "it-IT": "Digita il nome o incolla l’indirizzo.",
+    "pt-PT": "Digite o nome ou cole o endereço do site."
+  },
+  "Tentar carregar novamente": {
+    "en-US": "Try loading again",
+    "it-IT": "Riprova",
+    "pt-PT": "Tentar carregar novamente"
+  },
+  "Falar com a Karen pelo WhatsApp": {
+    "en-US": "Message Karen on WhatsApp",
+    "it-IT": "Scrivi a Karen su WhatsApp",
+    "pt-PT": "Falar com a Karen pelo WhatsApp"
+  },
+  "02 / SEUS DADOS": {
+    "en-US": "02 / YOUR DETAILS",
+    "it-IT": "02 / I TUOI DATI",
+    "pt-PT": "02 / SEUS DADOS"
+  },
+  "CEP": {
+    "en-US": "Brazilian postal code",
+    "it-IT": "CAP brasiliano",
+    "pt-PT": "CEP"
+  },
+  "Sua escolha": {
+    "en-US": "Your selection",
+    "it-IT": "La tua scelta",
+    "pt-PT": "Sua escolha"
+  },
+  "MINHA CONTA": {
+    "en-US": "MY ACCOUNT",
+    "it-IT": "IL MIO ACCOUNT",
+    "pt-PT": "MINHA CONTA"
+  },
+  "Minhas skills e compras": {
+    "en-US": "My skills and purchases",
+    "it-IT": "Le mie skill e i miei acquisti",
+    "pt-PT": "Minhas skills e compras"
+  },
+  "Buscar nos meus domínios": {
+    "en-US": "Search my domains",
+    "it-IT": "Cerca nei miei domini",
+    "pt-PT": "Buscar nos meus domínios"
+  },
+  "Nenhum domínio ou pedido encontrado.": {
+    "en-US": "No domains or orders found.",
+    "it-IT": "Nessun dominio o ordine trovato.",
+    "pt-PT": "Nenhum domínio ou pedido encontrado."
+  },
+  "Limpar filtro": {
+    "en-US": "Clear filter",
+    "it-IT": "Cancella filtro",
+    "pt-PT": "Limpar filtro"
+  },
+  "Escolha o endereço": {
+    "en-US": "Choose an address",
+    "it-IT": "Scegli un indirizzo",
+    "pt-PT": "Escolha o endereço"
+  },
+  "Confira a extensão e o preço de renovação. A consulta não reserva o endereço.": {
+    "en-US": "Check the extension and renewal price. A search does not reserve the domain.",
+    "it-IT": "Controlla l’estensione e il prezzo di rinnovo. La ricerca non riserva il dominio.",
+    "pt-PT": "Confira a extensão e o preço de renovação. A consulta não reserva o endereço."
+  },
+  "Como funciona a renovação?": {
+    "en-US": "How do renewals work?",
+    "it-IT": "Come funziona il rinnovo?",
+    "pt-PT": "Como funciona a renovação?"
+  },
+  "O valor exibido é anual, em reais. A renovação é uma nova contratação anual; o valor de referência aparece na escolha do domínio e será confirmado antes da renovação. Nesta versão, a renovação é solicitada pelo atendimento, sem cobrança automática. Acompanhe a validade na sua conta e solicite a renovação antes do vencimento.": {
+    "en-US": "Prices are annual and in Brazilian reais. Renewal is a new annual purchase at the then-current price.",
+    "it-IT": "I prezzi sono annuali e in real brasiliani. Il rinnovo è un nuovo acquisto al prezzo in vigore.",
+    "pt-PT": "O valor exibido é anual, em reais. A renovação é uma nova contratação anual; o valor de referência aparece na escolha do domínio e será confirmado antes da renovação. Nesta versão, a renovação é solicitada pelo atendimento, sem cobrança automática. Acompanhe a validade na sua conta e solicite a renovação antes do vencimento."
+  },
+  "Como consultar um endereço .com.br?": {
+    "en-US": "How can I check a .com.br domain?",
+    "it-IT": "Come verifico un dominio .com.br?",
+    "pt-PT": "Como consultar um endereço .com.br?"
+  },
+  "Digite o endereço completo com .com.br e escolha o atendimento pelo WhatsApp. Karen confirma a disponibilidade e o preço antes do registro.": {
+    "en-US": "Request a manual check on WhatsApp for .com.br domains.",
+    "it-IT": "Richiedi una verifica manuale su WhatsApp per i domini .com.br.",
+    "pt-PT": "Indique o endereço completo com .com.br e escolha o atendimento pelo WhatsApp. A Karen confirma a disponibilidade e o preço antes do registo."
+  },
+  "Ex.: floresdamaria.com": {
+    "en-US": "Example: myflowers.com",
+    "it-IT": "Es.: fiorimiei.com",
+    "pt-PT": "Ex.: floresdamaria.com"
+  },
+  "Nome ou pedido": {
+    "en-US": "Name or order",
+    "it-IT": "Nome o ordine",
+    "pt-PT": "Nome ou pedido"
+  },
+  "Entre para baixar a skill gratuita.": {
+    "en-US": "Sign in to download the free skill.",
+    "it-IT": "Accedi per scaricare la skill gratuita.",
+    "pt-PT": "Inicie sessão para descarregar a skill gratuita."
+  },
+  "Entre para comparar as versões.": {
+    "en-US": "Sign in to compare editions.",
+    "it-IT": "Accedi per confrontare le versioni.",
+    "pt-PT": "Inicie sessão para comparar as versões."
+  },
+  "Crie sua conta": {
+    "en-US": "Create an account",
+    "it-IT": "Crea un account",
+    "pt-PT": "Crie a sua conta"
+  },
+  "Cadastrar e confirmar por e-mail": {
+    "en-US": "Register and confirm by email",
+    "it-IT": "Registrati e conferma via email",
+    "pt-PT": "Registar e confirmar por e-mail"
+  },
+  "Recuperar senha": {
+    "en-US": "Reset password",
+    "it-IT": "Recupera password",
+    "pt-PT": "Recuperar palavra-passe"
+  },
+  "Enviar link de recuperação": {
+    "en-US": "Send reset link",
+    "it-IT": "Invia link di recupero",
+    "pt-PT": "Enviar link de recuperação"
+  },
+  "Confirmar e-mail": {
+    "en-US": "Confirm email",
+    "it-IT": "Conferma email",
+    "pt-PT": "Confirmar e-mail"
+  },
+  "Escolha uma nova senha": {
+    "en-US": "Choose a new password",
+    "it-IT": "Scegli una nuova password",
+    "pt-PT": "Escolha uma nova palavra-passe"
+  },
+  "Se o cadastro precisar de confirmação, enviaremos um e-mail. Se já tem conta, entre ou redefina sua senha.": {
+    "en-US": "If confirmation is required, we will email you. Already registered? Sign in or reset your password.",
+    "it-IT": "Se la conferma è necessaria, ti invieremo un’email. Se hai già un account, accedi o reimposta la password.",
+    "pt-PT": "Se o registo precisar de confirmação, enviaremos um e-mail. Se já tem conta, inicie sessão ou redefina a palavra-passe."
+  },
+  "Se a conta for elegível, enviaremos um link. Se usou Google, entre com Google. Confira o spam ou fale com o suporte.": {
+    "en-US": "If eligible, you will receive a link. If you used Google, sign in with Google. Check spam or contact support.",
+    "it-IT": "Se possibile riceverai un link. Se hai usato Google, accedi con Google. Controlla lo spam o contatta l’assistenza.",
+    "pt-PT": "Se a conta for elegível, enviaremos um link. Se usou Google, entre com Google. Confira o spam ou fale com o suporte."
+  },
+  "Confira e-mail e senha. Se criou a conta com Google, use o botão Google.": {
+    "en-US": "Check your email and password. If you registered with Google, use the Google button.",
+    "it-IT": "Controlla email e password. Se ti sei registrato con Google, usa il pulsante Google.",
+    "pt-PT": "Verifique o e-mail e a palavra-passe. Se criou a conta com o Google, use o botão Google."
+  },
+  "Confirme seu e-mail antes de entrar. Use “Reenviar confirmação” se precisar.": {
+    "en-US": "Confirm your email before signing in. Use “Resend confirmation” if needed.",
+    "it-IT": "Conferma l’email prima di accedere. Usa “Invia di nuovo la conferma” se necessario.",
+    "pt-PT": "Confirme seu e-mail antes de entrar. Use “Reenviar confirmação” se precisar."
+  },
+  "E-mail confirmado. Entre na sua conta.": {
+    "en-US": "Email verified. Sign in to your account.",
+    "it-IT": "Email confermata. Accedi al tuo account.",
+    "pt-PT": "E-mail confirmado. Inicie sessão."
+  },
+  "Senha atualizada. Entre novamente.": {
+    "en-US": "Password updated. Sign in again.",
+    "it-IT": "Password aggiornata. Accedi di nuovo.",
+    "pt-PT": "Senha atualizada. Entre novamente."
+  },
+  "Link inválido ou expirado. Solicite outro e-mail.": {
+    "en-US": "Invalid or expired link. Request another email.",
+    "it-IT": "Link non valido o scaduto. Richiedi un’altra email.",
+    "pt-PT": "Link inválido ou expirado. Solicite outro e-mail."
+  },
+  "Google indisponível agora. Entre com e-mail e senha.": {
+    "en-US": "Google is unavailable. Sign in with email and password.",
+    "it-IT": "Google non disponibile. Accedi con email e password.",
+    "pt-PT": "Google indisponível agora. Entre com e-mail e senha."
+  },
+  "Baixe suas skills em ZIP ou TXT. Em Meus pedidos, consulte pagamentos e registros de domínio.": {
+    "en-US": "Download skills as ZIP or TXT. Find payments and domain registrations in My orders.",
+    "it-IT": "Scarica le skill in ZIP o TXT. Consulta pagamenti e domini in I miei ordini.",
+    "pt-PT": "Descarregue as skills em ZIP ou TXT. Consulte pagamentos e registos de domínio em Os meus pedidos."
+  },
+  "Meus domínios e solicitações": {
+    "en-US": "My domains and requests",
+    "it-IT": "I miei domini e richieste",
+    "pt-PT": "Meus domínios e solicitações"
+  },
+  "Ver pedido": {
+    "en-US": "View order",
+    "it-IT": "Vedi ordine",
+    "pt-PT": "Ver pedido"
+  },
+  "Quer um endereço para seu site?": {
+    "en-US": "Need a website address?",
+    "it-IT": "Vuoi un indirizzo per il sito?",
+    "pt-PT": "Quer um endereço para seu site?"
+  },
+  "Ver detalhes do domínio": {
+    "en-US": "Domain details",
+    "it-IT": "Dettagli dominio",
+    "pt-PT": "Ver detalhes do domínio"
+  },
+  "Versão completa": {
+    "en-US": "Full edition",
+    "it-IT": "Versione completa",
+    "pt-PT": "Versão completa"
+  },
+  "Liberada": {
+    "en-US": "Unlocked",
+    "it-IT": "Disponibile",
+    "pt-PT": "Liberada"
+  },
+  "Compare até três propostas, calcule margem e desconto máximo, e prepare mensagens de acompanhamento.": {
+    "en-US": "Compare up to three quotes, calculate margins and maximum discounts, and draft follow-ups.",
+    "it-IT": "Confronta tre preventivi, calcola margini e sconti massimi e prepara messaggi di follow-up.",
+    "pt-PT": "Compare até três propostas, calcule margem e desconto máximo, e prepare mensagens de acompanhamento."
+  },
+  "Compare lotes, confira documentos da empresa, compare o prazo original com o corrigido e identifique o impacto por lote e monte uma matriz de riscos com responsáveis.": {
+    "en-US": "Compare lots, check company documents, assess deadline changes by lot and assign risk owners.",
+    "it-IT": "Confronta lotti, verifica documenti e modifiche alle scadenze e crea una matrice dei rischi con i responsabili.",
+    "pt-PT": "Compare lotes, confira documentos da empresa, compare o prazo original com o corrigido e identifique o impacto por lote e monte uma matriz de riscos com responsáveis."
+  },
+  "Compra única. Baixe o ZIP e o TXT aqui após a aprovação. Não inclui assinatura de IA.": {
+    "en-US": "One-time purchase. Download ZIP and TXT here after approval. AI subscription not included.",
+    "it-IT": "Acquisto singolo. Scarica ZIP e TXT dopo l’approvazione. Abbonamento IA non incluso.",
+    "pt-PT": "Compra única. Baixe o ZIP e o TXT aqui após a aprovação. Não inclui assinatura de IA."
+  },
+  "Baixar ZIP": {
+    "en-US": "Download ZIP",
+    "it-IT": "Scarica ZIP",
+    "pt-PT": "Descarregar ZIP"
+  },
+  "Baixar TXT": {
+    "en-US": "Download TXT",
+    "it-IT": "Scarica TXT",
+    "pt-PT": "Descarregar TXT"
+  },
+  "Solicitar registro de domínio brasileiro": {
+    "en-US": "Request a Brazilian domain",
+    "it-IT": "Richiedi un dominio brasiliano",
+    "pt-PT": "Solicitar registo de domínio brasileiro"
+  },
+  "A disponibilidade e o preço são confirmados pelo WhatsApp. A consulta manual não reserva o domínio.": {
+    "en-US": "Availability and price are confirmed on WhatsApp. A manual check does not reserve the domain.",
+    "it-IT": "Disponibilità e prezzo sono confermati su WhatsApp. La verifica manuale non riserva il dominio.",
+    "pt-PT": "A disponibilidade e o preço são confirmados pelo WhatsApp. A consulta manual não reserva o domínio."
+  },
+  "Buscar outras extensões": {
+    "en-US": "Search other extensions",
+    "it-IT": "Cerca altre estensioni",
+    "pt-PT": "Pesquisar outras extensões"
+  },
+  "Consultar pelo WhatsApp": {
+    "en-US": "Check via WhatsApp",
+    "it-IT": "Chiedi su WhatsApp",
+    "pt-PT": "Consultar pelo WhatsApp"
+  },
+  "Salvar solicitação na conta": {
+    "en-US": "Save request to account",
+    "it-IT": "Salva richiesta nell’account",
+    "pt-PT": "Guardar pedido na conta"
+  },
+  "Entrar para salvar solicitação": {
+    "en-US": "Sign in to save request",
+    "it-IT": "Accedi per salvare la richiesta",
+    "pt-PT": "Iniciar sessão para guardar o pedido"
+  },
+  "Salvar não reserva o domínio nem gera cobrança.": {
+    "en-US": "Saving does not reserve the domain or incur a charge.",
+    "it-IT": "Salvare non riserva il dominio e non comporta addebiti.",
+    "pt-PT": "Guardar não reserva o domínio nem gera cobranças."
+  },
+  "Consulta gratuita. Para solicitar o registro, escolha um domínio e fale com Karen no WhatsApp. O pagamento online está desativado.": {
+    "en-US": "Free search. Choose a domain and contact Karen on WhatsApp to request registration. Online payments are disabled.",
+    "it-IT": "Ricerca gratuita. Scegli un dominio e contatta Karen su WhatsApp per registrarlo. Pagamenti online disattivati.",
+    "pt-PT": "Consulta gratuita. Escolha o domínio e fale com a Karen no WhatsApp para pedir o registo. O pagamento online está desativado."
+  },
+  "Confirme a disponibilidade e as condições com Karen antes de registrar.": {
+    "en-US": "Check availability and terms with Karen before registering.",
+    "it-IT": "Verifica disponibilità e condizioni con Karen prima di registrare.",
+    "pt-PT": "Confirme a disponibilidade e as condições com a Karen antes de registar."
+  },
+  "A consulta vale por 10 minutos e não reserva o domínio.": {
+    "en-US": "The result is valid for 10 minutes and does not reserve the domain.",
+    "it-IT": "Il risultato è valido per 10 minuti e non riserva il dominio.",
+    "pt-PT": "A consulta vale por 10 minutos e não reserva o domínio."
+  },
+  "Resultado da consulta": {
+    "en-US": "Search results",
+    "it-IT": "Risultati della ricerca",
+    "pt-PT": "Resultado da consulta"
+  },
+  "Pedir ajuda pelo WhatsApp": {
+    "en-US": "Ask for help on WhatsApp",
+    "it-IT": "Chiedi aiuto su WhatsApp",
+    "pt-PT": "Pedir ajuda pelo WhatsApp"
+  },
+  "Ver solicitação": {
+    "en-US": "View request",
+    "it-IT": "Vedi richiesta",
+    "pt-PT": "Ver solicitação"
+  },
+  "Esse nome já está em uso nas extensões consultadas.": {
+    "en-US": "This name is taken for the extensions checked.",
+    "it-IT": "Nome già in uso per le estensioni verificate.",
+    "pt-PT": "Esse nome já está em uso nas extensões consultadas."
+  },
+  "Disponibilidade não confirmada": {
+    "en-US": "Availability unconfirmed",
+    "it-IT": "Disponibilità non confermata",
+    "pt-PT": "Disponibilidade não confirmada"
+  },
+  "Consultar preço na conta": {
+    "en-US": "Check price in your account",
+    "it-IT": "Verifica il prezzo nel tuo account",
+    "pt-PT": "Consultar preço na conta"
+  },
+  "Subtotal de instalação": {
+    "en-US": "Installation subtotal",
+    "it-IT": "Subtotale installazione",
+    "pt-PT": "Subtotal de instalação"
+  },
+  "1 pendência": {
+    "en-US": "1 missing",
+    "it-IT": "1 mancante",
+    "pt-PT": "1 pendência"
+  },
+  "3 de 3 conferidos no exemplo": {
+    "en-US": "3 of 3 checked in this example",
+    "it-IT": "3 su 3 verificati nell’esempio",
+    "pt-PT": "3 de 3 conferidos no exemplo"
+  },
+  "Use de 1 a 99 unidades e um preço positivo, como 350,00.": {
+    "en-US": "Enter 1–99 units and a positive price, such as 350,00.",
+    "it-IT": "Inserisci 1–99 unità e un prezzo positivo, come 350,00.",
+    "pt-PT": "Use de 1 a 99 unidades e um preço positivo, como 350,00."
+  },
+  "Informe uma quantidade inteira entre 0 e 99.999.": {
+    "en-US": "Enter an integer between 0 and 99,999.",
+    "it-IT": "Inserisci un numero intero tra 0 e 99.999.",
+    "pt-PT": "Informe uma quantidade inteira entre 0 e 99.999."
+  },
+  "Informe a quantidade.": {
+    "en-US": "Enter a quantity.",
+    "it-IT": "Inserisci la quantità.",
+    "pt-PT": "Informe a quantidade."
+  },
+  "Atestado": {
+    "en-US": "Certificate",
+    "it-IT": "Certificato",
+    "pt-PT": "Atestado"
+  },
+  "Extensão fora da busca": {
+    "en-US": "Unsupported extension",
+    "it-IT": "Estensione non supportata",
+    "pt-PT": "Extensão fora da busca"
+  },
+  "Abrir conta": {
+    "en-US": "Open account",
+    "it-IT": "Apri account",
+    "pt-PT": "Abrir conta"
+  },
+  "Buscar skill, domínio, pedido ou pagamento": {
+    "en-US": "Search skills, domains, orders and payments",
+    "it-IT": "Cerca skill, domini, ordini e pagamenti",
+    "pt-PT": "Buscar skill, domínio, pedido ou pagamento"
+  },
   "Criei uma plataforma de ensino doméstico em Portugal com jogos e desafios do 1.º ao 9.º ano. As famílias podem acompanhar o progresso de cada criança.": {
     "en-US": "I built a homeschooling platform for families in Portugal. Children in grades 1 to 9 learn through games and challenges, and families can track each child’s progress.",
     "it-IT": "Ho creato una piattaforma per l’istruzione parentale in Portogallo con giochi e sfide dal 1º al 9º anno. Le famiglie possono seguire i progressi di ogni bambino.",

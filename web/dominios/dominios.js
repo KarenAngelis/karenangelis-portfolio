@@ -293,10 +293,19 @@ async function search(raw) {
       results.scrollIntoView({block:'nearest'});
       return;
     }
+    if(suffix==='com.br'){
+      results.append(element('h2','Solicitar registro de domínio brasileiro'),
+        element('p',term,'chosen-domain'),
+        element('p','A disponibilidade e o preço são confirmados pelo WhatsApp. A consulta manual não reserva o domínio.','hint'),
+        contact(term,'Consultar pelo WhatsApp'),
+        action('Buscar outras extensões',()=>{query.value=label;search(label)}));
+      results.scrollIntoView({block:'nearest'});
+      return;
+    }
     results.append(element('h2','Extensão fora da busca'),
       element('p','Não consultamos .'+suffix+' automaticamente. A disponibilidade de '+term+' não foi verificada.','hint'),
       action('Buscar '+label+' em outras extensões',()=>{query.value=label;search(label)}));
-    if(parts.length===1 || suffix==='com.br') results.append(contact(term,'Consultar pelo WhatsApp'));
+    if(parts.length===1) results.append(contact(term,'Consultar pelo WhatsApp'));
     results.scrollIntoView({block:'nearest'});
     return;
   }
@@ -657,7 +666,7 @@ async function loadStore(verifyToken) {
     $('#store-help').hidden = state.config.search_ready;
     if (state.config.search_ready) {
       const extensions=state.config.tlds.map(t=>'.'+t);
-      $('#extension-hint').textContent = 'Digite o nome ou cole o endereço. Extensões consultadas: '+extensions.join(', ')+'.';
+      $('#extension-hint').textContent = 'Consulta automática: '+extensions.join(', ')+'. Atendimento manual para .com.br.';
       query.placeholder = 'Ex.: floresdamaria'+extensions[0];
     }
     $('#store-status').textContent = !state.config.search_ready ? 'Estamos preparando a compra de domínios. Por enquanto, fale com Karen para escolher seu endereço; nenhuma cobrança está disponível aqui.' : !state.config.sales_ready ? 'Consulta gratuita. Para solicitar o registro, escolha um domínio e fale com Karen no WhatsApp. O pagamento online está desativado.' : state.config.test_mode ? 'Ambiente de testes: não use dados reais nem faça compras para uso definitivo.' : 'Escolha seu endereço. O preço anual e a renovação aparecem antes do pagamento.';

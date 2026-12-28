@@ -2,6 +2,10 @@ const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
 const cards = [...root.querySelectorAll('.catalog-grid article')];
 const search = find('input[type=search]');
+const edition=find('#edition');
+// The translated label can change while someone is searching. Keep the original searchable too.
+const sourceText=new Map(cards.map(card=>[card,card.textContent]));
+const freeTerms=new Set(['gratis','gratuito','gratuita','gratuitos','gratuitas','free','gratuite']);
 const categories = find('#categories');
 const areas = [...new Set(cards.map(card => card.dataset.skillArea))];
 const selector = document.createElement('select');
@@ -15,13 +19,14 @@ let area = '', page = 0;
 
 // Store filters only on this history entry. A new visit starts with the full catalog.
 function rememberCatalog() {
-  const catalog={area,query:search.value,offset:page*pageSize()};
+  const catalog={area,edition:edition.value,query:search.value,offset:page*pageSize()};
   try { history.replaceState({...history.state,catalog},''); } catch { /* Navigation still works without history storage. */ }
 }
 function restoreCatalog() {
   const saved=history.state?.catalog;
   if (!saved || typeof saved.query!=='string' || !Number.isSafeInteger(saved.offset) || saved.offset<0) return;
   area=areas.includes(saved.area) ? saved.area : '';
+  edition.value=['free','plus'].includes(saved.edition)?saved.edition:'';
   search.value=saved.query;
   page=Math.floor(saved.offset/pageSize());
 }
@@ -33,11 +38,16 @@ function normalize(value) {
 
 function filter() {
   const labels = new Map([...categories.querySelectorAll('button,option')].map(item=>[item.value,item.textContent]));
-  const words = normalize(search.value).split(/\s+/);
+  const words = normalize(search.value).split(/\s+/).map(word=>freeTerms.has(word)?'gratis':word);
   const matches = cards.filter(card => {
     if (area && card.dataset.skillArea !== area) return false;
+    const hasPaid=!!card.querySelector('.skill-pricing');
+    if(edition.value && hasPaid!==(edition.value==='plus')) return false;
     const category=card.dataset.skillArea;
-    const content = normalize([card.textContent,category,labels.get(category),card.dataset.terms].join(' '));
+    const source=sourceText.get(card);
+    // All current skills include a free edition, including the two with paid upgrades.
+    const content=normalize([source,card.textContent,category,labels.get(category),card.dataset.terms,
+      'gratis claude chatgpt codex'].join(' '));
     return words.every(word => content.includes(word));
   });
   const size = pageSize();
@@ -49,7 +59,7 @@ function filter() {
   for (const button of categories.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === area));
   }
-  clear.hidden = !area && !search.value;
+  clear.hidden = !area && !search.value && !edition.value;
   const first = page*size+1;
   result.textContent = !matches.length ? 'Nenhuma skill encontrada. Tente outra palavra ou categoria.'
     : matches.length===1 ? '1 skill encontrada'
@@ -83,8 +93,9 @@ if (areas.length > 5) {
     categories.append(button);
   }
 }
+edition.onchange = () => {page=0;filter();};
 search.oninput = () => { page = 0; filter(); };
-clear.onclick = () => { search.value = area = ''; page = 0; filter(); search.focus(); };
+clear.onclick = () => { search.value = area = edition.value = ''; page = 0; filter(); search.focus(); };
 pages.onclick = event => {
   if (!event.target.matches('button')) return;
   page += event.target === pages.firstElementChild ? -1 : 1;
@@ -99,7 +110,13 @@ compact.addEventListener('change', () => {
 });
 window.addEventListener('portfolio-language',filter);
 root.addEventListener('click', event => {
-  if (event.target.closest('a[href]')) rememberCatalog();
+  const link=event.target.closest('a[href]');
+  if(!link) return;
+  rememberCatalog();
+  if(link.pathname==='/demos/studio/'){
+    const key=link.closest('article')?.dataset.example;
+    try { sessionStorage.setItem('ka-editor',JSON.stringify({catalog:history.state.catalog,key})); } catch {}
+  }
 },true);
 window.addEventListener('pagehide',rememberCatalog);
 window.addEventListener('pageshow',event=>{
@@ -108,6 +125,22 @@ window.addEventListener('pageshow',event=>{
     filter();
   }
 });
+// Only the editor's explicit return link may restore a previous visit.
+let resumeKey;
+if(location.hash==='#voltar-skills'){
+  try {
+    const saved=JSON.parse(sessionStorage.getItem('ka-editor'));
+    sessionStorage.removeItem('ka-editor');
+    resumeKey=saved?.key;
+    history.replaceState({...history.state,catalog:saved?.catalog},'',location.search+'#skills-ia');
+  } catch {}
+  window.addEventListener('load',()=>{
+    const item=cards.find(card=>card.dataset.example===resumeKey && !card.hidden);
+    const target=item?.querySelector('.edit-link') || search;
+    target.focus({preventScroll:true});
+    (item || root).scrollIntoView({block:'center',behavior:'instant'});
+  },{once:true});
+}
 restoreCatalog();
 find('.catalog-tools').hidden = false;
 filter();
@@ -197,7 +230,7 @@ for (const card of cards) {
     for (const other of dialog.querySelectorAll('form,.creative-demo')) other.hidden = other !== panel;
     find('#demo-title').textContent = card.querySelector('h3').textContent;
     account.href = card.querySelector('.skill-footer a:not(.edit-link)').href;
-    account.textContent = creative ? 'Baixar skill grátis' : 'Comparar versões na conta';
+    account.textContent = creative ? 'Entrar para baixar' : 'Entrar para escolher';
     disclosure.textContent = card.querySelector('.edit-link')
       ? 'Abra o editor pela imagem ou adapte o prompt para usar na sua IA.'
       : resetArt
