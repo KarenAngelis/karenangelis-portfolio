@@ -698,6 +698,13 @@
       "linkLabel": "Visitar aplicação"
     },
     {
+      "name": "Caderno de Casa",
+      "category": "fullstack",
+      "description": "Criei uma plataforma de ensino doméstico em Portugal com jogos e desafios do 1.º ao 9.º ano. As famílias podem acompanhar o progresso de cada criança.",
+      "url": "https://cadernodecasa.pt/",
+      "linkLabel": "Visitar site"
+    },
+    {
       "name": "Platina Logtec",
       "category": "frontend",
       "description": "Site desenvolvido por mim para a Platina Logtec, disponível em platinalogtec.com.br.",
