@@ -59,7 +59,7 @@ async function refreshPurchases(){
     if(!uncertain)status.replaceChildren();
     if(newlyOwned){
       status.replaceChildren(node('strong',sourceText(newlyOwned.querySelector('h2'))),
-        node('p','Pagamento aprovado. Sua versão completa está disponível.'),downloads(newlyOwned,true,true));
+        node('p','Pagamento aprovado. Sua versão completa está disponível.'));
       if(view==='all' && !$('#filter').value && (!selected||selected===newlyOwned))switchTo('paid','',false);
       else display();
     }else display();
@@ -154,7 +154,7 @@ async function busy(button, action) {
   button.disabled = true;
   if (button === $('#submit')) $('#links').inert = true;
   const card=button.closest('article');
-  const output=button.closest('.actions')?.querySelector('output') || card?.querySelector('output') || status;
+  const output=button.closest('.actions,.payment-actions')?.querySelector('output') || card?.lastElementChild.querySelector(':scope > output') || status;
   if(card && !output.closest('.actions')) button.after(output);
   const pending=document.createTextNode('Aguarde…');
   output.replaceChildren(pending);
@@ -256,13 +256,15 @@ async function signedIn(user) {
         showPaymentResult(returned,product,order);
         purchases?.postMessage('updated');
       }
-      const receipt=node('button','Ver pedido');
-      receipt.className='receipt';
-      receipt.onclick=()=>{
-        switchTo('orders',query.get('pedido'));
-        focusResult($('#records article'));
-      };
-      status.append(' ',receipt);
+      if(uncertain || !(product.pending || product.needsCheck)){
+        const receipt=node('button','Ver pedido');
+        receipt.className='receipt';
+        receipt.onclick=()=>{
+          switchTo('orders',query.get('pedido'));
+          focusResult($('#records article'));
+        };
+        status.append(' ',receipt);
+      }
       status.scrollIntoView({block:'nearest'});
     }
     if (selected && !saved) {
@@ -310,15 +312,13 @@ function showPaymentResult(card,product,order){
     const check=node('button','Conferir pagamento');
     check.onclick=()=>{
       if(refresh.disabled)return;
-      if(card.hidden || view!=='all')switchTo('all');
-      refresh.scrollIntoView({block:'center'});
-      refresh.click();
+      busy(check,()=>refreshPayment(card.dataset.slug));
     };
-    actions.append(check);
+    actions.append(check,node('output',''));
   }
   status.replaceChildren(node('strong',sourceText(card.querySelector('h2'))),node('p',message));
-  if(order.status==='approved' && product.owned) status.append(downloads(card,true,true));
   if(actions.childElementCount)status.append(actions);
+  if(product.pending || product.needsCheck) switchTo('orders','',false);
 }
 
 function downloads(card, paid, compact=false) {
@@ -331,8 +331,16 @@ function downloads(card, paid, compact=false) {
     button.onclick = () => busy(button, () => download(card.dataset.slug, format, paid));
     group.append(button);
   }
-  if(compact) group.append(node('output',''));
+  const guide=node('p','ZIP para instalar no Claude ou Codex. TXT para copiar as instruções e colar em outra IA.');
+  guide.className='format-guide';
+  group.append(guide);
+  group.append(node('output',''));
   return group;
+}
+
+async function refreshPayment(slug){
+  await api('library/' + slug + '/refresh', {});
+  location.reload();
 }
 
 function renderOffer(card, product) {
@@ -380,10 +388,7 @@ function renderOffer(card, product) {
     const refresh = document.createElement('button');
     refresh.textContent = 'Já paguei · Conferir pagamento';
     refresh.className = 'recheck';
-    refresh.onclick = () => busy(refresh, async () => {
-      await api('library/' + slug + '/refresh', {});
-      return location.reload();
-    });
+    refresh.onclick = () => busy(refresh, () => refreshPayment(slug));
     box.append(refresh);
   }
   if (product.state && !product.owned && !product.pending)
@@ -508,14 +513,18 @@ async function loadDomains(){
       list.push(...page.orders);
       more=page.more && page.orders.length;
     }
-    if(libraryReady && JSON.stringify(domainOrders)===JSON.stringify(list))return;
+    if(libraryReady && $('#domain-info a') && JSON.stringify(domainOrders)===JSON.stringify(list))return;
     domainOrders=list;
     $('#registered').textContent=list.filter(o=>o.status==='active' && o.expires*1000>Date.now()).length;
     $('#domain-info').replaceChildren(node('a','Consultar domínio'),node('a','Gerenciar domínios'));
     $('#domain-info a').href='/dominios/';
     $('#domain-info a:last-child').href='/dominios/#my-domains';
     if(libraryReady) display();
-  } catch { $('#domain-info').textContent='Não foi possível consultar seus domínios. Acesse Meus domínios para tentar novamente.'; }
+  } catch {
+    const retry=node('button','Tentar novamente');
+    retry.onclick=()=>{retry.disabled=true;loadDomains();};
+    $('#domain-info').replaceChildren(node('span','Não foi possível atualizar os domínios.'),retry);
+  }
 }
 function domainUrl(o){return '/dominios/?pedido='+encodeURIComponent(o.id)+'#my-domains';}
 function domainStatus(o){
@@ -526,9 +535,11 @@ function updateCount(hits,filtered){
   const total=Object.values(catalog).reduce((n,p)=>n+(p.orders?.length||0),0);
   const count=libraryReady && domainOrders ? total+domainOrders.length : '—';
   $('#history strong').textContent=count;
-  $('#order-count').hidden=view!=='orders';
+  const domainSearch=view==='domains' && filtered;
+  $('#order-count').hidden=view!=='orders' && !domainSearch;
   const totalLabel=filtered?hits+' / '+count:count;
-  $('#total').replaceChildren(node('strong','Meus pedidos'),document.createTextNode(' · '+totalLabel));
+  const summary=domainSearch ? hits+' / '+(domainOrders?.length ?? '—') : totalLabel;
+  $('#total').replaceChildren(node('strong',domainSearch?'Meus domínios':'Meus pedidos'),document.createTextNode(' · '+summary));
   $('#clear-orders').hidden=!filtered;
 }
 function renderDomains(words){
@@ -568,6 +579,8 @@ function renderAttention(){
   const domains=(domainOrders||[]).filter(needsAttention).sort(byUrgency);
   const pending=cards.filter(card=>{
     const item=catalog[card.dataset.slug];
+    if(view==='orders' && !$('#filter').value && !$('#situation').value && item?.orders?.length)return false;
+    if(status.querySelector('.payment-actions') && item?.orders?.some(o=>o.id===query.get('pedido')))return false;
     return item && !item.owned && (item.pending || item.started || item.needsCheck);
   });
   const total=domains.length+pending.length;
@@ -603,6 +616,7 @@ function display(){
   const count=renderDomains(words);
   let hits=view==='domains'?count:0;
   $('#domains-pane').hidden=view!=='domains';
+  $('#skill-help').hidden=view==='domains';
   $('#situation').hidden=view!=='orders';
   $('[data-view=free]').hidden=!['all','free'].includes(view);
   renderAttention();
@@ -669,6 +683,7 @@ function display(){
   if(!hits && !term && view==='domains') $('#empty').textContent='Você ainda não tem domínios ou solicitações.';
   else if(!hits && !term && view==='orders' && !$('#situation').value) $('#empty').textContent='Você ainda não fez pedidos. Consulte as skills em Explorar skills ou pesquise um domínio.';
   else if(!hits && !term && view==='paid') $('#empty').textContent='Você ainda não comprou uma edição completa. As versões gratuitas já estão disponíveis.';
+  else if(view==='domains') $('#empty').textContent='Nenhum domínio encontrado. Busque pelo nome ou pelo número do pedido.';
   else if(view==='orders') $('#empty').textContent='Nenhum pedido corresponde aos filtros.';
   else $('#empty').textContent='Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca.';
 }
@@ -718,5 +733,5 @@ function switchTo(next,term='',move=true,situation=''){
 for(const b of document.querySelectorAll('[data-view]')) b.onclick=()=>switchTo(b.dataset.view==='free' && view==='free'?'all':b.dataset.view);
 $('#filter').oninput=$('#situation').onchange=()=>{display();rememberDesk();};
 
-$('#clear-orders').onclick=()=>{switchTo('orders');$('#filter').focus({preventScroll:true});};
+$('#clear-orders').onclick=()=>{switchTo(view);$('#filter').focus({preventScroll:true});};
 window.addEventListener('portfolio-language',()=>{if(libraryReady)display();});

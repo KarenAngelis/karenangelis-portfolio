@@ -767,6 +767,13 @@ async function loadStore(verifyToken) {
         else if(results.querySelector('.request-help')) requested=name;
         if(state.user && requested) resumePurchase();
         else if($('#auth-dialog').open)showDomainContext();
+        else if(selection && !changed && !state.user && !state.checkout){
+          const action=$('#assisted button.lime') || results.querySelector('.selected button, .request-help button.lime');
+          if(action && document.activeElement===document.body){
+            action.scrollIntoView({block:'center',behavior:'instant'});
+            action.focus({preventScroll:true});
+          }
+        }
       }
     }
     if (!verifyToken && !state.resetToken && (wanted || location.hash==='#my-domains')) {

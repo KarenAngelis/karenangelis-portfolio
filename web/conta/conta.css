@@ -179,3 +179,6 @@ main:has(#session:not([hidden])){margin-top:16px}
 #domain-list a:last-child{background:var(--lime);color:var(--bg)}
 #domain-list a:hover,#clear-orders:hover{border-color:var(--lime)}
 @media(max-width:540px){#domain-list a{flex:1 1 auto}#attention>div{padding:10px 14px}#attention a{padding:8px 0}}
+
+.actions .format-guide{flex-basis:100%;margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
+#domain-info button{margin:6px 0}

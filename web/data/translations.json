@@ -9288,5 +9288,20 @@
     "en-US": "My domains in my account",
     "it-IT": "I miei domini nell’account",
     "pt-PT": "Os meus domínios na conta"
+  },
+  "Não foi possível atualizar os domínios.": {
+    "en-US": "Could not refresh domains.",
+    "it-IT": "Impossibile aggiornare i domini.",
+    "pt-PT": "Não foi possível atualizar os domínios."
+  },
+  "Nenhum domínio encontrado. Busque pelo nome ou pelo número do pedido.": {
+    "en-US": "No domains found. Search by domain name or order number.",
+    "it-IT": "Nessun dominio trovato. Cerca per nome o numero di ordine.",
+    "pt-PT": "Nenhum domínio encontrado. Pesquise pelo nome ou número da encomenda."
+  },
+  "ZIP para instalar no Claude ou Codex. TXT para copiar as instruções e colar em outra IA.": {
+    "en-US": "Use ZIP to install in Claude or Codex. Use TXT to copy the instructions into another AI tool.",
+    "it-IT": "Usa ZIP per installare su Claude o Codex. Usa TXT per copiare le istruzioni in un altro strumento di IA.",
+    "pt-PT": "ZIP para instalar no Claude ou Codex. TXT para copiar as instruções e colar noutra IA."
   }
 }

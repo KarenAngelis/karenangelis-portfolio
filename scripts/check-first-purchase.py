@@ -28,6 +28,9 @@ class Checkout(Payments):
     result = "approved"
 
     def call(self, method, path, body=None, key=None):
+        if method=="GET" and path.startswith("/v1/payments/search?external_reference="):
+            assert self.body["external_reference"] in path
+            return {"results":[{"id":12345}]}
         assert (method,path) == ("POST","/checkout/preferences")
         self.body = body
         return {"id":"test","init_point":CHECKOUT}
@@ -62,6 +65,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.screenshot(path=f".artifacts/journey-{width}-{flow}-{tag}.jpg")
     errors=[]
     chats=[]
+    outage=False
     page.on("pageerror",lambda error:errors.append(str(error)))
     with TestClient(app,base_url=BASE) as api:
         def intercept(route):
@@ -75,6 +79,8 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 return route.abort()
             if "/api/stats/" in req.url:
                 return route.fulfill(json={})
+            if outage and req.url==BASE+"/api/domains/orders":
+                return route.fulfill(status=503,json={"detail":"indisponível"})
             api.cookies.clear()
             response=api.request(req.method,req.url,headers=req.all_headers(),content=req.post_data_buffer)
             route.fulfill(status=response.status_code,headers=dict(response.headers),body=response.content)
@@ -98,6 +104,11 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             else:
                 page.locator(".result-price button").first.click()
             if flow=="assisted":
+                page.click("#assisted button.lime")
+                expect(page.locator("#auth-form")).to_be_visible()
+                page.reload()
+                expect(page.locator("#assisted button.lime")).to_be_in_viewport()
+                shot("resumed")
                 page.click("#assisted button.lime")
             form="#auth-form"
 
@@ -221,7 +232,17 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator(".selected .offer .actions")).to_have_count(0)
                 if scenario=="pending":
                     expect(page.locator(".selected .offer .primary")).to_have_count(0)
+                    expect(page.locator("#history")).to_have_attribute("aria-pressed","true")
+                    expect(page.locator("#attention")).to_be_hidden()
+                    expect(page.locator("#records article")).to_have_count(1)
+                    if "--shots" in sys.argv:
+                        page.screenshot(path=f".artifacts/journey-{width}-pending.jpg")
                     expect(page.locator("#status .payment-actions")).to_contain_text("Conferir pagamento")
+                    with page.expect_navigation():
+                        page.click("#status .payment-actions button")
+                    expect(page.locator("#history")).to_have_attribute("aria-pressed","true")
+                    expect(page.locator("#records article")).to_contain_text("Pagamento pendente")
+                    expect(page.locator("#attention")).to_be_hidden()
                 else:
                     page.locator("#status .payment-actions button").first.click()
                     expect(page.locator(".selected .offer .primary")).to_be_focused()
@@ -244,8 +265,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     previous.screenshot(path=f".artifacts/sync-{width}.jpg")
                 previous.close()
                 page.bring_to_front()
-                check_file("#status .actions button:first-child","zip")
-                check_file("#status .actions button:nth-child(2)","txt")
+                expect(page.locator("#status .actions")).to_have_count(0)
+                expect(page.locator(".offer:visible .format-guide")).to_contain_text("TXT")
+                check_file(".selected .offer .actions button:first-child","zip")
+                check_file(".selected .offer .actions button:nth-child(2)","txt")
                 page.click("#status .receipt")
                 expect(page.locator("#records")).to_contain_text(order)
                 for code, approved, action in [
@@ -289,7 +312,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 shot("zero")
                 page.click("#clear-orders")
                 expect(page.locator("#records article")).to_have_count(2)
-                for term in ("pago","orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
+                for term in ("29,90","R$ 29,90","29.90","pago","orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
                     page.fill("#filter",term)
                     expect(page.locator("#records article")).to_have_count(1)
                     expect(page.locator("#records")).to_contain_text(order)
@@ -338,6 +361,21 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#domain-list a").last).to_have_text("Solicitar renovação")
             assert domain in page.locator("#domain-list a").last.get_attribute("href")
             shot("active")
+            if flow=="assisted":
+                for outage in (True,False):
+                    with page.expect_response(BASE+"/api/domains/orders") as response:
+                        page.evaluate("window.dispatchEvent(new Event('focus'))")
+                    assert response.value.status==(503 if outage else 200)
+                    expect(page.locator("#domain-info button" if outage else "#domain-info a:first-child")).to_be_visible()
+                shot("recovered")
+                page.fill("#filter","naoexiste")
+                expect(page.locator("#empty")).to_contain_text("Nenhum domínio")
+                expect(page.locator("#skill-help")).to_be_hidden()
+                expect(page.locator("#total")).to_contain_text("0 / 1")
+                shot("none")
+                page.click("#clear-orders")
+                expect(page.locator("#domain-list")).to_contain_text(domain)
+                expect(page.locator("#filter")).to_have_value("")
             if flow=="assisted":
                 store.execute("UPDATE assisted SET expires=? WHERE domain=?",(int(time.time())+5*86400,domain))
                 page.goto(BASE+"/dominios/")

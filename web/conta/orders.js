@@ -1,4 +1,4 @@
-import {label,validity} from './states.js';
+import {brl,label,validity} from './states.js';
 import {normalize,matchesWords} from '../assets/search.js';
 import {t} from '../assets/i18n.js?v=shop2';
 
@@ -24,6 +24,10 @@ export function matchesOrder(row,words){
   const text=[row.title,row.id,row.payment_id,'pedido order ordine',searchGroups[groupFor(row)],
     row.domain?'domínio domain dominio':'skill completa',
     validity(row),...states,...payments.map(p=>p.payment_id)];
+  if(row.amount){
+    const amount=(row.amount/100).toFixed(2);
+    text.push(brl(row.amount),amount,amount.replace('.',','));
+  }
   if(row.payment_id || payments.length)text.push('pagamento payment');
   const content=normalize(text.flatMap(value=>value?[String(value),t(String(value))]:[]).join(' '));
   return matchesWords(content,words);
