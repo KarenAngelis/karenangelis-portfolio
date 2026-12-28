@@ -10,3 +10,5 @@
   .account-page header.nav{gap:8px;flex-wrap:nowrap;padding:12px 4%}
   .account-page header.nav .language-picker{margin-left:0}
 }
+
+@media(min-width:1101px){header.nav .language-picker .language-short{display:none}}

@@ -52,6 +52,7 @@ with sync_playwright() as p:
         expect(page.locator('#records')).to_contain_text('Pagamento 999')
         expect(page.locator('#records')).to_contain_text('24,90')
         expect(page.locator('#records')).to_contain_text('duplicada')
+        page.click('[data-view=all]')
         page.click('[data-view=free]')
         page.goto(base+'/dominios/#my-domains')
         page.wait_for_selector('#domain-filter')

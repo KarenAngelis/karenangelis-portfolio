@@ -24,7 +24,7 @@
 </header>
 <main>
   <section id="session" hidden>
-    <strong id="email"></strong><a href="/gestao/" id="manage" hidden>Gestão de vendas</a><a href="/dominios/#my-domains">Meus domínios</a><button id="logout">Sair</button>
+    <strong id="email"></strong><a href="/gestao/" id="manage" hidden>Gestão de vendas</a><button id="logout">Sair</button>
   </section>
   <div class="layout">
     <section class="catalog">
@@ -32,20 +32,31 @@
       <h1>Minha <em>conta</em></h1>
       <p id="intro">Crie sua conta grátis para baixar skills, acompanhar compras e consultar seus domínios.</p>
       <section id="desk" hidden>
-        <div class="metrics">
-          <button id="purchased">Skills compradas <strong>…</strong></button>
-          <button id="history">Meus pedidos <strong>…</strong></button>
-          <a href="/dominios/#my-domains">Domínios registrados <strong id="registered">…</strong></a>
-        </div>
-        <p id="domain-info" role="status">Consultando domínios…</p>
-        <div id="domain-list"></div>
-        <nav class="tabs" aria-label="Minha biblioteca">
-          <button data-view="all" aria-pressed="true">Biblioteca</button>
-          <button data-view="paid">Compradas</button>
-          <button data-view="free">Gratuitas</button>
-          <button data-view="orders">Pedidos</button>
+        <div id="attention" hidden></div>
+        <nav class="tabs" aria-label="Minha conta">
+          <button data-view="paid" id="purchased" aria-pressed="false">Minhas compras <strong>…</strong></button>
+          <button data-view="domains" aria-pressed="false">Meus domínios</button>
+          <button data-view="orders" id="history" aria-pressed="false">Pagamentos <strong hidden>…</strong></button>
+          <button data-view="all" aria-pressed="true">Explorar skills</button>
         </nav>
-        <input type="search" autocomplete="off" id="filter" placeholder="Buscar skill" aria-label="Buscar na biblioteca">
+        <div id="tools">
+          <input type="search" autocomplete="off" id="filter" placeholder="Buscar skill" aria-label="Buscar skill">
+          <button data-view="free" aria-pressed="false">Só gratuitas</button>
+          <select id="situation" aria-label="Filtrar por situação" hidden>
+            <option value="">Todas as situações</option>
+            <option value="waiting">Em andamento</option>
+            <option value="paid">Pagos</option>
+            <option value="failed">Recusados ou cancelados</option>
+            <option value="refund">Reembolsos e disputas</option>
+            <option value="requested">Sem pagamento</option>
+          </select>
+        </div>
+        <p id="order-count" hidden></p>
+        <div id="domains-pane" hidden>
+          <p class="registered-label">Domínios registrados <strong id="registered">…</strong></p>
+          <p id="domain-info" role="status">Consultando domínios…</p>
+          <div id="domain-list"></div>
+        </div>
         <p id="empty" hidden>Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca.</p>
         <div id="records" hidden></div>
       </section>

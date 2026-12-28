@@ -5412,7 +5412,7 @@
   "Em andamento": {
     "en-US": "In progress",
     "it-IT": "In corso",
-    "pt-PT": "Em andamento"
+    "pt-PT": "Em curso"
   },
   "Formação atual registrada no inventário profissional.": {
     "en-US": "Current education recorded in the professional inventory.",
@@ -9128,5 +9128,105 @@
     "en-US": "A WhatsApp enquiry does not save your request. Saving does not reserve the domain or incur a charge.",
     "it-IT": "La richiesta su WhatsApp non viene salvata. Salvare non prenota il dominio e non comporta addebiti.",
     "pt-PT": "A consulta pelo WhatsApp não guarda o pedido. Guardar não reserva o domínio nem implica pagamento."
+  },
+  "Minhas compras": {
+    "en-US": "My purchases",
+    "it-IT": "I miei acquisti",
+    "pt-PT": "As minhas compras"
+  },
+  "Explorar skills": {
+    "en-US": "Explore skills",
+    "it-IT": "Esplora le skill",
+    "pt-PT": "Explorar skills"
+  },
+  "Só gratuitas": {
+    "en-US": "Free only",
+    "it-IT": "Solo gratuite",
+    "pt-PT": "Só gratuitas"
+  },
+  "Acessar minha skill": {
+    "en-US": "Access my skill",
+    "it-IT": "Apri la mia skill",
+    "pt-PT": "Aceder à minha skill"
+  },
+  "Ver pagamento": {
+    "en-US": "View payment",
+    "it-IT": "Vedi pagamento",
+    "pt-PT": "Ver pagamento"
+  },
+  "Escolher versão": {
+    "en-US": "Choose edition",
+    "it-IT": "Scegli versione",
+    "pt-PT": "Escolher versão"
+  },
+  "Pagamento único pelo Mercado Pago.": {
+    "en-US": "One-time payment via Mercado Pago.",
+    "it-IT": "Pagamento unico tramite Mercado Pago.",
+    "pt-PT": "Pagamento único pelo Mercado Pago."
+  },
+  "Buscar pedido ou pagamento": {
+    "en-US": "Search orders or payments",
+    "it-IT": "Cerca ordine o pagamento",
+    "pt-PT": "Pesquisar pedido ou pagamento"
+  },
+  "Filtrar por situação": {
+    "en-US": "Filter by status",
+    "it-IT": "Filtra per stato",
+    "pt-PT": "Filtrar por estado"
+  },
+  "Todas as situações": {
+    "en-US": "All statuses",
+    "it-IT": "Tutti gli stati",
+    "pt-PT": "Todos os estados"
+  },
+  "Pagos": {
+    "en-US": "Paid",
+    "it-IT": "Pagati",
+    "pt-PT": "Pagos"
+  },
+  "Recusados ou cancelados": {
+    "en-US": "Declined or cancelled",
+    "it-IT": "Rifiutati o annullati",
+    "pt-PT": "Recusados ou cancelados"
+  },
+  "Reembolsos e disputas": {
+    "en-US": "Refunds and disputes",
+    "it-IT": "Rimborsi e contestazioni",
+    "pt-PT": "Reembolsos e disputas"
+  },
+  "Sem pagamento": {
+    "en-US": "Unpaid",
+    "it-IT": "Non pagato",
+    "pt-PT": "Sem pagamento"
+  },
+  "Gerenciar domínios": {
+    "en-US": "Manage domains",
+    "it-IT": "Gestisci domini",
+    "pt-PT": "Gerir domínios"
+  },
+  "Você ainda não tem domínios ou solicitações.": {
+    "en-US": "You have no domains or requests yet.",
+    "it-IT": "Non hai ancora domini o richieste.",
+    "pt-PT": "Ainda não tem domínios nem pedidos."
+  },
+  "Você ainda não fez pedidos. Consulte as skills em Explorar skills ou pesquise um domínio.": {
+    "en-US": "No orders yet. Explore skills or search for a domain.",
+    "it-IT": "Non hai ancora ordini. Esplora le skill o cerca un dominio.",
+    "pt-PT": "Ainda não tem pedidos. Explore as skills ou pesquise um domínio."
+  },
+  "Só consultar no WhatsApp": {
+    "en-US": "Ask on WhatsApp only",
+    "it-IT": "Chiedi solo su WhatsApp",
+    "pt-PT": "Só consultar no WhatsApp"
+  },
+  "Entre para salvar na sua conta. A consulta avulsa não salva o pedido nem reserva o domínio.": {
+    "en-US": "Sign in to save your request. Asking on WhatsApp alone does not save the request or reserve the domain.",
+    "it-IT": "Accedi per salvare la richiesta. La sola consulta su WhatsApp non salva la richiesta né prenota il dominio.",
+    "pt-PT": "Inicie sessão para guardar na sua conta. A consulta avulsa não guarda o pedido nem reserva o domínio."
+  },
+  "O preço mudou. Confira o registro e a renovação e selecione o domínio novamente.": {
+    "en-US": "The price changed. Check the registration and renewal fees and select the domain again.",
+    "it-IT": "Il prezzo è cambiato. Controlla le tariffe di registrazione e rinnovo e seleziona di nuovo il dominio.",
+    "pt-PT": "O preço mudou. Verifique o registo e a renovação e selecione o domínio novamente."
   }
 }

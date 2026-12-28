@@ -21,6 +21,8 @@ def check(browser, url, width):
     page = browser.new_page(viewport={"width": width, "height": 800}, is_mobile=width < 500)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    quoted_price = 100
+    lifetime = 2
     offline = True
     pending = []
     order = dict(id="x", domain="example.org", amount=100, renewal=100,
@@ -44,8 +46,8 @@ def check(browser, url, width):
             return route.fulfill(json=dict(orders=[order]))
         if endpoint == "search":
             assert route.request.url.endswith("?q=exemplo.com"), route.request.url
-            offer = dict(domain="exemplo.com", available=True, annual_cents=100,
-                         renewal_cents=100, quote_expires=time.time() + 2)
+            offer = dict(domain="exemplo.com", available=True, annual_cents=quoted_price,
+                         renewal_cents=100, quote_expires=time.time() + lifetime)
             return route.fulfill(json=dict(results=[offer], sales_ready=False))
         route.abort()
 
@@ -87,17 +89,32 @@ def check(browser, url, width):
     with page.expect_request("**/search?*alternatives=true"):
         page.get_by_text("Buscar nomes parecidos").click()
     page.locator(".result-price button").click()
-    expect(page.locator("#assisted a")).to_be_focused()
+    expect(page.locator("#assisted button.lime")).to_be_focused()
     pending.pop().fulfill(json=dict(incomplete=True, suggestions=[
         dict(domain="meuexemplo.com", available=True, annual_cents=100,
              renewal_cents=100, quote_expires=time.time()+2)
     ]))
     expect(page.locator("#results")).to_contain_text("Resultado parcial")
-    expect(page.locator("#assisted a")).to_be_focused()
+    expect(page.locator("#assisted button.lime")).to_be_focused()
     expect(page.locator("#summary")).to_be_visible()
     expect(page.get_by_text("Verificar de novo")).to_have_count(2)
     expect(page.locator("#summary")).to_be_hidden()
     expect(page.locator("#results")).not_to_contain_text("10 minutos")
+    lifetime=120
+    page.fill("#domain-query","exemplo.com")
+    page.click("#search-button")
+    page.click(".result-price button")
+    page.reload()
+    expect(page.locator("#summary")).to_be_visible()
+    expect(page.locator("#chosen-domain")).to_have_text("exemplo.com")
+    expect(page.locator("#assisted button.lime")).to_be_visible()
+    page.screenshot(path=f".artifacts/domain-reload-{width}.jpg")
+    quoted_price=170
+    page.reload()
+    expect(page.locator("#results")).to_contain_text("O preço mudou")
+    expect(page.locator("#summary")).to_be_hidden()
+    expect(page.locator(".result-price button")).to_be_enabled()
+    expect(page.locator("#results")).to_contain_text("1,70")
     assert not errors, errors
     page.close()
     print(width, "OK")

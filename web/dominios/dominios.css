@@ -67,7 +67,7 @@
 #results>h2{line-height:1.25}
 
 @media(max-width:800px){
- #results .domain-summary .eyebrow,#results .domain-summary h2,#results .domain-summary .summary-price,#results #renewal-price,#results .domain-summary .support-link{display:none}
+ #results .domain-summary .eyebrow,#results .domain-summary h2,#results .domain-summary .summary-price,#results #renewal-price,#results .domain-summary .chosen-domain,#results .domain-summary .support-link{display:none}
  #results .domain-summary{padding:18px}
  #results .domain-summary .chosen-domain{font-size:18px}
  #results #assisted p{margin:12px 0;font-size:15px}
@@ -87,3 +87,12 @@
 .request-help>p{flex-basis:100%}
 .request-help>button.lime{flex-basis:100%}
 .request-help>.button{margin:0}
+
+@media(max-width:800px){
+ #results .result-row.selected:has(> #summary){display:block}
+ #results .result-row.selected:has(> #summary) .result-price{text-align:left;margin-top:8px}
+ #results .result-row.selected:has(> #summary) .result-price button{display:none}
+ .domain-page #results .result-row.selected>#summary{margin:12px 0 0;padding:0;border:0;background:transparent;box-shadow:none}
+}
+.request-help>.button:not(.lime){flex:1 1 145px;font-size:.9rem;padding:10px}
+.request-help>button.lime{font-weight:700}

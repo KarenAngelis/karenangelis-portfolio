@@ -1,3 +1,4 @@
+import {normalize,matchesWords} from './search.js';
 const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
 const cards = [...root.querySelectorAll('.catalog-grid article')];
@@ -43,10 +44,6 @@ function restoreCatalog() {
 }
 
 
-function normalize(value) {
-  return value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-}
-
 function filter() {
   const labels = new Map([...categories.querySelectorAll('button,option')].map(item=>[item.value,item.textContent]));
   const words = normalize(search.value).split(/\s+/).map(word=>freeTerms.has(word)?'gratis':word);
@@ -60,7 +57,7 @@ function filter() {
     const content=normalize([source,card.textContent,category,labels.get(category),card.dataset.terms,
       hasPaid?'paga pagas pago pagos comprar premium paid buy acquista pagamento':'',
       'gratis claude chatgpt codex'].join(' '));
-    return words.every(word => content.includes(word) || (word.length>4 && word.endsWith('s') && content.includes(word.slice(0,-1))));
+    return matchesWords(content,words);
   });
   const size = pageSize();
   const count = Math.ceil(matches.length / size);
@@ -266,7 +263,7 @@ for (const card of cards) {
     for (const other of dialog.querySelectorAll('form,.creative-demo')) other.hidden = other !== panel;
     find('#demo-title').textContent = card.querySelector('h3').textContent;
     account.href = card.querySelector('.skill-footer a:not(.edit-link)').href;
-    account.textContent = creative ? 'Entrar para baixar' : 'Entrar para escolher';
+    account.textContent = card.dataset.action || (creative ? 'Entrar para baixar' : 'Entrar para escolher');
     disclosure.textContent = card.querySelector('.edit-link')
       ? 'Abra o editor pela imagem ou adapte o prompt para usar na sua IA.'
       : resetArt
@@ -458,3 +455,50 @@ async function loadPrices(){
   }
 }
 loadPrices();
+
+// Never infer access from a checkout return or cached browser data.
+let requestVersion=0;
+const storefront=cards.filter(card=>card.querySelector('.skill-pricing')).map(card=>{
+  const link=card.querySelector('.skill-footer a');
+  const note=card.querySelector('.purchase-note');
+  return {card,link,note,slug:new URL(link.href).searchParams.get('skill')};
+});
+function updateOffers(library,user){
+  for(const {card,link,note,slug} of storefront){
+    const product=library?.[slug];
+    const owned=Boolean(product?.owned);
+    const checking=product?.pending || product?.needsCheck || product?.started;
+    card.dataset.owned=owned?'yes':'';
+    const action=owned?'Acessar minha skill':checking?'Ver pagamento':'Comprar versão completa';
+    card.dataset.action=owned||checking?action:user?'Escolher versão':'Entrar para escolher';
+    link.textContent=action;
+    link.setAttribute('aria-label',action+' · '+card.querySelector('h3').textContent);
+    note.textContent=owned?'Versão completa · Liberada':checking?'Confira seu pedido antes de pagar novamente.':
+      user?'Pagamento único pelo Mercado Pago.':'Pagamento único pelo Mercado Pago. Entre para continuar.';
+    if(dialog.open && dialog.dataset.activeExample===card.dataset.example)
+      account.textContent=card.dataset.action;
+  }
+}
+async function refreshOffers(){
+  const version=++requestVersion;
+  const options={cache:'no-store',signal:AbortSignal.timeout(8500)};
+  try{
+    const session=await fetch('/api/domains/me',options);
+    if(!session.ok){
+      if(version===requestVersion) updateOffers(null,false);
+      return;
+    }
+    const {email}=await session.json();
+    const response=await fetch('/api/domains/library',{...options,headers:{'X-Account-Email':encodeURIComponent(email)}});
+    const library=response.ok?await response.json():null;
+    if(version===requestVersion) updateOffers(library,Boolean(library));
+  }catch{
+    if(version===requestVersion) updateOffers(null,false);
+  }
+}
+window.addEventListener('pageshow',refreshOffers);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOffers();});
+if(typeof BroadcastChannel==='function'){
+  const sessions=new BroadcastChannel('ka-domain-account');
+  sessions.onmessage=refreshOffers;
+}

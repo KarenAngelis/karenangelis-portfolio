@@ -71,6 +71,9 @@ def check(browser, w):
     cards=p.locator(".catalog-grid article:visible")
     assert [cards.nth(i).get_attribute("data-example") for i in range(2)]==["orcamento","edital"]
     expect(cards.first.locator(".skill-footer button")).to_be_in_viewport()
+    if w==320:
+        buy=cards.first.locator('.skill-footer a').bounding_box()
+        assert buy["y"]+buy["height"]<=640, buy
     print(w,"first action",cards.first.locator(".skill-footer button").bounding_box(),flush=True)
     assert not previews, previews
     if "--shots" in sys.argv:
@@ -157,6 +160,10 @@ def check(browser, w):
         p.screenshot(path=f".artifacts/ux-skills-{w}.jpg")
     p.click('[data-example=orcamento] .skill-footer a')
     expect(p.locator("#chosen")).to_contain_text("full edition")
+    if w>1100:
+        assert p.locator('.language-picker svg').evaluate_all("els=>els.length===4 && els.every(e=>getComputedStyle(e).paddingTop==='0px')")
+    if "--shots" in sys.argv:
+        p.locator('header.nav').screenshot(path=f'.artifacts/head-account-{w}.jpg')
     expect(p.locator("#title")).to_have_text("Sign in to your account")
     p.click("[data-mode=register]")
     expect(p.locator("#title")).to_have_text("Create an account")
@@ -172,6 +179,10 @@ def check(browser, w):
     p.click('.launch a[href*="/dominios/"]')
     expect(p.locator("#store-status")).to_contain_text("WhatsApp")
     expect(p.locator("#extension-hint")).to_contain_text("Automatic search")
+    assert p.locator(".language-short").is_visible()==(w<=1100)
+    assert p.locator(".language-picker button").first.is_visible()==(w>1100)
+    if "--shots" in sys.argv:
+        p.locator("header.nav").screenshot(path=f".artifacts/head-domain-{w}.jpg")
     p.fill("#domain-query","meunegocio.com.br")
     p.click("#search-button")
     expect(p.locator("#results")).to_contain_text("Request a Brazilian domain")

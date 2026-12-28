@@ -61,7 +61,7 @@ const workspace = $('#escolha');
 const mobile = matchMedia('(max-width:800px)');
 function positionSummary() {
   const row = results.querySelector('.result-row.selected');
-  if (mobile.matches && state.selected && row && !state.config.sales_ready) row.after(summary);
+  if (mobile.matches && state.selected && row && !state.config.sales_ready) row.append(summary);
   else if (summary.parentNode!==workspace) workspace.append(summary);
 }
 mobile.addEventListener('change',positionSummary);
@@ -94,12 +94,14 @@ function contact(domain, title) {
   const send=element('button','Salvar e continuar no WhatsApp','button lime');
   send.type='button';
   function renderActions(){
-    send.hidden=!state.user;
+    send.hidden=false;
+    if(state.user)note.textContent='Salvar não reserva o domínio nem gera cobrança.';
     save.textContent=state.user?'Salvar solicitação na conta':'Entrar para salvar solicitação';
-    link.classList.toggle('lime',!state.user);
+    link.classList.remove('lime');
+    link.textContent='Só consultar no WhatsApp';
   }
+  const note=element('p',state.user?'Salvar não reserva o domínio nem gera cobrança.':'Entre para salvar na sua conta. A consulta avulsa não salva o pedido nem reserva o domínio.','hint');
   renderActions();
-  const note=element('p','A consulta pelo WhatsApp não salva o pedido. Salvar não reserva o domínio nem gera cobrança.','hint');
   note.setAttribute('role','status');
   async function saveRequest(continueToChat){
     if(!state.user){requested=domain;openAccount();return;}
@@ -168,6 +170,10 @@ function chooseDomain(item,resuming=false) {
   if (state.selected !== item) {
     clearSelection();
     state.selected = item;
+    try {
+      const selection={name:item.domain,price:item.annual_cents,renewal:item.renewal_cents};
+      history.replaceState({...history.state,selection},'');
+    } catch {}
     requested=item.domain;
     state.requestKey = state.config.sales_ready ? crypto.randomUUID() : null;
     feedback('#checkout-status','');
@@ -177,8 +183,8 @@ function chooseDomain(item,resuming=false) {
   if(resuming) return;
   if (state.config.sales_ready && !state.user) return askLogin(item);
   const destination = state.config.sales_ready ? $('#registrant-section') : summary;
-  destination.scrollIntoView({block:'nearest'});
-  destination.querySelector('input, #assisted a')?.focus({preventScroll:true});
+  (destination.closest('.result-row') || destination).scrollIntoView({block:'nearest'});
+  destination.querySelector('input, #assisted button.lime')?.focus({preventScroll:true});
 }
 function askLogin(item) {
   requested=item?.domain||'';
@@ -317,7 +323,7 @@ async function search(raw) {
     return;
   }
   if (!suffix || suffix==='com.br' || state.config.tlds.includes(suffix)) {
-    try { history.replaceState({...history.state,domainSearch:term},''); } catch {}
+    try { history.replaceState({...history.state,domainSearch:term,selection:null},''); } catch {}
   }
   if (suffix && !state.config.tlds.includes(suffix)) {
     const endings = [...state.config.tlds,'com.br'].sort((a,b)=>b.length-a.length);
@@ -331,6 +337,7 @@ async function search(raw) {
       return;
     }
     if(suffix==='com.br'){
+      query.value=term;
       results.append(element('h2','Solicitar registro de domínio brasileiro'),
         element('p',term,'chosen-domain'),
         element('p','A disponibilidade e o preço são confirmados pelo WhatsApp. A consulta manual não reserva o domínio.','hint'),
@@ -371,7 +378,7 @@ async function search(raw) {
 }
 query.addEventListener('input',()=>{
   resetSearch();
-  try { history.replaceState({...history.state,domainSearch:''},''); } catch {}
+  try { history.replaceState({...history.state,domainSearch:'',selection:null},''); } catch {}
 });
 $('#search-form').addEventListener('submit',event=>{event.preventDefault();search(query.value)});
 
@@ -731,19 +738,28 @@ async function loadStore(verifyToken) {
     } else if (state.resetToken) {
       $('#auth-form').hidden = true; $('#reset-form').hidden = false; $('#auth-dialog').showModal();
     }
-    const previous=history.state?.domainSearch ?? returned.get('buscar');
+    // A saved selection is a hint. Only a fresh quote can re-enable checkout.
+    const selection=history.state?.selection;
+    const previous=selection?.name || (history.state?.domainSearch ?? returned.get('buscar'));
     if (previous && !wanted && location.hash!=='#my-domains' &&
-        (!query.value || normalizeQuery(query.value)===previous) && state.config.search_ready){
+        (!query.value || normalizeQuery(query.value)===previous ||
+         normalizeQuery(query.value)===history.state?.domainSearch) && state.config.search_ready){
       query.value=previous;
       const name=normalizeQuery(query.value);
       const pending=search(name);
       const id=searchId;
       await pending;
-      if(id===searchId && (verifyToken || state.resetToken || state.user)){
+      if(id===searchId && (selection || verifyToken || state.resetToken || (state.user && returned.has('buscar')))){
         const item=state.items.find(i=>i.domain===name && i.available && i.quote_expires*1000>Date.now());
-        if(item) chooseDomain(item,true);
+        const changed=item && selection && (item.annual_cents!==selection.price || item.renewal_cents!==selection.renewal);
+        if(changed){
+          const warning=element('p','O preço mudou. Confira o registro e a renovação e selecione o domínio novamente.','feedback');
+          warning.setAttribute('role','alert');
+          results.prepend(warning);
+          warning.scrollIntoView({block:'nearest'});
+        } else if(item) chooseDomain(item,true);
         else if(results.querySelector('.request-help')) requested=name;
-        if(state.user) resumePurchase();
+        if(state.user && requested) resumePurchase();
         else if($('#auth-dialog').open)showDomainContext();
       }
     }
