@@ -1,0 +1,210 @@
+"""Exercise new accounts through delivery with local FastAPI and simulated external services."""
+import time
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi.staticfiles import StaticFiles
+from fastapi.testclient import TestClient
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "apps/domains-api"))
+from security import digest
+import library
+import main
+from providers import Payments
+from test_domains import FakeRegistrar
+from service import process_order
+
+BASE = "https://store.test"
+CHECKOUT = "https://www.mercadopago.com.br/checkout/test"
+SLUG = "orcamento-inteligente"
+
+
+class Checkout(Payments):
+    body = None
+
+    def call(self, method, path, body=None, key=None):
+        assert (method,path) == ("POST","/checkout/preferences")
+        self.body = body
+        return {"id":"test","init_point":CHECKOUT}
+
+    def payment(self, payment_id):
+        assert payment_id == "12345"
+        return dict(id=12345,status="approved",currency_id="BRL",collector_id=42,live_mode=True,
+                    transaction_amount=self.body["items"][0]["unit_price"],
+                    external_reference=self.body["external_reference"],metadata=self.body["metadata"])
+
+    def valid_signature(self, payment_id, *args):
+        return payment_id == "12345"
+
+
+def visit(browser, width, flow, tmp, mail):
+    domain="primeiravisita.com.br" if flow=="br" else "primeiravisita.com"
+    settings=main.Settings(db=str(tmp/"db"), origin=BASE, enabled=flow=="automatic",live=True,
+        reseller_id="test",reseller_key="test",mp_token="test",mp_secret="test",mp_collector="42",
+        google_id="",smtp_host="test",smtp_user="test",smtp_password="test",mail_from="test@example.org",
+        nameservers=["ns1.example.org","ns2.example.org"],prices={"com":{"register":7500,"renew":8500}})
+    registrar, payments = FakeRegistrar(), Checkout(settings)
+    app=main.create_app(settings,registrar=registrar,payments=payments,worker=False)
+    app.mount("/",StaticFiles(directory=ROOT/"web",html=True))
+    store=app.state.store
+    ctx=browser.new_context(viewport={"width":width,"height":820},is_mobile=width<500,
+                            has_touch=width<500,reduced_motion="reduce",service_workers="block")
+    page=ctx.new_page()
+    page.set_default_timeout(6000)
+    errors=[]
+    page.on("pageerror",lambda error:errors.append(str(error)))
+    with TestClient(app,base_url=BASE) as api:
+        def intercept(route):
+            req=route.request
+            if req.url==CHECKOUT:
+                return route.fulfill(content_type="text/html",body="<h1>Checkout de teste</h1>")
+            if not req.url.startswith(BASE+"/"):
+                return route.abort()
+            if "/api/stats/" in req.url:
+                return route.fulfill(json={})
+            api.cookies.clear()
+            response=api.request(req.method,req.url,headers=req.all_headers(),content=req.post_data_buffer)
+            route.fulfill(status=response.status_code,headers=dict(response.headers),body=response.content)
+
+        ctx.route("**/*",intercept)
+        page.goto(BASE+"/")
+        if flow=="skill":
+            page.fill("#skills-ia input[type=search]","orcamento")
+            page.click('[data-example=orcamento] .skill-footer a[href*="skill="]')
+            expect(page.locator("#chosen")).to_contain_text("29,90")
+            page.click("[data-mode=register]")
+            form="#auth"
+        else:
+            if width<500:
+                page.click(".menu-toggle")
+            page.click('#main-nav a[href*="/dominios/"]')
+            page.fill("#domain-query",domain)
+            page.click("#search-button")
+            if flow=="br":
+                page.click("#results .request-help button")
+            else:
+                page.locator(".result-price button").first.click()
+            if flow=="assisted":
+                page.click("#assisted button")
+            form="#auth-form"
+
+        def credentials():
+            page.fill(form+" [name=email]","visitante@example.org")
+            page.fill(form+" [name=password]","senha-somente-teste")
+
+        credentials()
+        page.click("#submit" if flow=="skill" else form+" [value=register]")
+        expect(page.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("cadastro")
+        _,_,token,kind,destination=mail.call_args.args
+        assert kind=="verify"
+        page.goto(BASE+destination+"#verify="+token)
+        expect(page.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("confirmado")
+        credentials()
+        page.click("#submit" if flow=="skill" else form+" [value=login]")
+        if flow=="skill":
+            page.click(".selected .offer .primary")
+        else:
+            expect(page.locator("#my-domains")).to_be_visible()
+            save="#results .request-help button" if flow=="br" else "#assisted button"
+            expect(page.locator("#checkout-button" if flow=="automatic" else save)).to_be_visible()
+            assert not payments.body
+            if flow=="automatic":
+                fields={"name":"Nome de Teste","document":"52998224725","address":"Rua de Teste 123",
+                        "city":"Joinville","zipcode":"89200000","phone":"47999998888"}
+                for name,value in fields.items():
+                    page.fill("#registrant-form [name="+name+"]",value)
+                page.select_option("[name=state]","SC")
+                page.check("[name=accepted_terms]")
+                page.click("#checkout-button")
+            else:
+                page.click(save)
+                page.wait_for_selector(".order-card")
+                assert not payments.body
+                page.goto(BASE+"/conta/")
+                expect(page.locator("#registered")).to_have_text("0")
+                expect(page.locator("#domain-list")).to_contain_text("sem pagamento")
+                expect(page.locator("#manage")).to_be_hidden()
+                store.execute("INSERT INTO users(id,email,verified) VALUES('operator','operator@example.org',1)")
+                store.execute("INSERT INTO sessions VALUES(?,?,?)",(digest('operator'),"operator",int(time.time())+3600))
+                store.execute("INSERT INTO managers VALUES('operator')")
+                staff=browser.new_context(viewport={"width":width,"height":820})
+                staff.route("**/*",intercept)
+                staff.add_cookies([dict(name="ka_domain_session",value="operator",url=BASE)])
+                admin=staff.new_page()
+                admin.set_default_timeout(7000)
+                admin.goto(BASE+"/gestao/")
+                admin.on("dialog",lambda d:d.accept())
+                for action in ("paid","active"):
+                    if action=="active":
+                        page.reload()
+                        expect(page.locator("#registered")).to_have_text("0")
+                        expect(page.locator("#domain-list")).to_contain_text("aguardando registro")
+                    admin.locator("summary").first.click()
+                    admin.fill("[name=ref]","test-"+action)
+                    if action=="paid":
+                        admin.fill("[name=amount]","75.00")
+                    else:
+                        admin.fill("[name=until]","2099-12-31")
+                    with admin.expect_navigation():
+                        admin.locator("#ledger form button").first.click()
+                staff.close()
+                page.goto(BASE+"/conta/")
+
+        if flow in ("skill","automatic"):
+            page.wait_for_url(CHECKOUT)
+            order=payments.body["external_reference"]
+            assert payments.body["items"][0]["unit_price"]==(29.9 if flow=="skill" else 75)
+            page.goto(BASE+"/conta/")
+            expect(page.locator("#purchased strong")).to_have_text("0")
+            expect(page.locator("#registered")).to_have_text("0")
+            page.click("#history")
+            expect(page.locator("#records")).to_contain_text(order)
+            expect(page.locator("#records")).to_contain_text("Pagamento iniciado" if flow=="skill" else "Aguardando pagamento")
+            back=payments.body["back_urls"]["success"]+"&payment_id=12345"
+            if flow=="automatic":
+                assert api.post("/api/domains/webhooks/mercadopago?data.id=12345").is_success
+                for _ in range(2):
+                    process_order(store,registrar,payments,store.one("SELECT * FROM orders WHERE id=?",(order,)))
+                assert registrar.register_calls==1
+            page.goto(back)
+            if flow=="skill":
+                expect(page.locator("#purchased strong")).to_have_text("1")
+                page.click("#status button")
+                expect(page.locator("#records")).to_contain_text(order)
+                page.click("#records button")
+                with page.expect_download() as download:
+                    page.locator(".selected .offer button").first.click()
+                assert download.value.suggested_filename==SLUG+"-completa.zip"
+            else:
+                expect(page.locator(".returned")).to_contain_text("Domínio registrado")
+                page.click('#my-domains a[href*="/conta/"]')
+        if flow!="skill":
+            expect(page.locator("#registered")).to_have_text("1")
+            expect(page.locator("#domain-list")).to_contain_text(domain)
+            page.click("#history")
+            expect(page.locator("#records")).to_contain_text(domain)
+            page.click("#records a")
+            expect(page.locator(".returned")).to_contain_text(domain)
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        assert not errors,errors
+        print(width,flow,"OK",flush=True)
+        ctx.close()
+
+
+if __name__=="__main__":
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(channel="chrome")
+        for width in (1366,390,320):
+            for flow in ("skill","assisted","automatic","br"):
+                with tempfile.TemporaryDirectory() as folder, patch("main.send_account_mail") as mail:
+                    tmp=Path(folder)
+                    library.ROOT=tmp
+                    (tmp/SLUG).mkdir()
+                    (tmp/SLUG/"SKILL.md").write_text("---\nname: "+SLUG+"\n---\nFree")
+                    (tmp/SLUG/"completa.md").write_text("Premium")
+                    visit(browser,width,flow,tmp,mail)
+        browser.close()

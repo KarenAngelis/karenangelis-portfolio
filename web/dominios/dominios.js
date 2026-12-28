@@ -1,7 +1,7 @@
 import {label,validity,date} from '/conta/states.js';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
-let focusedOrder=false, googleTimer;
+let requested='', focusedOrder=false, googleTimer;
 const $ = (selector) => document.querySelector(selector);
 const money = (cents) => new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(cents / 100);
 const state = {config: null, user: null, selected: null, items: [], suggestions: [], requestKey: null, resetToken: null};
@@ -21,7 +21,7 @@ async function timedGet(path,headers={}) {
 async function api(path, options = {}) {
   const response = await fetch('/api/domains' + path, {credentials: 'same-origin', ...options,
     headers: {'Content-Type': 'application/json',
-      ...(path.startsWith('/auth/')?{'X-Return-To':'/dominios/'+(state.selected?'?buscar='+state.selected.domain:'')}:{}),
+      ...(path.startsWith('/auth/')?{'X-Return-To':'/dominios/'+(requested?'?buscar='+encodeURIComponent(requested):'')}:{}),
       ...options.headers}});
   let data;
   try { data = await response.json(); } catch { throw new Error('A loja está temporariamente indisponível. Tente novamente ou fale com Karen.'); }
@@ -85,13 +85,16 @@ function contact(domain, title) {
   const note=element('p','Salvar não reserva o domínio nem gera cobrança.','hint');
   note.setAttribute('role','status');
   save.onclick=async()=>{
-    if(!state.user){openAccount();return;}
+    if(!state.user){requested=domain;openAccount();return;}
     const owner=state.user;
     save.disabled=true;
     try {
       const result=await post('/assisted?domain='+encodeURIComponent(domain),{},accountHeaders());
       if(state.user!==owner)return;
       note.textContent='Solicitação salva em Meus domínios. Referência '+result.id;
+      const details=element('a','Ver solicitação');
+      details.href='/dominios/?pedido='+encodeURIComponent(result.id)+'#my-domains';
+      note.append('. Combine o registro pelo WhatsApp. ',details);
       link.href+=' '+encodeURIComponent('Referência '+result.id);
       loadOrders();
     } catch(error){note.textContent=error.message; save.disabled=false;}
@@ -100,6 +103,7 @@ function contact(domain, title) {
   return wrap;
 }
 function clearSelection() {
+  requested='';
   state.selected = null;
   state.requestKey = null;
   $('#auth-context').textContent = '';
@@ -124,17 +128,19 @@ function updateSelection() {
       contact(item.domain,'Consultar pelo WhatsApp'));
   }
 }
-function chooseDomain(item) {
+function chooseDomain(item,resuming=false) {
   if (state.checkout) return;
   if (item.quote_expires * 1000 <= Date.now()) return search(item.domain);
   if (state.selected !== item) {
     clearSelection();
     state.selected = item;
+    requested=item.domain;
     state.requestKey = state.config.sales_ready ? crypto.randomUUID() : null;
     feedback('#checkout-status','');
   }
   updateSelection();
   renderResults();
+  if(resuming) return;
   if (state.config.sales_ready && !state.user) return askLogin(item);
   const destination = state.config.sales_ready ? $('#registrant-section') : summary;
   destination.scrollIntoView({block:'nearest'});
@@ -341,6 +347,15 @@ $('#auth-dialog').addEventListener('close',()=>{
   }
 });
 $('#close-auth').addEventListener('click', () => $('#auth-dialog').close());
+function resumePurchase(){
+  const next=state.selected && state.config.sales_ready ? $('#registrant-section input') :
+    requested && $('.request-help button');
+  if(next){
+    if(next.matches('button'))next.textContent='Salvar solicitação na conta';
+    next.focus({preventScroll:true});
+    next.scrollIntoView({block:'center'});
+  } else (requested?results:$('#my-domains')).scrollIntoView({block:'start'});
+}
 function signedIn(user, interactive=true) {
   sessionVersion++;
   if (state.user && user.email!==state.user.email) signOut();
@@ -349,10 +364,7 @@ function signedIn(user, interactive=true) {
   $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
   $('#orders-status').textContent='Carregando pedidos…';
   loadOrders();
-  if (interactive) {
-    const target=state.selected && state.config.sales_ready ? $('#registrant-section') : $('#my-domains');
-    target.scrollIntoView({behavior:'smooth',block:'start'});
-  }
+  if (interactive) resumePurchase();
 }
 $('#auth-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; const action = event.submitter?.value || 'login';
@@ -663,7 +675,16 @@ async function loadStore(verifyToken) {
     }
     if (returned.has('buscar') && !query.value && state.config.search_ready){
       query.value=returned.get('buscar');
-      search(query.value);
+      const name=normalizeQuery(query.value);
+      const pending=search(name);
+      const id=searchId;
+      await pending;
+      if(id===searchId && (verifyToken || state.resetToken || state.user)){
+        const item=state.items.find(i=>i.domain===name && i.available && i.quote_expires*1000>Date.now());
+        if(item) chooseDomain(item,true);
+        else if(results.querySelector('.request-help')) requested=name;
+        if(state.user) resumePurchase();
+      }
     }
     if (!verifyToken && !state.resetToken && (wanted || location.hash==='#my-domains')) {
       if (state.user) { if(!focusedOrder) $('#my-domains').scrollIntoView({behavior:'instant'}); }

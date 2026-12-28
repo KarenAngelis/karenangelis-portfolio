@@ -83,3 +83,12 @@ select{background:var(--panel);color:var(--text);padding:12px;border:1px solid v
 #records a,.offer a,#access>a{color:var(--lime);text-decoration:underline}
 
 .actions output:not(:empty){flex-basis:100%}
+
+#domain-list{display:grid;gap:8px;margin-bottom:24px}
+#domain-list a{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+#domain-list a:hover,#domain-list a:focus-visible{border-color:var(--lime)}
+#domain-list span{color:var(--muted)}
+#domain-list b{margin-left:auto;color:var(--lime)}
+#domain-info a,#status a{color:var(--lime);text-decoration:underline}
+#desk{scroll-margin-top:20px}
+@media(max-width:600px){#domain-list a{display:grid}#domain-list b{margin:0}}

@@ -10,9 +10,9 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk2">
+  <link rel="stylesheet" href="conta.css?v=first1">
   <script src="/assets/appearance.js"></script>
-  <script type="module" src="conta.js?v=desk2"></script>
+  <script type="module" src="conta.js?v=first1"></script>
 </head>
 <body>
 <header class="nav">
@@ -26,21 +26,22 @@
   </section>
   <div class="layout">
     <section class="catalog">
-      <p class="tag">Karen Angelis · Biblioteca de IA</p>
-      <h1>Minhas <em>skills</em></h1>
-      <p id="intro">Crie sua conta gratuita e baixe as skills para usar com Claude, Codex ou sua IA de preferência.</p>
+      <p class="tag">Karen Angelis · Skills e domínios</p>
+      <h1>Minha <em>conta</em></h1>
+      <p id="intro">Crie sua conta grátis para baixar skills, acompanhar compras e consultar seus domínios.</p>
       <section id="desk" hidden>
         <div class="metrics">
           <button id="purchased">Skills compradas <strong>…</strong></button>
-          <button id="history">Pedidos de skills <strong>…</strong></button>
+          <button id="history">Meus pedidos <strong>…</strong></button>
           <a href="/dominios/#my-domains">Domínios registrados <strong id="registered">…</strong></a>
         </div>
-        <p id="domain-info" role="status"></p>
+        <p id="domain-info" role="status">Consultando domínios…</p>
+        <div id="domain-list"></div>
         <nav class="tabs" aria-label="Minha biblioteca">
           <button data-view="all" aria-pressed="true">Biblioteca</button>
           <button data-view="paid">Compradas</button>
           <button data-view="free">Gratuitas</button>
-          <button data-view="orders">Meus pedidos</button>
+          <button data-view="orders">Pedidos</button>
         </nav>
         <input type="search" id="filter" placeholder="Buscar skill" aria-label="Buscar na biblioteca">
         <p id="empty" hidden>Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca.</p>

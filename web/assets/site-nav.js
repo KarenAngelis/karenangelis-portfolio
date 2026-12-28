@@ -1,5 +1,5 @@
 const navigation = document.getElementById('main-nav');
-const compact = window.matchMedia('(max-width: 900px)');
+const compact = window.matchMedia('(max-width: 1100px)');
 const toggle = document.createElement('button');
 toggle.type = 'button';
 toggle.className = 'menu-toggle';
