@@ -9228,5 +9228,65 @@
     "en-US": "The price changed. Check the registration and renewal fees and select the domain again.",
     "it-IT": "Il prezzo è cambiato. Controlla le tariffe di registrazione e rinnovo e seleziona di nuovo il dominio.",
     "pt-PT": "O preço mudou. Verifique o registo e a renovação e selecione o domínio novamente."
+  },
+  "Combine o registro pelo WhatsApp.": {
+    "en-US": "Arrange registration on WhatsApp.",
+    "it-IT": "Concorda la registrazione su WhatsApp.",
+    "pt-PT": "Combine o registo pelo WhatsApp."
+  },
+  "Pagamento recebido. Acompanhe o registro sem pagar novamente.": {
+    "en-US": "Payment received. Track registration without paying again.",
+    "it-IT": "Pagamento ricevuto. Segui la registrazione senza pagare di nuovo.",
+    "pt-PT": "Pagamento recebido. Acompanhe o registo sem voltar a pagar."
+  },
+  "Confira o pedido com o suporte antes de pagar.": {
+    "en-US": "Check with support before paying.",
+    "it-IT": "Contatta l’assistenza prima di pagare.",
+    "pt-PT": "Confirme o pedido com o apoio antes de pagar."
+  },
+  "Confira o pagamento antes de continuar.": {
+    "en-US": "Check your payment before continuing.",
+    "it-IT": "Verifica il pagamento prima di continuare.",
+    "pt-PT": "Verifique o pagamento antes de continuar."
+  },
+  "Fale com o suporte para confirmar a renovação.": {
+    "en-US": "Contact support to confirm renewal.",
+    "it-IT": "Contatta l’assistenza per confermare il rinnovo.",
+    "pt-PT": "Contacte o apoio para confirmar a renovação."
+  },
+  "Consulte os dados de conexão no pedido.": {
+    "en-US": "View connection details in the order.",
+    "it-IT": "Consulta i dati di connessione nell’ordine.",
+    "pt-PT": "Consulte os dados de ligação no pedido."
+  },
+  "Solicitar renovação": {
+    "en-US": "Request renewal",
+    "it-IT": "Richiedi rinnovo",
+    "pt-PT": "Pedir renovação"
+  },
+  "Pendências": {
+    "en-US": "Items to review",
+    "it-IT": "Da verificare",
+    "pt-PT": "Pendências"
+  },
+  "Ver todos os domínios": {
+    "en-US": "View all domains",
+    "it-IT": "Vedi tutti i domini",
+    "pt-PT": "Ver todos os domínios"
+  },
+  "Nenhum pedido corresponde aos filtros.": {
+    "en-US": "No orders match the filters.",
+    "it-IT": "Nessun ordine corrisponde ai filtri.",
+    "pt-PT": "Nenhum pedido corresponde aos filtros."
+  },
+  "Não foi possível atualizar as compras. Recarregue a página.": {
+    "en-US": "Unable to refresh purchases. Reload the page.",
+    "it-IT": "Impossibile aggiornare gli acquisti. Ricarica la pagina.",
+    "pt-PT": "Não foi possível atualizar as compras. Recarregue a página."
+  },
+  "Meus domínios na conta": {
+    "en-US": "My domains in my account",
+    "it-IT": "I miei domini nell’account",
+    "pt-PT": "Os meus domínios na conta"
   }
 }

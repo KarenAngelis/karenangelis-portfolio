@@ -75,6 +75,11 @@ export function t(source){
 }
 
 const textSources=new WeakMap(),attributeSources=new WeakMap();
+// Normalized search and dynamic messages need the source even after a locale change.
+export function sourceText(element){
+  const entry=textSources.get(element.firstChild);
+  return entry && element.textContent===entry.output ? entry.source : element.textContent;
+}
 const attributes=['aria-label','title','placeholder','alt','data-category','content'];
 const excluded='script,style,pre,code,[data-no-translate],.project-name,.result-card h3';
 let scheduled=false;

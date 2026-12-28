@@ -56,7 +56,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
     ctx=browser.new_context(viewport={"width":width,"height":820},is_mobile=width<500,
                             has_touch=width<500,reduced_motion="reduce",service_workers="block")
     page=ctx.new_page()
-    page.set_default_timeout(12000)
+    page.set_default_timeout(18000)
     def shot(tag):
         if "--shots" in sys.argv and scenario=="approved":
             page.screenshot(path=f".artifacts/journey-{width}-{flow}-{tag}.jpg")
@@ -94,11 +94,11 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.fill("#domain-query",domain)
             page.click("#search-button")
             if flow=="br":
-                page.click("#results .request-help button:not(.lime)")
+                page.click("#results .request-help button.lime")
             else:
                 page.locator(".result-price button").first.click()
             if flow=="assisted":
-                page.click("#assisted button:not(.lime)")
+                page.click("#assisted button.lime")
             form="#auth-form"
 
         def credentials():
@@ -125,6 +125,12 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(free.locator("button").first).to_be_hidden()
             free.locator("summary").click()
             expect(free.locator("button").first).to_be_visible()
+            if scenario=="approved":
+                previous=ctx.new_page()
+                previous.goto(BASE+"/conta/")
+                expect(previous.locator("#purchased strong")).to_have_text("0")
+                previous.click("#purchased")
+                page.bring_to_front()
             page.click(".selected .offer .primary")
         else:
             expect(page.locator("#my-domains")).to_be_visible()
@@ -174,6 +180,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                         page.reload()
                         expect(page.locator("#registered")).to_have_text("0")
                         expect(page.locator("#domain-list")).to_contain_text("aguardando registro")
+                        expect(page.locator("#attention")).to_contain_text("aguardando registro")
+                        expect(page.locator("#domain-list")).to_be_visible()
+                        shot("paid")
                     admin.locator("summary").first.click()
                     admin.fill("[name=ref]","test-"+action)
                     if action=="paid":
@@ -228,6 +237,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     assert download.value.suggested_filename==SLUG+"-completa."+ext
                     assert download.value.path().stat().st_size>0
                 shot("approved")
+                previous.bring_to_front()
+                expect(previous.locator("#purchased strong")).to_have_text("1")
+                expect(previous.locator(".offer:visible .actions button").first).to_be_visible()
+                if "--shots" in sys.argv:
+                    previous.screenshot(path=f".artifacts/sync-{width}.jpg")
+                previous.close()
+                page.bring_to_front()
                 check_file("#status .actions button:first-child","zip")
                 check_file("#status .actions button:nth-child(2)","txt")
                 page.click("#status .receipt")
@@ -247,6 +263,11 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                         expect(page.locator("#records")).to_contain_text("Payment 12345")
                         expect(page.locator("#records")).to_contain_text("Order "+order)
                         expect(page.locator("#records a")).to_have_text("Contact support")
+                        for term in ("Payment approved","Order "+order,"Payment 12345"):
+                            page.fill("#filter",term)
+                            expect(page.locator("#records article")).to_have_count(1)
+                        shot("english")
+                        page.fill("#filter","")
                 shot("history")
                 check_file("#records .actions button:first-child","zip")
                 check_file("#records .actions button:nth-child(2)","txt")
@@ -260,7 +281,15 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.click("#history")
                 expect(page.locator("#records article").first).to_be_in_viewport()
                 shot("orders")
-                for term in ("orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
+                page.fill("#filter","domínio")
+                expect(page.locator("#records")).to_contain_text("novosite.com.br")
+                expect(page.locator("#order-count")).to_contain_text("1 / 2")
+                page.fill("#filter","impossivelxyz")
+                expect(page.locator("#order-count")).to_contain_text("0 / 2")
+                shot("zero")
+                page.click("#clear-orders")
+                expect(page.locator("#records article")).to_have_count(2)
+                for term in ("pago","orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
                     page.fill("#filter",term)
                     expect(page.locator("#records article")).to_have_count(1)
                     expect(page.locator("#records")).to_contain_text(order)
@@ -285,7 +314,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator(".cards article:visible")).to_have_count(1)
                 shot("bought")
                 page.click("[data-view=domains]")
-                expect(page.locator("#domain-list a")).to_be_visible()
+                expect(page.locator("#domain-list a").first).to_be_visible()
                 shot("domains")
                 page.click("#purchased")
                 check_file(".offer:visible .actions button:first-child","zip")
@@ -298,13 +327,30 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 link.click()
                 expect(page.locator(".selected .offer .actions")).to_be_visible()
                 expect(page.locator(".selected .offer .primary")).to_have_count(0)
+                expect(page.locator("#purchased")).to_have_attribute("aria-pressed","true")
             else:
                 expect(page.locator(".returned")).to_contain_text("Domínio registrado")
                 page.click('#my-domains a[href*="/conta/"]')
         if flow!="skill":
             expect(page.locator("#registered")).to_have_text("1")
             expect(page.locator("#domain-list")).to_contain_text(domain)
+            expect(page.locator("[data-view=domains]")).to_have_attribute("aria-pressed","true")
+            expect(page.locator("#domain-list a").last).to_have_text("Solicitar renovação")
+            assert domain in page.locator("#domain-list a").last.get_attribute("href")
+            shot("active")
+            if flow=="assisted":
+                store.execute("UPDATE assisted SET expires=? WHERE domain=?",(int(time.time())+5*86400,domain))
+                page.goto(BASE+"/dominios/")
+                page.fill("#domain-query","novopedido.com.br")
+                page.click("#search-button")
+                page.click("#results .request-help button:not(.lime)")
+                expect(page.locator(".request-help .hint")).to_contain_text("Solicitação salva")
+                page.goto(BASE+"/conta/")
+                expect(page.locator("#attention>div").first).to_contain_text("Renovação próxima")
+                expect(page.locator("#attention>div")).to_have_count(2)
+                shot("priority")
             page.click("#history")
+            page.fill("#filter",domain)
             expect(page.locator("#records")).to_contain_text(domain)
             page.click("#records a")
             expect(page.locator(".returned")).to_contain_text(domain)

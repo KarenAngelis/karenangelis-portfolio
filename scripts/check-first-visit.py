@@ -197,7 +197,8 @@ def check(browser, w):
     p.reload()
     expect(p.locator("#domain-query")).to_have_value("meunegocio.com.br")
     expect(p.locator("#results")).to_contain_text("meunegocio.com.br")
-    p.click("#results .request-help button:not(.lime)")
+    expect(p.locator("#results .request-help .button:visible")).to_have_count(2)
+    p.click("#results .request-help button.lime")
     expect(p.locator("#auth-context")).to_contain_text("meunegocio.com.br")
     expect(p.locator("#auth-context")).to_contain_text("não reserva")
     if "--shots" in sys.argv:

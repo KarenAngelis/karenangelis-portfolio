@@ -95,6 +95,7 @@ function contact(domain, title) {
   send.type='button';
   function renderActions(){
     send.hidden=false;
+    save.hidden=!state.user;
     if(state.user)note.textContent='Salvar não reserva o domínio nem gera cobrança.';
     save.textContent=state.user?'Salvar solicitação na conta':'Entrar para salvar solicitação';
     link.classList.remove('lime');
@@ -122,6 +123,11 @@ function contact(domain, title) {
       link.classList.add('lime');
       save.hidden=send.hidden=true;
       loadOrders();
+      if(typeof BroadcastChannel==='function'){
+        const sync=new BroadcastChannel('ka-purchases');
+        sync.postMessage('updated');
+        sync.close();
+      }
       if(chat && !chat.closed){
         try { chat.location.replace(link.href); }
         catch { chat.close(); link.focus(); }

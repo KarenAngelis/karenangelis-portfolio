@@ -1,0 +1,49 @@
+import {label,validity} from './states.js';
+import {normalize,matchesWords} from '../assets/search.js';
+import {t} from '../assets/i18n.js?v=shop2';
+
+export function groupFor(row){
+  if(row.status==='requested')return 'requested';
+  if(['refunded','refund_pending','charged_back','in_mediation'].includes(row.status))return 'refund';
+  if(['expired','rejected','failed','checkout_failed','cancelled'].includes(row.status))return 'failed';
+  if(['approved','paid','active','registering','registration_pending'].includes(row.status))return 'paid';
+  return 'waiting';
+}
+
+const searchGroups={
+  paid:'pago recebido paid pagato',
+  waiting:'pendente aguardando pending waiting attesa',
+  refund:'reembolso estorno refund rimborso',
+  requested:'sem pagamento solicitação request richiesta',
+  failed:'recusado cancelado declined cancelled rifiutato annullato'
+};
+
+export function matchesOrder(row,words){
+  const payments=row.payments||[];
+  const states=[row.status,row.attempt,...payments.map(p=>p.status)].filter(Boolean).map(label);
+  const text=[row.title,row.id,row.payment_id,'pedido order ordine',searchGroups[groupFor(row)],
+    row.domain?'domínio domain dominio':'skill completa',
+    validity(row),...states,...payments.map(p=>p.payment_id)];
+  if(row.payment_id || payments.length)text.push('pagamento payment');
+  const content=normalize(text.flatMap(value=>value?[String(value),t(String(value))]:[]).join(' '));
+  return matchesWords(content,words);
+}
+
+const priority=['review_required','registration_pending','paid','registering','awaiting_payment','requested'];
+export function needsAttention(row){
+  return Boolean(validity(row)) || priority.includes(row.status);
+}
+export function byUrgency(a,b){
+  const rank=row=>validity(row)?0:priority.includes(row.status)?priority.indexOf(row.status)+1:99;
+  return rank(a)-rank(b) || (validity(a)?a.expires-b.expires:b.created-a.created);
+}
+export function nextStep(row){
+  switch(row.status){
+    case 'requested':return 'Combine o registro pelo WhatsApp.';
+    case 'paid':case 'registering':case 'registration_pending':return 'Pagamento recebido. Acompanhe o registro sem pagar novamente.';
+    case 'review_required':return 'Confira o pedido com o suporte antes de pagar.';
+    case 'awaiting_payment':return 'Confira o pagamento antes de continuar.';
+    case 'active':return validity(row)?'Fale com o suporte para confirmar a renovação.':'Consulte os dados de conexão no pedido.';
+    default:return '';
+  }
+}

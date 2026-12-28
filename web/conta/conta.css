@@ -85,13 +85,9 @@ select{background:var(--panel);color:var(--text);padding:12px;border:1px solid v
 .actions output:not(:empty){flex-basis:100%}
 
 #domain-list{display:grid;gap:8px;margin-bottom:24px}
-#domain-list a{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
-#domain-list a:hover,#domain-list a:focus-visible{border-color:var(--lime)}
-#domain-list span{color:var(--muted)}
-#domain-list b{margin-left:auto;color:var(--lime)}
 #domain-info a,#status a{color:var(--lime);text-decoration:underline}
 #desk{scroll-margin-top:20px}
-@media(max-width:600px){#domain-list a{display:grid}#domain-list b{margin:0}}
+
 
 .free-download{margin:14px 0 0;border:1px solid var(--line);border-radius:14px;padding:0 14px}
 .free-download summary{display:list-item;cursor:pointer;font-size:1rem;font-weight:650;line-height:1.4;padding:14px 0;color:var(--text)}
@@ -140,7 +136,7 @@ main:has(#session:not([hidden])){margin-top:16px}
 #attention a{padding:10px 0}
 #domain-info{justify-content:space-between;flex-wrap:wrap}
 #domain-info a{font-weight:600;padding-block:8px}
-#domain-list a{padding-block:20px}
+
 #session:not([hidden])~.layout .cards{gap:16px}
 #session:not([hidden])~.layout .cards article>div{min-width:0;flex:1}
 @media(max-width:820px){
@@ -171,3 +167,15 @@ main:has(#session:not([hidden])){margin-top:16px}
 #desk:has(#purchased[aria-pressed=true])+.cards .offer h3,
 #desk:has(#purchased[aria-pressed=true])+.cards .offer h3+p{display:none}
 #desk:has(#purchased[aria-pressed=true])+.cards .actions{margin-top:10px}
+
+#order-count{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#clear-orders{font-size:.94rem;color:var(--lime);padding:10px 14px;min-height:44px}
+#domain-list section{padding:clamp(16px,2vw,24px);border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow-wrap:anywhere}
+#domain-list h2{margin:0 0 8px}
+#domain-list section strong{color:var(--lime)}
+#domain-list section p{margin:6px 0}
+#domain-list section>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#domain-list a{padding:12px 16px;min-height:44px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-size:.95rem;font-weight:650;text-align:center}
+#domain-list a:last-child{background:var(--lime);color:var(--bg)}
+#domain-list a:hover,#clear-orders:hover{border-color:var(--lime)}
+@media(max-width:540px){#domain-list a{flex:1 1 auto}#attention>div{padding:10px 14px}#attention a{padding:8px 0}}
