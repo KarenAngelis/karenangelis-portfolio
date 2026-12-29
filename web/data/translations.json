@@ -9748,5 +9748,20 @@
     "en-US": "Show matches from other stages",
     "it-IT": "Mostra risultati di altre fasi",
     "pt-PT": "Mostrar resultados de outras etapas"
+  },
+  "Entrar para salvar": {
+    "en-US": "Sign in to save",
+    "it-IT": "Accedi per salvare",
+    "pt-PT": "Iniciar sessão para guardar"
+  },
+  "Verificar minhas compras": {
+    "en-US": "Check my purchases",
+    "it-IT": "Controlla i miei acquisti",
+    "pt-PT": "Verificar as minhas compras"
+  },
+  "Não foi possível conferir seu acesso. Consulte o painel antes de pagar.": {
+    "en-US": "We could not check your access. Check your dashboard before paying.",
+    "it-IT": "Non è stato possibile verificare il tuo accesso. Controlla il pannello prima di pagare.",
+    "pt-PT": "Não foi possível verificar o seu acesso. Consulte o painel antes de pagar."
   }
 }

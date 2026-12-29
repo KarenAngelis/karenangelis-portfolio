@@ -32,6 +32,7 @@ export function matchesOrder(row,words){
   const text=[row.title,row.id,row.payment_id,'pedido order ordine',searchGroups[groupFor(row)],
     row.domain?'domínio domain dominio':'skill completa',
     validity(row),...states,...payments.map(p=>p.payment_id)];
+  if(row.domain)text.push(nextStep(row));
   if(row.created){
     const printed=date(row.created);
     const [day,month,year]=printed.split('/');

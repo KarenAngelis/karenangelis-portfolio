@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk9">
+  <link rel="stylesheet" href="conta.css?v=desk10">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
@@ -42,6 +42,7 @@
           <button data-view="all" id="explore" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg><span>Explorar skills</span></button>
         </nav>
         <div id="order-warning" role="status" hidden></div>
+        <button type="button" id="action-count" hidden><span>Sua ação é necessária</span> <strong></strong></button>
         <div id="attention" hidden></div>
         <section id="overview" hidden>
           <div class="recent-title"><h2>Pedidos recentes</h2><button id="all-orders">Ver todos</button></div>
@@ -171,7 +172,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk9').catch(error=>{
+    import('./conta.js?v=desk10').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

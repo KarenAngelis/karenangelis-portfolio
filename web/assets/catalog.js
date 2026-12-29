@@ -464,12 +464,21 @@ const storefront=cards.filter(card=>card.querySelector('.skill-pricing')).map(ca
   const note=card.querySelector('.purchase-note');
   return {card,link,note,slug:new URL(link.href).searchParams.get('skill')};
 });
-function updateOffers(library,user){
+function updateOffers(library,user,unavailable=false){
   for(const {card,link,note,slug} of storefront){
     const product=library?.[slug];
     const owned=Boolean(product?.owned);
     const checking=product?.pending || product?.needsCheck || product?.started;
     card.dataset.owned=owned?'yes':'';
+    if(unavailable || (user && !product)){
+      card.dataset.action='Verificar minhas compras';
+      link.textContent=card.dataset.action;
+      link.setAttribute('aria-label',link.textContent+' · '+card.querySelector('h3').textContent);
+      note.textContent='Não foi possível conferir seu acesso. Consulte o painel antes de pagar.';
+      if(dialog.open && dialog.dataset.activeExample===card.dataset.example)
+        account.textContent=card.dataset.action;
+      continue;
+    }
     const action=owned?'Acessar minha skill':checking?'Ver pagamento':'Comprar versão completa';
     card.dataset.action=owned||checking?action:user?'Escolher versão':'Entrar para escolher';
     link.textContent=action;
@@ -507,14 +516,14 @@ async function refreshOffers(){
       bar.show(user);
       if(accountLink)accountLink.textContent='Meu painel';
     }else bar.unavailable();
-    if(!user?.email){updateOffers(null,false);return;}
+    if(!user?.email){updateOffers(null,false,session.status!==401);return;}
     const response=await fetch('/api/domains/library',{...options,headers:{'X-Account-Email':encodeURIComponent(user.email)}});
     const library=response.ok?await response.json():null;
-    if(version===requestVersion) updateOffers(library,Boolean(library));
+    if(version===requestVersion) updateOffers(library,true);
   }catch{
     if(version!==requestVersion)return;
     if(!user)bar.unavailable();
-    updateOffers(null,false);
+    updateOffers(null,false,true);
   }
 }
 window.addEventListener('pageshow',refreshOffers);

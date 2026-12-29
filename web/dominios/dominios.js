@@ -40,7 +40,8 @@ function setAccessMode(register){
 $('#domain-mode').onclick=()=>{
   setAccessMode($('#auth-form [type=submit]').value==='login');
   feedback('#auth-status','');
-  $('#auth-form input[name=email]').focus();
+  $('#auth-dialog').scrollTop=0;
+  $('#auth-form input[name=email]').focus({preventScroll:true});
 };
 function accountHeaders() {
   return {'X-Account-Email':encodeURIComponent(state.user.email)};
@@ -89,6 +90,7 @@ function openAccount() {
   showDomainContext();
   setAccessMode(false);
   if (!$('#auth-dialog').open) $('#auth-dialog').showModal();
+  $('#auth-dialog').scrollTop=0;
   googleSetup();
 }
 const query = $('#domain-query');
@@ -128,9 +130,10 @@ function contact(domain, title) {
   const wrap=element('div','','request-help');
   const save=element('button','Entrar para salvar solicitação','button');
   save.type='button';
-  const send=element('button','Salvar e continuar no WhatsApp','button lime');
+  const send=element('button','','button lime');
   send.type='button';
   function renderActions(){
+    send.textContent=state.user?'Salvar e continuar no WhatsApp':'Entrar para salvar';
     send.hidden=false;
     save.hidden=!state.user;
     if(state.user)note.textContent='Salvar não reserva o domínio nem gera cobrança.';

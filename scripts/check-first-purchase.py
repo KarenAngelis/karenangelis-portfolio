@@ -106,11 +106,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             else:
                 page.locator(".result-price button").first.click()
             if flow=="assisted":
+                expect(page.locator("#assisted button.lime")).to_have_text("Entrar para salvar")
                 page.click("#assisted button.lime")
                 expect(page.locator("#auth-form")).to_be_visible()
                 page.reload()
                 expect(page.locator("#assisted button.lime")).to_be_in_viewport()
                 shot("resumed")
+                expect(page.locator("#assisted button.lime")).to_have_text("Entrar para salvar")
                 page.click("#assisted button.lime")
             form="#auth-form"
             page.click("#domain-mode")
@@ -189,6 +191,8 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#my-domains")).to_be_visible()
             save="#results .request-help button:not(.lime)" if flow=="br" else "#assisted button:not(.lime)"
             expect(page.locator("#checkout-button" if flow=="automatic" else save)).to_be_visible()
+            if flow=="assisted":
+                expect(page.locator("#assisted button.lime")).to_have_text("Salvar e continuar no WhatsApp")
             assert not payments.body
             if flow=="automatic":
                 fields={"name":"Nome de Teste","document":"52998224725","address":"Rua de Teste 123",
@@ -339,14 +343,17 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     assert download.value.path().stat().st_size>0
                 expect(page.locator(".selected .offer [aria-current=step]")).to_contain_text("Acesso")
                 shot("approved")
+                prompt=page.locator(".selected .offer .example-prompt")
+                expect(prompt).to_be_visible()
+                prompt.locator("button").click()
+                shot("prompt")
                 guide=page.locator(".selected .usage-guide")
                 guide.locator("summary").click()
                 for item in ("Claude","ChatGPT","Codex","SKILL.md"):
                     expect(guide).to_contain_text(item)
                 guide.evaluate("e=>e.scrollIntoView({block:'center'})")
-                guide.locator(".example-prompt button").click()
-                expect(guide.locator(".example-prompt span")).to_have_text("Comando copiado")
-                assert page.evaluate("window.copied")==guide.locator(".example-prompt p").inner_text()
+                expect(prompt.locator("span")).to_have_text("Comando copiado")
+                assert page.evaluate("window.copied")==prompt.locator("p").inner_text()
                 assert len(page.evaluate("window.copied"))>55
                 shot("guide")
                 guide.locator("summary").click()
@@ -421,7 +428,14 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 assert chats and "novosite.com.br" in chats[-1]
                 opened.value.close()
                 expect(page.locator("#recent .priority-order")).to_contain_text("Próximo passo")
+                expect(page.locator("#action-count strong")).to_have_text("1")
                 shot("panel")
+                page.click("#action-count")
+                expect(page.locator("#records article")).to_have_count(1)
+                expect(page.locator("#records")).to_contain_text("novosite.com.br")
+                shot("counter")
+                page.click("#session .panel-link")
+                expect(page.locator("#overview")).to_be_visible()
                 # Either service can fail without suppressing the other service's data.
                 probe=ctx.new_page()
                 def fail(route):
@@ -470,6 +484,20 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#records > h2")).to_have_text(["Sua ação é necessária","Concluídos"])
                 expect(page.locator("#records .usage-guide")).to_have_count(1)
                 shot("orders")
+                for term in ("WhatsApp","registro"):
+                    page.fill("#filter",term)
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#records")).to_contain_text("novosite.com.br")
+                page.click("#stage-filters [value=stage0]")
+                page.click("[data-view=paid]")
+                page.reload()
+                expect(page.locator("#purchased")).to_have_attribute("aria-pressed","true")
+                page.go_back()
+                expect(page.locator("#filter")).to_have_value("registro")
+                expect(page.locator("#stage-filters [value=stage0]")).to_have_attribute("aria-pressed","true")
+                expect(page.locator("#records article")).to_have_count(1)
+                shot("back-filter")
+                page.click("#clear-orders")
                 for term in ("paga","pago","pagas","solicitação","solicitações"):
                     page.fill("#filter",term)
                     expect(page.locator("#records article")).to_have_count(1)
@@ -562,6 +590,15 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(link).to_have_text("Acessar minha skill")
                 link.scroll_into_view_if_needed()
                 shot("owned")
+                page.route("**/api/domains/library",lambda r:r.fulfill(status=503,json={"detail":"indisponível"}))
+                page.reload()
+                expect(link).to_have_text("Verificar minhas compras")
+                expect(page.locator(".session-label")).to_have_text("Sessão ativa")
+                link.scroll_into_view_if_needed()
+                shot("library-offline")
+                page.unroute("**/api/domains/library")
+                page.reload()
+                expect(link).to_have_text("Acessar minha skill")
                 link.click()
                 expect(page.locator(".selected .offer .actions")).to_be_visible()
                 expect(page.locator(".selected .offer .primary")).to_have_count(0)

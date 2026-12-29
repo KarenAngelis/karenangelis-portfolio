@@ -1,7 +1,7 @@
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk9';
+import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk10';
 import {normalize as clean,matchesWords} from '../assets/search.js?v=access4';
 import {label,date,brl,validity,node,domainName} from './states.js?v=access4';
 const $ = selector => document.querySelector(selector);
@@ -418,7 +418,7 @@ function firstPrompt(card){
   box.append(node('strong','Primeiro comando'),example,copy,result);
   return box;
 }
-function usageGuide(card){
+function usageGuide(){
   const guide=node('details','');
   guide.className='usage-guide';
   guide.append(node('summary','Como usar minha skill'));
@@ -429,7 +429,6 @@ function usageGuide(card){
   ]){
     guide.append(node('strong',name),node('p',instruction));
   }
-  guide.append(firstPrompt(card));
   return guide;
 }
 function downloads(card, paid, compact=false) {
@@ -445,7 +444,8 @@ function downloads(card, paid, compact=false) {
   const guide=node('p','ZIP para instalar no Claude ou Codex. TXT para copiar as instruções e colar em outra IA.');
   guide.className='format-guide';
   group.append(guide);
-  group.append(paid?usageGuide(card):firstPrompt(card));
+  group.append(firstPrompt(card));
+  if(paid)group.append(usageGuide());
   group.append(node('output',''));
   return group;
 }
@@ -885,6 +885,7 @@ function renderOverview(orders){
     recent.append(item);
   }
 }
+$('#action-count').onclick=()=>switchTo('orders','',true,'stage0');
 $('#all-orders').onclick=()=>switchTo('orders');
 
 function display(){
@@ -929,6 +930,10 @@ function display(){
     $('.cards').append(card);
     if(!card.hidden) hits++;
   }
+  const countAction=$('#action-count');
+  const actions=home ? orders.filter(row=>stage(row)===0).length : 0;
+  countAction.hidden=!actions || !libraryReady || domainFailed || !domainOrders;
+  countAction.querySelector('strong').textContent=actions;
   $('#purchased strong').textContent=libraryReady?cards.filter(owned).length:'—';
   const records=$('#records');
   records.hidden=view!=='orders';
@@ -1012,7 +1017,7 @@ function rememberDesk(){
     const entry={key,owner:accountEmail,view,term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
     deskEntries.set(key,entry);
     if(deskEntries.size>50)deskEntries.delete(deskEntries.keys().next().value);
-    sessionStorage.setItem('ka-desk',JSON.stringify(entry));
+    sessionStorage.setItem('ka-desk',JSON.stringify([...deskEntries.values()]));
     if(!history.state?.desk)history.replaceState({...history.state,desk:key},'');
   } catch { /* Storage is optional. */ }
 }
@@ -1020,7 +1025,7 @@ window.addEventListener('pagehide',rememberDesk);
 function restoreDesk(){
   if(!history.state?.desk || new URLSearchParams(location.search).has('pedido')) return;
   try {
-    const saved=deskEntries.get(history.state.desk) || JSON.parse(sessionStorage.getItem('ka-desk'));
+    const saved=deskEntries.get(history.state.desk);
     if(saved?.key===history.state.desk && saved.owner===accountEmail &&
       ['overview','all','orders','paid','free','domains'].includes(saved.view)) return saved;
   } catch { /* A fresh visit starts in the library. */ }
@@ -1031,7 +1036,14 @@ function focusResult(target){
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'start'});
 }
+// Restore the history of this tab across reloads, keeping the same 50-entry limit.
 const deskEntries=new Map();
+try{
+  const saved=JSON.parse(sessionStorage.getItem('ka-desk'));
+  for(const entry of (Array.isArray(saved)?saved.slice(-50):[saved])){
+    if(entry?.key)deskEntries.set(entry.key,entry);
+  }
+}catch{ /* Navigation also works without storage. */ }
 function routeView(params){
   const name=params.get('view');
   if(['domains','paid','orders','all','free'].includes(name))return name;
