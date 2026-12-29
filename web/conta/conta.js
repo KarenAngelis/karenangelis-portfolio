@@ -92,8 +92,9 @@ async function refreshPurchases(){
       if(catalog[slug])renderOffer(card,catalog[slug]);
     }
     // Payment shortcuts belong to the previous state; never leave a stale retry action.
-    if(!uncertain)status.replaceChildren();
-    if(newlyOwned){
+    if(!uncertain){status.replaceChildren();approvalCard=null;}
+    if(newlyOwned && !uncertain){
+      approvalCard=newlyOwned;
       status.replaceChildren(node('strong',sourceText(newlyOwned.querySelector('h2'))),
         node('p','Pagamento aprovado. Sua versão completa está disponível.'));
       if(!deskTouched && view==='all' && !$('#filter').value && (!selected||selected===newlyOwned))switchTo('paid','',false);
@@ -356,6 +357,7 @@ function showPaymentResult(card,product,order){
   };
   let message=label(order.status);
   if(order.status==='approved' && product.owned){
+    approvalCard=card;
     message='Pagamento aprovado. Sua versão completa está disponível.';
   }else if(product.pending || product.needsCheck){
     message=label(product.state)+' · Aguarde a confirmação. Não pague novamente.';
@@ -372,7 +374,9 @@ function showPaymentResult(card,product,order){
       if(refresh.disabled)return;
       busy(check,()=>refreshPayment(card.dataset.slug));
     };
-    actions.append(check,node('output',''));
+    if(product.started)actions.prepend(check);
+    else actions.append(check);
+    actions.append(node('output',''));
   }
   status.replaceChildren(node('strong',sourceText(card.querySelector('h2'))),node('p',message));
   if(product.started)actions.classList.add('resume-choices');
@@ -516,8 +520,7 @@ function renderOffer(card, product) {
   }
   if (product.state && !product.owned && !product.pending)
     box.prepend(node('p',product.started?'Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.':label(product.state)));
-  if(card===selected || product.owned || product.started || product.pending)
-    box.prepend(purchaseSteps(product.owned?2:1));
+  box.prepend(purchaseSteps(product.owned?2:1));
   const content=card.lastElementChild;
   content.insertBefore(box,content.querySelector('.free-download'));
   if(product.owned) card.querySelector('small').textContent='Comprada · Completa';
@@ -598,6 +601,7 @@ if (location.hostname==='www.karenangelis.com') {
 } else queueMicrotask(connect);
 
 let domainOrders=null, domainFailed=false, libraryFailed=false;
+let approvalCard=null;
 let catalog={}, libraryReady=false, uncertain=false, view='overview';
 function help(id) {
   const a=node('a','Falar com suporte');
@@ -926,10 +930,14 @@ function display(){
     card.hidden=home || ['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matchesWords(clean([title,t(title),slug,card.dataset.terms].join(' ')),words);
     const box=card.querySelector('.offer');
     if(box) box.hidden=view==='free';
-    if(owned(card))card.querySelector('small').textContent=view==='free'?'Essencial grátis':'Comprada · Completa';
+    if(!card.hasAttribute('data-free')){
+      const text=view==='free'?'Essencial grátis':owned(card)?'Comprada · Completa':originalLabels.get(slug);
+      card.querySelector('small').textContent=t(text);
+    }
     $('.cards').append(card);
     if(!card.hidden) hits++;
   }
+  if(approvalCard && !uncertain)status.hidden=view!=='paid' || approvalCard.hidden;
   const countAction=$('#action-count');
   const actions=home ? orders.filter(row=>stage(row)===0).length : 0;
   countAction.hidden=!actions || !libraryReady || domainFailed || !domainOrders;

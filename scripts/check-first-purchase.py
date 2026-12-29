@@ -223,6 +223,15 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 assert page.locator(".saved-links a").last.evaluate("el=>el.pathname") == "/conta/"
                 expect(page.locator(".customer-bar .panel-link")).to_be_in_viewport(ratio=1)
                 shot("saved")
+                detail=page.locator(".saved-links a").first.get_attribute("href")
+                chat=page.locator(".request-help a.button").first.get_attribute("href")
+                page.reload()
+                expect(page.locator(".saved-links a").first).to_have_attribute("href",detail)
+                expect(page.locator(".request-help a.button").first).to_have_attribute("href",chat)
+                expect(page.locator(".request-help button:visible")).to_have_count(0)
+                expect(page.locator(".order-card")).to_have_count(1)
+                page.locator(".saved-links").first.scroll_into_view_if_needed()
+                shot("restored")
                 assert not payments.body
                 page.goto(BASE+"/conta/")
                 expect(page.locator("#registered")).to_have_text("0")
@@ -312,7 +321,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                         page.screenshot(path=f".artifacts/journey-{width}-checked.jpg")
                     expect(page.locator("#attention")).to_be_hidden()
                 else:
-                    page.locator("#status .payment-actions button").first.click()
+                    actions=page.locator("#status .payment-actions button")
+                    if scenario=="abandoned":
+                        expect(actions.first).to_have_text("Conferir pagamento")
+                        expect(actions.last).to_have_text("Retomar pagamento")
+                        actions.last.click()
+                    else:
+                        actions.first.click()
                     expect(page.locator(".selected .offer .primary")).to_be_focused()
                     if scenario=="abandoned":
                         expect(page.locator(".selected .resume-choices button")).to_have_count(2)
@@ -373,7 +388,14 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator(".offer:visible .format-guide")).to_contain_text("TXT")
                 check_file(".selected .offer .actions button:first-child","zip")
                 check_file(".selected .offer .actions button:nth-child(2)","txt")
+                page.click("[data-view=all]")
+                page.fill("#filter","orcamento")
+                expect(page.locator("#status")).to_be_hidden()
+                page.click("[data-view=free]")
+                expect(page.locator(".selected small")).to_have_text("Essencial grátis")
+                page.click("#purchased")
                 page.click("#status .receipt")
+                expect(page.locator("#status")).to_be_hidden()
                 expect(page.locator("#records")).to_contain_text(order[:8])
                 for code, approved, action in [
                     ("en-US","Payment approved","Download ZIP"),
@@ -409,6 +431,15 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 assert page.locator(".saved-links a").last.evaluate("el=>el.pathname") == "/conta/"
                 expect(page.locator(".customer-bar .panel-link")).to_be_in_viewport(ratio=1)
                 shot("saved")
+                detail=page.locator(".saved-links a").first.get_attribute("href")
+                chat=page.locator(".request-help a.button").first.get_attribute("href")
+                page.reload()
+                expect(page.locator(".saved-links a").first).to_have_attribute("href",detail)
+                expect(page.locator(".request-help a.button").first).to_have_attribute("href",chat)
+                expect(page.locator(".request-help button:visible")).to_have_count(0)
+                expect(page.locator(".order-card")).to_have_count(1)
+                page.locator(".saved-links").first.scroll_into_view_if_needed()
+                shot("restored")
                 page.goto(BASE+"/conta/")
                 expect(page.locator("#history strong")).to_have_text("2")
                 expect(page.locator("#overview")).to_be_visible()

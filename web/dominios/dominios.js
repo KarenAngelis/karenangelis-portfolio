@@ -121,6 +121,12 @@ function normalizeQuery(raw) {
   if (!name.includes('.')) name = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
   return name;
 }
+// Reconcile search results and the signed-in customer's assisted orders in either load order.
+const savedDomains=new Map();
+let ordersUnavailable=false;
+function syncRequests(){
+  for(const group of document.querySelectorAll('.request-help'))group.dispatchEvent(new Event('orders-updated'));
+}
 function contact(domain, title) {
   const link = element('a', title, 'button lime');
   link.href = 'https://wa.me/5547997336808?text=' + encodeURIComponent('Olá, Karen! Pode me ajudar a verificar o registro de ' + domain + '?');
@@ -132,20 +138,49 @@ function contact(domain, title) {
   save.type='button';
   const send=element('button','','button lime');
   send.type='button';
+  const contactUrl=link.href;
+  function showSaved(result){
+    note.textContent=(result.status==='requested'?'Solicitação salva em Meus domínios. Referência ':label(result.status)+' · Pedido ')+shortOrder(result.id);
+    const details=element('a','Ver solicitação');
+    details.href='/dominios/?pedido='+encodeURIComponent(result.id)+'#my-domains';
+    const panel=element('a','Meu painel');
+    panel.href='/conta/';
+    const actions=element('span','','saved-links');
+    actions.append(details,panel);
+    if(result.status==='requested')note.append('. Combine o registro pelo WhatsApp. ');
+    note.append(actions);
+    link.href=contactUrl+encodeURIComponent(' Referência '+result.id);
+    link.textContent=result.status==='requested'?'Continuar no WhatsApp':'Falar sobre este pedido';
+    link.classList.add('lime');
+    save.hidden=send.hidden=true;
+  }
   function renderActions(){
+    const saved=state.user && savedDomains.get(domain);
+    if(saved)return showSaved(saved);
+    link.href=contactUrl;
+    link.classList.remove('lime');
+    link.textContent='Só consultar no WhatsApp';
+    if(state.user && lastOrders===undefined){
+      save.hidden=true;
+      send.hidden=false;
+      send.disabled=!ordersUnavailable;
+      send.textContent=ordersUnavailable?'Atualizar pedidos':'Consultando domínios…';
+      note.textContent=ordersUnavailable?'Não foi possível atualizar os domínios.':'';
+      return;
+    }
+    save.disabled=send.disabled=false;
     send.textContent=state.user?'Salvar e continuar no WhatsApp':'Entrar para salvar';
     send.hidden=false;
     save.hidden=!state.user;
     if(state.user)note.textContent='Salvar não reserva o domínio nem gera cobrança.';
     save.textContent=state.user?'Salvar solicitação na conta':'Entrar para salvar solicitação';
-    link.classList.remove('lime');
-    link.textContent='Só consultar no WhatsApp';
   }
   const note=element('p',state.user?'Salvar não reserva o domínio nem gera cobrança.':'Entre para salvar na sua conta. A consulta avulsa não salva o pedido nem reserva o domínio.','hint');
   renderActions();
   note.setAttribute('role','status');
   async function saveRequest(continueToChat){
     if(!state.user){requested=domain;openAccount();return;}
+    if(lastOrders===undefined)return loadOrders();
     const owner=state.user;
     save.disabled=send.disabled=true;
     // Open while the click is active. A blocked popup leaves the normal link available.
@@ -154,18 +189,9 @@ function contact(domain, title) {
     try {
       const result=await post('/assisted?domain='+encodeURIComponent(domain),{},accountHeaders());
       if(state.user!==owner){chat?.close();return;}
-      note.textContent='Solicitação salva em Meus domínios. Referência '+shortOrder(result.id);
-      const details=element('a','Ver solicitação');
-      details.href='/dominios/?pedido='+encodeURIComponent(result.id)+'#my-domains';
-      const panel=element('a','Meu painel');
-      panel.href='/conta/';
-      const actions=element('span','','saved-links');
-      actions.append(details,panel);
-      note.append('. Combine o registro pelo WhatsApp. ',actions);
-      link.href+=encodeURIComponent(' Referência '+result.id);
-      link.textContent='Continuar no WhatsApp';
-      link.classList.add('lime');
-      save.hidden=send.hidden=true;
+      const saved={id:result.id,status:'requested'};
+      savedDomains.set(domain,saved);
+      showSaved(saved);
       loadOrders();
       if(typeof BroadcastChannel==='function'){
         const sync=new BroadcastChannel('ka-purchases');
@@ -185,7 +211,7 @@ function contact(domain, title) {
   save.onclick=()=>saveRequest(false);
   send.onclick=()=>saveRequest(true);
   wrap.append(send,link,save,note);
-  wrap.addEventListener('signed-in',renderActions);
+  wrap.addEventListener('orders-updated',renderActions);
   return wrap;
 }
 function clearSelection() {
@@ -455,7 +481,7 @@ $('#auth-dialog').addEventListener('close',()=>{
 $('#close-auth').addEventListener('click', () => $('#auth-dialog').close());
 function resumePurchase(){
   const next=state.selected && state.config.sales_ready ? $('#registrant-section input') :
-    requested && $('.request-help button.lime');
+    requested && $('.request-help .lime:not([hidden])');
   if(next){
     next.focus({preventScroll:true});
     next.scrollIntoView({block:'center'});
@@ -468,7 +494,7 @@ function signedIn(user, interactive=true) {
   clearEmail();
   state.user = user; bar.show(user); $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
   $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
-  for(const group of document.querySelectorAll('.request-help')) group.dispatchEvent(new Event('signed-in'));
+  syncRequests();
   $('#orders-status').textContent='Carregando pedidos…';
   loadOrders();
   if (interactive) resumePurchase();
@@ -603,6 +629,7 @@ async function loadOrders() {
   const account=state.user;
   if (!account) return;
   const version=++ordersVersion;
+  if(ordersUnavailable){ordersUnavailable=false;syncRequests();}
   try {
     const data={orders:[]};
     let more=true;
@@ -621,6 +648,10 @@ async function loadOrders() {
     // Preserve keyboard focus and expanded DNS instructions during background refresh.
     const snapshot=JSON.stringify(data.orders);
     if (snapshot===lastOrders) return;
+    savedDomains.clear();
+    for(const row of data.orders){
+      if(row.assisted && row.status!=='cancelled')savedDomains.set(row.domain,row);
+    }
     const list=$('#orders-list');
     const expanded=new Set([...list.querySelectorAll('details[open]')].map(node=>node.dataset.order));
     const cards=document.createDocumentFragment();
@@ -672,6 +703,7 @@ async function loadOrders() {
     list.replaceChildren(cards);
     filterOrders();
     lastOrders=snapshot;
+    syncRequests();
     if(wanted && !focusedOrder && list.querySelector('.returned')){
       focusedOrder=true;
       const target=list.querySelector('.returned');
@@ -683,6 +715,7 @@ async function loadOrders() {
     if (account!==state.user || version!==ordersVersion) return;
     if (error.status===401) { signOut(); return; }
     if (error.status===412) { syncAccount(true); return; }
+    if(lastOrders===undefined){ordersUnavailable=true;syncRequests();}
     $('#orders-status').textContent = error.message;
   }
 }
@@ -709,6 +742,8 @@ function signOut() {
   $('#domain-filter').value='';
   $('#no-orders-found').hidden=true;
   lastOrders=undefined;
+  ordersUnavailable=false;
+  savedDomains.clear();
   state.user=null;
   bar.hide();
   provider.stop();
