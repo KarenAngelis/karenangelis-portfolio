@@ -10,11 +10,11 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk6">
+  <link rel="stylesheet" href="conta.css?v=desk7">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
-<link rel="stylesheet" href="/assets/customer.css?v=desk6"></head>
+<link rel="stylesheet" href="/assets/customer.css?v=desk7"></head>
 <body class="account-page">
 <header class="nav" data-compact-language>
   <a class="brand" href="/" aria-label="Karen Angelis, início">ka<span>✳</span></a>
@@ -41,6 +41,7 @@
           <button data-view="orders" id="history" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2ZM8 8h8M8 12h5"/></svg><span>Meus pedidos</span><strong hidden>…</strong></button>
           <button data-view="all" id="explore" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg><span>Explorar skills</span></button>
         </nav>
+        <div id="order-warning" role="status" hidden></div>
         <div id="attention" hidden></div>
         <section id="overview" hidden>
           <div class="recent-title"><h2>Pedidos recentes</h2><button id="all-orders">Ver todos</button></div>
@@ -169,7 +170,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk6').catch(error=>{
+    import('./conta.js?v=desk7').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

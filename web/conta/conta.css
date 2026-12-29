@@ -297,3 +297,17 @@ main:has(#session:not([hidden])){margin-top:16px}
  #access #submit{margin:4px 0 0;font-size:.87rem;padding:8px;min-height:44px}
  #access #links button[data-mode=register]{min-height:44px;margin:6px 0 0;padding:8px}
 }
+
+#order-warning{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;margin:14px 0;border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:12px;background:var(--panel)}
+#order-warning[hidden]{display:none}
+#order-warning span{flex:1 1 220px}
+#order-warning button,#intro button{min-height:44px;color:var(--lime);font-weight:650}
+#records>h2{font-size:1.12rem;margin:16px 0 0;color:var(--lime);letter-spacing:normal}
+#records>h2:first-child{margin-top:0}
+.actions .usage-guide{flex:1 0 100%;width:100%;min-width:0;border-top:1px solid var(--line);margin-top:4px}
+.usage-guide summary{font-weight:650;cursor:pointer;min-height:44px;padding:12px 0;color:var(--lime)}
+.usage-guide strong{display:block;margin-top:10px}
+.usage-guide p{font-size:.94rem;line-height:1.55;margin:4px 0 16px;overflow-wrap:anywhere}
+.offer .resume-choices,#status .resume-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}
+.offer .resume-choices button,#status .resume-choices button{width:100%;min-height:50px;padding:12px 14px;margin:0;border:1px solid var(--lime);background:var(--lime);color:var(--bg);font-size:.95rem;font-weight:700;line-height:1.35;white-space:normal}
+#status .resume-choices output{grid-column:1/-1}

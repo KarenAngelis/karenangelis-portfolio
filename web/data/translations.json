@@ -9533,5 +9533,55 @@
     "en-US": "Active domains",
     "it-IT": "Domini attivi",
     "pt-PT": "Domínios ativos"
+  },
+  "Consulta grátis · Atendimento pelo WhatsApp": {
+    "en-US": "Free search · Service via WhatsApp",
+    "it-IT": "Ricerca gratuita · Assistenza via WhatsApp",
+    "pt-PT": "Consulta gratuita · Atendimento por WhatsApp"
+  },
+  "Lista incompleta. Não foi possível atualizar os pedidos de domínio.": {
+    "en-US": "Incomplete list. We couldn't refresh domain orders.",
+    "it-IT": "Elenco incompleto. Impossibile aggiornare gli ordini di dominio.",
+    "pt-PT": "Lista incompleta. Não foi possível atualizar os pedidos de domínio."
+  },
+  "Sua ação é necessária": {
+    "en-US": "Action required",
+    "it-IT": "Richiede la tua attenzione",
+    "pt-PT": "É necessária a sua intervenção"
+  },
+  "Aguardando confirmação": {
+    "en-US": "Awaiting confirmation",
+    "it-IT": "In attesa di conferma",
+    "pt-PT": "A aguardar confirmação"
+  },
+  "Concluídos": {
+    "en-US": "Completed",
+    "it-IT": "Completati",
+    "pt-PT": "Concluídos"
+  },
+  "Encerrados": {
+    "en-US": "Closed",
+    "it-IT": "Chiusi",
+    "pt-PT": "Encerrados"
+  },
+  "Como usar minha skill": {
+    "en-US": "How to use my skill",
+    "it-IT": "Come usare la mia skill",
+    "pt-PT": "Como utilizar a minha skill"
+  },
+  "Baixe o ZIP. Na área de skills do Claude, envie o arquivo sem descompactar, ative a skill e peça para usá-la em uma conversa.": {
+    "en-US": "Download the ZIP. Upload it to Claude’s skills area without unzipping, enable the skill and ask to use it in a chat.",
+    "it-IT": "Scarica lo ZIP. Caricalo nella sezione skill di Claude senza decomprimerlo, attiva la skill e chiedi di usarla in chat.",
+    "pt-PT": "Transfira o ZIP. Na área de skills do Claude, envie o ficheiro sem o descompactar, ative a skill e peça para a utilizar numa conversa."
+  },
+  "Baixe o TXT, abra o arquivo e cole as instruções em uma nova conversa. Depois descreva sua tarefa e forneça os dados necessários.": {
+    "en-US": "Download the TXT, open it and paste the instructions into a new chat. Describe your task and provide the necessary information.",
+    "it-IT": "Scarica il TXT, aprilo e incolla le istruzioni in una nuova chat. Descrivi il compito e fornisci i dati necessari.",
+    "pt-PT": "Transfira o TXT, abra o ficheiro e cole as instruções numa nova conversa. Descreva a tarefa e forneça os dados necessários."
+  },
+  "Extraia o ZIP na pasta .agents/skills do projeto. Mantenha o arquivo SKILL.md dentro da pasta da skill. No Codex, digite $ e selecione a skill.": {
+    "en-US": "Extract the ZIP into .agents/skills in your project. Keep SKILL.md inside the skill folder. Type $ in Codex and select the skill.",
+    "it-IT": "Estrai lo ZIP nella cartella .agents/skills del progetto. Lascia SKILL.md nella cartella della skill. Digita $ in Codex e seleziona la skill.",
+    "pt-PT": "Extraia o ZIP na pasta .agents/skills do projeto. Mantenha o ficheiro SKILL.md na pasta da skill. No Codex, escreva $ e selecione a skill."
   }
 }

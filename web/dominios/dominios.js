@@ -1,4 +1,5 @@
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk6';
+import {rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk7';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk7';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
@@ -451,6 +452,7 @@ function signedIn(user, interactive=true) {
   sessionVersion++;
   if (state.user && user.email!==state.user.email) signOut();
   if (interactive) sessionEvents?.postMessage('changed');
+  clearEmail();
   state.user = user; bar.show(user); $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
   $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
   for(const group of document.querySelectorAll('.request-help')) group.dispatchEvent(new Event('signed-in'));
@@ -463,6 +465,7 @@ $('#auth-form').addEventListener('submit', async (event) => {
   const values = Object.fromEntries(new FormData(form)); busy(form, true); feedback('#auth-status', 'Aguarde…');
   try {
     const data = await post('/auth/' + action, values);
+    if(action==='register')rememberEmail(values.email);
     if (action === 'login') { form.reset(); signedIn(data); }
     else {
       setAccessMode(false);
@@ -487,6 +490,7 @@ async function sendEmail(kind) {
   const timer=setTimeout(()=>controller.abort(),15000);
   try {
     const data=await api('/auth/email?kind='+kind,{method:'POST',body:JSON.stringify({email:email.value}),signal:controller.signal});
+    if(kind==='verify')rememberEmail(email.value);
     if (view===authView) feedback('#auth-status',data.message);
   } catch (error) {
     const message=error.status ? error.message : 'Não foi possível confirmar o envio. Confira sua caixa de entrada antes de tentar novamente.';
@@ -755,6 +759,7 @@ async function loadStore(verifyToken) {
       $('#auth-dialog').showModal();
       try {
         const verified=await post('/auth/verify',{token:verifyToken});
+        if(!state.user)fillEmail($('#auth-form input[name=email]'));
         $('#auth-form').before($('#auth-status'));
         feedback('#auth-status',state.user ? verified.message : 'E-mail confirmado.');
         if(!state.user)$('#auth-status').append(' ',element('strong','Agora entre com seu e-mail e senha.'));

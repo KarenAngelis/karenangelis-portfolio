@@ -131,6 +131,8 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
         page.goto(BASE+destination+"#verify="+token)
         expect(page.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("confirmado")
         expect(notice).to_contain_text("Agora entre")
+        expect(page.locator(form+" [name=email]")).to_have_value("visitante@example.org")
+        assert not page.evaluate("localStorage.getItem('ka-confirm-email')")
         shot("verified")
         credentials()
         page.click("#submit" if flow=="skill" else form+" [value=login]")
@@ -261,6 +263,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 if scenario=="pending":
                     expect(page.locator(".selected .offer .primary")).to_have_count(0)
                     expect(page.locator("#history")).to_have_attribute("aria-pressed","true")
+                    expect(page.locator("#records > h2")).to_have_text("Aguardando confirmação")
                     expect(page.locator("#attention")).to_be_hidden()
                     expect(page.locator("#records article")).to_have_count(1)
                     if "--shots" in sys.argv:
@@ -280,6 +283,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 else:
                     page.locator("#status .payment-actions button").first.click()
                     expect(page.locator(".selected .offer .primary")).to_be_focused()
+                    if scenario=="abandoned":
+                        expect(page.locator(".selected .resume-choices button")).to_have_count(2)
+                        if "--shots" in sys.argv:
+                            page.screenshot(path=f".artifacts/journey-{width}-resume.jpg")
                 assert not errors,errors
                 ctx.close()
                 print(width,scenario,"OK",flush=True)
@@ -304,6 +311,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     assert download.value.suggested_filename==SLUG+"-completa."+ext
                     assert download.value.path().stat().st_size>0
                 shot("approved")
+                guide=page.locator(".selected .usage-guide")
+                guide.locator("summary").click()
+                for item in ("Claude","ChatGPT","Codex","SKILL.md"):
+                    expect(guide).to_contain_text(item)
+                guide.evaluate("e=>e.scrollIntoView({block:'center'})")
+                shot("guide")
+                guide.locator("summary").click()
                 page.click("[data-view=domains]")
                 expect(page.locator("#status")).to_be_hidden()
                 shot("context")
@@ -367,12 +381,53 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 expect(page.locator("#attention")).to_be_hidden()
                 shot("panel")
+                # Either service can fail without suppressing the other service's data.
+                probe=ctx.new_page()
+                def fail(route):
+                    route.fulfill(status=503,json={"detail":"indisponível"})
+                probe.route("**/api/domains/orders",fail)
+                probe.goto(BASE+"/conta/?view=orders")
+                expect(probe.locator("#records article")).to_have_count(1)
+                expect(probe.locator("#order-warning")).to_contain_text("Lista incompleta")
+                if "--shots" in sys.argv:
+                    probe.screenshot(path=f".artifacts/journey-{width}-partial.jpg")
+                probe.click(".panel-link")
+                expect(probe.locator("#order-warning")).to_be_visible()
+                probe.unroute("**/api/domains/orders")
+                probe.click("#order-warning button")
+                expect(probe.locator("#order-warning")).to_be_hidden()
+                expect(probe.locator("#recent .recent-item")).to_have_count(2)
+                probe.route("**/api/domains/library",fail)
+                probe.goto(BASE+"/conta/?view=domains")
+                expect(probe.locator("#domains-tab")).to_have_attribute("aria-pressed","true")
+                expect(probe.locator("#domain-list")).to_contain_text("novosite.com.br")
+                expect(probe.locator("#intro")).to_be_hidden()
+                expect(probe.locator("#filter")).to_have_attribute("placeholder","Nome ou pedido")
+                if "--shots" in sys.argv:
+                    probe.screenshot(path=f".artifacts/journey-{width}-independent.jpg")
+                probe.click("#purchased")
+                expect(probe.locator("#intro button")).to_be_visible()
+                probe.unroute("**/api/domains/library")
+                probe.click("#intro button")
+                expect(probe.locator("#purchased strong")).to_have_text("1")
+                if width==390:
+                    probe.set_viewport_size({"width":844,"height":390})
+                    probe.click(".profile-toggle")
+                    expect(probe.locator("#logout")).to_be_in_viewport(ratio=1)
+                    if "--shots" in sys.argv:
+                        probe.screenshot(path=".artifacts/journey-390-landscape.jpg")
+                    probe.mouse.click(10,10)
+                    expect(probe.locator("#profile-links")).to_be_hidden()
+                probe.close()
+                page.bring_to_front()
                 page.locator("#recent button",has_text="Baixar skill").click()
                 expect(page.locator(".offer:visible .actions")).to_be_visible()
                 page.click("#session .panel-link")
                 expect(page.locator("#overview")).to_be_visible()
                 page.click("#history")
                 expect(page.locator("#records article").first).to_be_in_viewport()
+                expect(page.locator("#records > h2")).to_have_text(["Sua ação é necessária","Concluídos"])
+                expect(page.locator("#records .usage-guide")).to_have_count(1)
                 shot("orders")
                 page.fill("#filter","domínio")
                 expect(page.locator("#records")).to_contain_text("novosite.com.br")

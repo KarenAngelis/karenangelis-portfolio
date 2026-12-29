@@ -31,6 +31,8 @@ export function customerBar({root,open,retry,logout}){
   const owner=make('strong');
   owner.setAttribute('data-no-translate','');
   menu.append(owner);
+  const backdrop=make('div',null,'profile-backdrop');
+  backdrop.onclick=()=>{close();toggle.focus();};
   function close(){
     menu.hidden=true;
     toggle.setAttribute('aria-expanded','false');
@@ -80,7 +82,7 @@ export function customerBar({root,open,retry,logout}){
     try{await retry();}finally{again.disabled=false;}
   };
   warning.append(note,again);
-  root.append(identity,panel,toggle,menu,warning);
+  root.append(identity,panel,toggle,backdrop,menu,warning);
   if(document.body.classList.contains('portfolio')){
     const header=document.querySelector('header.nav');
     const adjust=()=>root.style.top=header.offsetHeight+'px';
@@ -164,3 +166,29 @@ export function googleAccess(target,{nonce,login,active,error}){
   }
   return {start,stop(){revision++;clearTimeout(timer);target.replaceChildren();}};
 }
+
+// A one-use hint for another tab in the same browser, never a session credential.
+const hintKey='ka-confirm-email';
+export function clearEmail(){
+  try{localStorage.removeItem(hintKey);}catch{}
+}
+function pendingEmail(){
+  try{
+    const hint=JSON.parse(localStorage.getItem(hintKey));
+    if(hint?.until>Date.now())return hint;
+  }catch{}
+  clearEmail();
+}
+export function rememberEmail(value){
+  const previous=pendingEmail();
+  const email=value.trim().toLowerCase();
+  // Don't guess which link was opened after multiple different registrations.
+  const hint={email:previous && previous.email!==email?'':email,until:Date.now()+900000};
+  try{localStorage.setItem(hintKey,JSON.stringify(hint));}catch{}
+}
+export function fillEmail(input){
+  const hint=pendingEmail();
+  clearEmail();
+  if(!input.value && typeof hint?.email==='string')input.value=hint.email;
+}
+pendingEmail();

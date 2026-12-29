@@ -67,3 +67,14 @@ html:has(.portfolio.has-customer){scroll-padding-top:165px}
  #auth-dialog .auth-actions{gap:4px;margin-top:6px}
  #auth-dialog .auth-actions .button{font-size:.86rem;padding:8px}
 }
+
+@media(max-height:500px){
+ .customer-bar .profile-toggle[aria-expanded=true]+.profile-backdrop{position:fixed;inset:0;background:#09132866;z-index:1}
+ .customer-bar .profile-links{
+  position:fixed;top:50%;right:50%;transform:translate(50%,-50%);
+  width:min(540px,94vw);max-height:92dvh;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;
+  overscroll-behavior:contain;z-index:2
+ }
+ .profile-links strong{grid-column:1/-1}
+ .customer-bar .profile-links :is(a,button),#session .profile-links a{padding:7px 10px;white-space:normal}
+}

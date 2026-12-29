@@ -123,6 +123,34 @@ def recovery(browser, base, width):
     print("recovery",width,"OK")
 
 
+def email_hint(browser,base):
+    """Only a confirmed, recent, unambiguous address may prefill another tab."""
+    for width in (390,1366):
+        ctx=browser.new_context(viewport={"width":width,"height":820},is_mobile=width<500,has_touch=width<500)
+        ctx.route("**/api/domains/config",lambda r:r.fulfill(json=dict(search_ready=True,sales_ready=False,email_ready=True,tlds=["com"])))
+        ctx.route("**/api/domains/me",lambda r:r.fulfill(status=401,json={}))
+        ctx.route("**/api/domains/auth/register",lambda r:r.fulfill(json={"message":"Confira seu e-mail"}))
+        ctx.route("**/api/domains/auth/verify",lambda r:r.fulfill(json={"message":"E-mail confirmado."}))
+        page=ctx.new_page()
+        page.goto(base+"conta/")
+        page.click("[data-mode=register]")
+        page.fill("#mail input","novo@example.org")
+        page.fill("#pass input","teste-somente-local")
+        page.click("#submit")
+        expect(page.locator("#status")).to_contain_text("Confira seu e-mail")
+        tab=ctx.new_page()
+        tab.goto(base+"conta/#verify=teste")
+        expect(tab.locator("#mail input")).to_have_value("novo@example.org")
+        expect(tab.locator("#pass input")).to_have_value("")
+        assert "novo" not in tab.url
+        tab.evaluate("localStorage.setItem('ka-confirm-email',JSON.stringify({email:'antigo@example.org',until:1}))")
+        tab.goto(base+"conta/?lang=pt-BR#verify=expirado")
+        expect(tab.locator("#status")).to_contain_text("confirmado")
+        expect(tab.locator("#mail input")).to_have_value("")
+        ctx.close()
+        print("email hint",width,"OK")
+
+
 def google_layout(browser,base):
     for width in (320,390,1366):
         for path,slot,submit in (("conta","#google","#submit"),("dominios","#google-button","#auth-form [type=submit]")):
@@ -314,6 +342,7 @@ if __name__ == "__main__":
             sessions(context, url)
             account_recovery(browser,url)
             google_layout(browser,url)
+            email_hint(browser,url)
             for width in (320,390,1366):
                 recovery(browser,url,width)
             offline(browser, url)
