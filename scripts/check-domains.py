@@ -83,7 +83,12 @@ def check(browser, url, width):
     expect(page.locator("#orders-list pre")).to_be_visible()
 
     query = page.locator("#domain-query")
+    query.fill("minha_loja.com")
+    query.press("Enter")
+    expect(page.locator("#domain-error")).to_be_in_viewport(ratio=1)
+    expect(query).to_have_attribute("aria-invalid","true")
     query.fill("https://www.exemplo.com:8080/oferta@loja?x=1")
+    expect(page.locator("#domain-error")).to_be_empty()
     page.locator("#search-button").click()
     expect(query).to_have_value("exemplo.com")
     expect(page.locator(".result-price")).to_be_visible()

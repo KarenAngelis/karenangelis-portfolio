@@ -27,7 +27,6 @@ button:disabled{opacity:.65;cursor:wait}
 #links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;margin-top:10px}
 #links button{background:none;border:0;padding:4px 0;font-size:.88rem;color:var(--muted)}
 #links button:hover,.back:hover,#session a:hover{text-decoration:underline}
-#links button[data-mode=register],#links button[data-mode=login]{width:100%;color:var(--lime);font-weight:700;font-size:1rem}
 #social,#hint{text-align:center;font-size:.88rem}
 #google{display:grid;justify-content:center}
 #hint{margin-bottom:0}
@@ -203,7 +202,6 @@ main:has(#session:not([hidden])){margin-top:16px}
 .welcome li{list-style:none;display:flex;align-items:center;gap:15px;font-weight:600}
 .welcome svg,#desk .tabs svg{box-sizing:border-box;width:42px;height:42px;flex:none;padding:10px;border-radius:13px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7;background:#89ffee17;color:#8af4d9}
 #desk .tabs svg{display:none}
-.account-page #links [data-mode=register]{margin:5px 0;border:1px solid var(--line);border-radius:12px}
 .account-page #access>a{display:block;text-align:center;font-size:.9rem;margin-top:6px}
 .account-page #hint{margin:8px 0 0}
 .account-page #hint:empty{display:none}
@@ -295,7 +293,6 @@ main:has(#session:not([hidden])){margin-top:16px}
  #access #social p{margin:2px 0}
  .account-page #access label{margin:6px 0}
  #access #submit{margin:4px 0 0;font-size:.87rem;padding:8px;min-height:44px}
- #access #links button[data-mode=register]{min-height:44px;margin:6px 0 0;padding:8px}
 }
 
 #order-warning{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;margin:14px 0;border:1px solid var(--line);border-left:4px solid var(--lime);border-radius:12px;background:var(--panel)}
@@ -352,3 +349,29 @@ main:has(#session:not([hidden])){margin-top:16px}
 .start-here a.primary{background:var(--lime);color:var(--bg);text-decoration:none;font-weight:700}
 .start-here .secondary{display:inline-block;padding:12px 18px;margin:4px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--lime);font-weight:650}
 @media(max-width:540px){.start-here .secondary{margin:4px 0;width:100%}}
+
+#access #title{margin-bottom:10px}
+#access-modes{display:flex;gap:4px;margin:0 0 14px;padding:4px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+#access-modes button{flex:1;min-width:0;padding:8px 4px;border:1px solid transparent;border-radius:10px;color:var(--text);font-size:.92rem;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+#access-modes [data-mode=register]{flex:1.8}
+#access-modes button:hover{border-color:var(--lime)}
+#access-modes button[aria-pressed=true]{background:var(--lime);color:var(--bg)}
+#access-modes button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#access #status.access-error:not(:empty){margin:8px 0;padding:10px 12px;font-size:.94rem;color:#ffb8af;border-color:currentColor;background:var(--panel)}
+[data-theme=light] #access #status.access-error:not(:empty){color:#a12827}
+#status .open-skill{width:auto;min-height:44px;margin:0}
+#status{scroll-margin-top:90px}
+@media(max-width:640px) and (max-height:680px){
+ #access-modes{margin-bottom:6px;padding:3px}
+ #access-modes button{font-size:.86rem}
+ #access #title{margin-bottom:6px}
+}
+
+@media(min-width:901px) and (max-height:830px){
+ .account-page main:has(#session[hidden]){margin-top:18px}
+ .account-page #access{padding-block:22px}
+ #access #chosen{line-height:1.4;margin-bottom:8px}
+ #access .purchase-steps,#access #connection,#access-modes{margin-bottom:8px}
+ #access #social p{margin:3px 0 8px}
+ .account-page #access label{margin:8px 0}
+}

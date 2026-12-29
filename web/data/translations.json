@@ -9778,5 +9778,10 @@
     "en-US": "Check the payment for this order before continuing.",
     "it-IT": "Controlla il pagamento di questo ordine prima di continuare.",
     "pt-PT": "Verifique o pagamento deste pedido antes de continuar."
+  },
+  "Use letras, números e hífen no meio do nome. Limite de 63 caracteres por parte.": {
+    "en-US": "Use letters and numbers, with hyphens only in the middle. Each part can have up to 63 characters.",
+    "it-IT": "Usa lettere e numeri, con trattini solo all’interno del nome. Massimo 63 caratteri per parte.",
+    "pt-PT": "Use letras, números e hífen no meio do nome. Limite de 63 carateres por parte."
   }
 }

@@ -171,3 +171,19 @@ html:has(#skill-demo[open]){overflow:hidden}
 #skills-ia [data-owned=yes] .skill-pricing{display:none}
 #skills-ia [data-owned=yes] .skill-footer button{background:transparent;color:var(--text);border:1px solid var(--line)}
 #skills-ia [data-owned=yes] .skill-footer a{flex:1 1 auto}
+
+#demo-total{display:none}
+#skill-demo[data-active-example="orcamento"] #demo-total{
+  display:block;flex:1 0 100%;padding:9px 10px;background:var(--panel);color:var(--lime);
+  border:1px solid var(--line);border-radius:10px;font-size:.96rem;line-height:1.3;font-variant-numeric:tabular-nums
+}
+#orcamento input{scroll-margin-top:150px;scroll-margin-bottom:20px}
+@media(max-width:380px){
+ #orcamento .demo-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:10px;align-items:start}
+ #orcamento .demo-fields label{min-width:0}
+ #orcamento .demo-fields input{padding-inline:6px;min-width:0}
+ #skill-demo[data-active-example="orcamento"] .demo-header{padding-top:6px;gap:5px}
+ #skill-demo[data-active-example="orcamento"] #demo-total{font-size:.86rem;padding:6px}
+}
+
+#skill-demo[data-active-example="orcamento"] #demo-total:empty::after{content:"—"}

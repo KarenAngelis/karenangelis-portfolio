@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk12">
+  <link rel="stylesheet" href="conta.css?v=desk14">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
@@ -142,6 +142,10 @@
       <noscript>Ative o JavaScript e recarregue a página para entrar.</noscript>
       <p id="connection" class="session-label" hidden>Você não está conectado</p>
       <h2 id="title" hidden>Entrar no painel</h2>
+      <div id="access-modes" role="group" aria-labelledby="title" hidden>
+        <button type="button" data-mode="login">Entrar</button>
+        <button type="button" data-mode="register">Criar conta gratuita</button>
+      </div>
       <div id="status" role="status" aria-live="polite"></div>
       <div id="social" class="access-provider" hidden><div id="google" class="google-slot">Carregando Google…</div><p>ou use seu e-mail</p></div>
       <form id="auth" hidden>
@@ -150,10 +154,8 @@
         <button class="primary" id="submit">Entrar</button>
       </form>
       <div id="links" hidden>
-        <button data-mode="register">Criar conta gratuita</button>
         <button data-mode="forgot">Esqueci minha senha</button>
         <button data-mode="resend">Reenviar confirmação</button>
-        <button data-mode="login">Voltar para o login</button>
       </div>
       <a href="https://wa.me/5547997336808">Ajuda com o acesso</a><p id="hint" hidden>Use o e-mail da compra.</p>
     </section>
@@ -172,7 +174,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk13').catch(error=>{
+    import('./conta.js?v=desk14').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

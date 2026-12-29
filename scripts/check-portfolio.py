@@ -123,6 +123,32 @@ def recovery(browser, base, width):
     print("recovery",width,"OK")
 
 
+def access_feedback(browser,base):
+    for width,height in ((320,568),(360,640),(390,844),(1366,768)):
+        page=browser.new_page(viewport={"width":width,"height":height},is_mobile=width<500,has_touch=width<500)
+        page.route("**/api/domains/config",lambda r:r.fulfill(json={"email_ready":True}))
+        page.route("**/api/domains/me",lambda r:r.fulfill(status=401,json={}))
+        page.route("**/api/domains/prices",lambda r:r.fulfill(json={"orcamento-inteligente":2990}))
+        page.route("**/api/domains/auth/login",lambda r:r.fulfill(status=401,json={"detail":"Confira e-mail e senha."}))
+        page.goto(base+"conta/?skill=orcamento-inteligente")
+        expect(page.locator("#chosen")).to_contain_text("29,90")
+        expect(page.locator("[data-mode=register]")).to_be_in_viewport(ratio=1)
+        page.fill("#mail input","visitante@example.org")
+        page.fill("#pass input","senha-errada-de-teste")
+        page.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+        page.click("#submit")
+        expect(page.locator("#status")).to_contain_text("Confira e-mail e senha.")
+        expect(page.locator("#status")).to_be_in_viewport(ratio=1)
+        expect(page.locator("#pass input")).to_have_attribute("aria-errormessage","status")
+        page.click("[data-mode=register]")
+        expect(page.locator("#status")).to_be_empty()
+        expect(page.locator("#mail input")).to_have_value("visitante@example.org")
+        expect(page.locator("#pass input")).to_have_value("")
+        expect(page.locator("#chosen")).to_contain_text("29,90")
+        page.close()
+        print("access",width,"OK")
+
+
 def email_hint(browser,base):
     """Only a confirmed, recent, unambiguous address may prefill another tab."""
     for width in (390,1366):
@@ -342,6 +368,7 @@ if __name__ == "__main__":
             sessions(context, url)
             account_recovery(browser,url)
             google_layout(browser,url)
+            access_feedback(browser,url)
             email_hint(browser,url)
             for width in (320,390,1366):
                 recovery(browser,url,width)

@@ -93,7 +93,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.fill("#skills-ia input[type=search]","orcamento")
             page.click('[data-example=orcamento] .skill-footer a[href*="skill="]')
             expect(page.locator("#chosen")).to_contain_text("29,90")
+            expect(page.locator("[data-mode=register]")).to_be_in_viewport(ratio=1)
             page.click("[data-mode=register]")
+            expect(page.locator("[data-mode=register]")).to_have_attribute("aria-pressed","true")
             form="#auth"
         else:
             if width<500:
@@ -341,6 +343,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(page.locator(".selected .offer .primary")).to_have_count(0)
                     expect(page.locator("#history")).to_have_attribute("aria-pressed","true")
                     expect(page.locator("#records > h2")).to_have_text("Aguardando confirmação")
+                    page.select_option("#situation","paid")
+                    expect(page.locator("#status")).to_be_hidden()
+                    page.select_option("#situation","")
+                    page.fill("#filter","edital")
+                    expect(page.locator("#status")).to_be_hidden()
+                    page.fill("#filter","")
+                    expect(page.locator("#status")).to_contain_text("Não pague novamente")
                     expect(page.locator("#attention")).to_be_hidden()
                     expect(page.locator("#records article")).to_have_count(1)
                     if "--shots" in sys.argv:
@@ -376,6 +385,17 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                         page.locator("#records article").scroll_into_view_if_needed()
                         page.screenshot(path=f".artifacts/journey-{width}-checked.jpg")
                     expect(page.locator("#attention")).to_be_hidden()
+                    page.select_option("#situation","waiting")
+                    payments.result="approved"
+                    with page.expect_navigation():
+                        page.click("#records .order-tools .primary")
+                    expect(page.locator("#situation")).to_have_value("waiting")
+                    expect(page.locator("#status")).to_contain_text("Pagamento aprovado")
+                    access=page.get_by_role("button",name="Acessar minha skill",exact=True)
+                    expect(access).to_be_in_viewport(ratio=1)
+                    access.click()
+                    expect(page.locator("#purchased")).to_have_attribute("aria-pressed","true")
+                    expect(page.locator(f"article[data-slug='{SLUG}'] .offer .actions button").first).to_be_in_viewport()
                 else:
                     actions=page.locator("#status .payment-actions button")
                     if scenario=="abandoned":

@@ -104,3 +104,11 @@
   border-radius:12px;
 }
 #auth-dialog #auth-status.error{font-weight:600}
+
+.domain-page .search-row{align-items:flex-start}
+.domain-field{flex:1;min-width:0;width:100%;scroll-margin-block:20px}
+.domain-field input{width:100%}
+.domain-page #domain-query[aria-invalid=true]{border-color:#d85c54}
+#domain-error:empty{display:none}
+#domain-error:not(:empty){margin:8px 0 0;font-size:.94rem;line-height:1.4}
+@media(max-width:580px){.domain-page .search-row{align-items:stretch}}

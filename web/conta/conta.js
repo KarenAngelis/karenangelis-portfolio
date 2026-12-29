@@ -10,7 +10,7 @@ const status = $('#status');
 const resetPasswordView=passwordControls(form.elements.password);
 onEmailConfirmed(form.elements.email,()=>{
   if(authenticated || mode!=='login' || $('#submit').disabled)return;
-  $('#title').after(status);
+  $('#access-modes').after(status);
   status.replaceChildren(node('strong','E-mail confirmado.'),' ',node('span','Agora entre com seu e-mail e senha.'));
   $('#links [data-mode=resend]').hidden=true;
 });
@@ -92,11 +92,9 @@ async function refreshPurchases(){
       if(catalog[slug])renderOffer(card,catalog[slug]);
     }
     // Payment shortcuts belong to the previous state; never leave a stale retry action.
-    if(!uncertain){status.replaceChildren();approvalCard=null;}
+    if(!uncertain){status.replaceChildren();approvalCard=null;showCheckedApproval=false;}
     if(newlyOwned && !uncertain){
-      approvalCard=newlyOwned;
-      status.replaceChildren(node('strong',sourceText(newlyOwned.querySelector('h2'))),
-        node('p','Pagamento aprovado. Sua versão completa está disponível.'));
+      showApproval(newlyOwned,view==='orders');
       if(!deskTouched && view==='all' && !$('#filter').value && (!selected||selected===newlyOwned))switchTo('paid','',false);
       else display();
     }else display();
@@ -174,6 +172,7 @@ async function api(path, body, file = false) {
 }
 
 function show(next, message = '') {
+  clearAccessError();
   mode = next;
   $('#session-check').hidden=true;
   $('#connection').hidden=params.has('verify') || params.has('reset');
@@ -181,44 +180,83 @@ function show(next, message = '') {
   if (next!=='reset') token=undefined;
   $('#title').textContent = modes[next][0];
   $('#submit').textContent = modes[next][1];
-  form.hidden = $('#links').hidden = false;
+  form.hidden=false;
   $('#mail').hidden = form.elements.email.disabled = next === 'reset';
   $('#pass').hidden = form.elements.password.disabled = ['forgot','resend'].includes(next);
   form.elements.password.autocomplete = next === 'login' ? 'current-password' : 'new-password';
   form.elements.password.value = '';
   resetPasswordView();
-  for (const button of document.querySelectorAll('[data-mode]')) {
-    button.hidden = (next === 'login') === (button.dataset.mode === 'login');
+  const entry=next==='login' || next==='register';
+  $('#access-modes').hidden=false;
+  $('[data-mode=login]').textContent=entry?'Entrar':'Voltar para o login';
+  for(const button of document.querySelectorAll('#access-modes button')){
+    button.hidden=!entry && button.dataset.mode!=='login';
+    if(entry)button.setAttribute('aria-pressed',String(button.dataset.mode===next));
+    else button.removeAttribute('aria-pressed');
   }
-  $('#social').hidden = !['login','register'].includes(next);
+  $('#links').hidden=next!=='login';
+  $('#links [data-mode=resend]').hidden=false;
+  $('#social').hidden=!entry;
   $('#hint').hidden = next !== 'login';
   if (config && !config.email_ready && ['login','register'].includes(next)) {
     $('#hint').hidden = false;
     $('#hint').textContent = 'Envio de e-mails temporariamente indisponível. Use Google ou uma conta já confirmada.';
   }
-  $('#title').after(status);
+  $('#access-modes').after(status);
   status.textContent = message;
 }
 
-$('#links').addEventListener('click', event => {
-  if (event.target.dataset.mode) show(event.target.dataset.mode);
+$('#access').addEventListener('click', event => {
+  const next=event.target.dataset.mode;
+  if(!next || next===mode || $('#submit').disabled)return;
+  show(next);
+  $('#access-modes').scrollIntoView({block:'nearest'});
 });
+
+function clearAccessError(){
+  if(!status.classList.contains('access-error'))return;
+  status.classList.remove('access-error');
+  status.textContent='';
+  for(const field of [form.elements.email,form.elements.password]){
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-errormessage');
+  }
+}
+form.addEventListener('input',clearAccessError);
+function accessError(error){
+  const field=form.elements.password.disabled?form.elements.email:form.elements.password;
+  field.closest('label').after(status);
+  status.classList.add('access-error');
+  status.textContent=error.message;
+  if(error.code===401){
+    field.setAttribute('aria-invalid','true');
+    field.setAttribute('aria-errormessage','status');
+  }
+  status.scrollIntoView({block:'center',behavior:'instant'});
+}
 
 async function busy(button, action) {
   button.disabled = true;
-  if (button === $('#submit')) $('#links').inert = true;
+  if(button===$('#submit')){
+    clearAccessError();
+    $('#access-modes').inert=$('#links').inert=true;
+  }
   const card=button.closest('article');
   const output=button.closest('.actions,.payment-actions,.order-tools')?.querySelector('output') || card?.lastElementChild.querySelector(':scope > output') || status;
   if(card && !output.closest('.actions,.order-tools')) button.after(output);
   const pending=document.createTextNode('Aguarde…');
   output.replaceChildren(pending);
   try { await action(); }
-  catch (error) { if (error.code === 401 && authenticated) location.reload(); else output.textContent = error.message; }
+  catch (error) {
+    if(error.code===401 && authenticated)location.reload();
+    else if(button===$('#submit') && !authenticated)accessError(error);
+    else output.textContent=error.message;
+  }
   finally {
     if(output.firstChild===pending) output.textContent='';
     else if(card && output.textContent) output.scrollIntoView({block:'nearest'});
     button.disabled = false;
-    if (button === $('#submit')) $('#links').inert = false;
+    if(button===$('#submit'))$('#access-modes').inert=$('#links').inert=false;
   }
 }
 
@@ -302,9 +340,17 @@ async function signedIn(user) {
       routeView(query);
     if(!deskTouched) switchTo(saved?.view || opening,saved?.term || '',false,saved?.situation);
     else display();
-    if(saved) domainsReady.then(()=>{
-      if(!deskTouched && !changingSession)window.scrollTo({top:saved.scroll,behavior:'instant'});
-    });
+    if(saved){
+      // A saved check identifies the skill only. Entitlement comes from this account's fresh library.
+      const checked=cards.find(card=>card.dataset.slug===saved.checkedSkill);
+      if(!deskTouched && checked && catalog[saved.checkedSkill]?.owned){
+        showApproval(checked,true);
+        display();
+        status.scrollIntoView({block:'center',behavior:'instant'});
+      }else domainsReady.then(()=>{
+        if(!deskTouched && !changingSession)window.scrollTo({top:saved.scroll,behavior:'instant'});
+      });
+    }
     const returned=cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===query.get('pedido')));
     if(returned && query.has('pedido')){
       const product=catalog[returned.dataset.slug];
@@ -454,8 +500,27 @@ function downloads(card, paid, compact=false) {
   return group;
 }
 
+function showApproval(card,highlight){
+  approvalCard=card;
+  showCheckedApproval=highlight;
+  status.replaceChildren(node('strong',sourceText(card.querySelector('h2'))),
+    node('p','Pagamento aprovado. Sua versão completa está disponível.'));
+  if(!highlight)return;
+  const access=node('button','Acessar minha skill');
+  access.className='open-skill primary';
+  access.onclick=()=>{
+    access.remove();
+    switchTo('paid');
+    focusResult(card);
+  };
+  status.append(access);
+}
 async function refreshPayment(slug){
-  await api('library/' + slug + '/refresh', {});
+  const result=await api('library/' + slug + '/refresh', {});
+  if(result.owned && ['orders','paid','all'].includes(view)){
+    checkedSkill=slug;
+    rememberDesk();
+  }
   try{
     for(const order of catalog[slug].orders){
       if(groupFor(order)==='waiting')sessionStorage.setItem('ka-checked-'+order.id,String(Date.now()));
@@ -601,7 +666,8 @@ if (location.hostname==='www.karenangelis.com') {
 } else queueMicrotask(connect);
 
 let domainOrders=null, domainFailed=false, libraryFailed=false;
-let approvalCard=null;
+let approvalCard=null, showCheckedApproval=false;
+let checkedSkill;
 let catalog={}, libraryReady=false, uncertain=false, view='overview';
 function help(id) {
   const a=node('a','Falar com suporte');
@@ -952,11 +1018,6 @@ function display(){
     $('.cards').append(card);
     if(!card.hidden) hits++;
   }
-  if(approvalCard && !uncertain)status.hidden=view!=='paid' || approvalCard.hidden;
-  else if(!uncertain && query.has('pedido')){
-    const returned=orders.find(row=>row.id===query.get('pedido') && row.card);
-    if(returned && (view==='paid' || (view==='all' && returned.card.hidden)))status.hidden=true;
-  }
   const countAction=$('#action-count');
   const actions=home ? orders.filter(row=>stage(row)===0).length : 0;
   countAction.hidden=!actions || !libraryReady || domainFailed || !domainOrders;
@@ -968,7 +1029,18 @@ function display(){
   let lastStage=-1;
   $('#empty').querySelector('.other-stages')?.remove();
   stageBar.hidden=true;
-  if(view==='orders') for(const row of orderResults(orders,words)){
+  const matchesInHistory=view==='orders'?orderResults(orders,words):[];
+  if(approvalCard && !uncertain){
+    const inPurchases=view==='paid' && !approvalCard.hidden;
+    status.hidden=!showCheckedApproval && !inPurchases;
+  }else if(!uncertain && query.has('pedido')){
+    const returned=orders.find(row=>row.id===query.get('pedido') && row.card);
+    if(returned){
+      const filteredOut=view==='orders' && !matchesInHistory.includes(returned);
+      if(filteredOut || view==='paid' || (view==='all' && returned.card.hidden))status.hidden=true;
+    }
+  }
+  for(const row of matchesInHistory){
     const payments=row.payments||[];
     if(stage(row)!==lastStage){
       lastStage=stage(row);
@@ -1041,7 +1113,7 @@ function rememberDesk(){
   if(!authenticated || (!libraryReady && !libraryFailed) || changingSession)return;
   try {
     const key=history.state?.desk || crypto.randomUUID();
-    const entry={key,owner:accountEmail,view,term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
+    const entry={key,owner:accountEmail,view,checkedSkill,term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
     deskEntries.set(key,entry);
     if(deskEntries.size>50)deskEntries.delete(deskEntries.keys().next().value);
     sessionStorage.setItem('ka-desk',JSON.stringify([...deskEntries.values()]));
@@ -1096,6 +1168,7 @@ function switchTo(next,term='',move=true,situation=''){
       history.pushState(null,'',url);
     }
   }
+  showCheckedApproval=false;
   view=next;
   $('#filter').value=term;
   $('#situation').value=situation;
@@ -1112,7 +1185,12 @@ for(const b of document.querySelectorAll('[data-view]')) b.onclick=()=>{
   if(b.dataset.view==='free')switchTo(view==='free'?'all':'free',$('#filter').value);
   else switchTo(b.dataset.view);
 };
-$('#filter').oninput=$('#situation').onchange=()=>{deskTouched=true;display();rememberDesk();};
+$('#filter').oninput=$('#situation').onchange=()=>{
+  deskTouched=true;
+  showCheckedApproval=false;
+  display();
+  rememberDesk();
+};
 
 $('#clear-orders').onclick=()=>{switchTo(view);$('#filter').focus({preventScroll:true});};
 window.addEventListener('portfolio-language',()=>{if(libraryReady)display();});

@@ -385,6 +385,8 @@ async function lookup(term,more=false) {
   } finally { clearTimeout(timer); }
 }
 function resetSearch() {
+  query.removeAttribute('aria-invalid');
+  $('#domain-error').textContent='';
   clearTimeout(expiry);
   searchId++;
   controller?.abort();
@@ -401,8 +403,11 @@ async function search(raw) {
   const [label,...parts]=term.split('.');
   const suffix=parts.join('.');
   if (!validLabel.test(label) || label.startsWith('xn--') || parts.some(part=>!validLabel.test(part))) {
-    results.append(element('p','Digite um nome de até 63 letras ou números. Use hífen apenas no meio. Exemplo: floresdamaria.com.','feedback error'));
-    query.focus();
+    const message=$('#domain-error');
+    message.textContent='Use letras, números e hífen no meio do nome. Limite de 63 caracteres por parte.';
+    query.setAttribute('aria-invalid','true');
+    query.focus({preventScroll:true});
+    query.closest('.domain-field').scrollIntoView({block:'nearest',behavior:'instant'});
     return;
   }
   if (!suffix || suffix==='com.br' || state.config.tlds.includes(suffix)) {

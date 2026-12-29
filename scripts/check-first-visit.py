@@ -111,6 +111,7 @@ def check(browser, w):
                                 ("1.000","2.000,00"),("0,01","0,02")]:
                 price.fill(value)
                 expect(p.locator("#demo-total")).to_contain_text(total)
+                expect(p.locator("#demo-total")).to_be_in_viewport(ratio=1)
             for value in ("-25","1,234","0","5,1234","1.5.2","1.000.000,00"):
                 price.fill(value)
                 expect(p.locator("#price-error")).not_to_be_empty()
