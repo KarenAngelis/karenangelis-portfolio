@@ -78,3 +78,10 @@ html:has(.portfolio.has-customer){scroll-padding-top:165px}
  .profile-links strong{grid-column:1/-1}
  .customer-bar .profile-links :is(a,button),#session .profile-links a{padding:7px 10px;white-space:normal}
 }
+
+.password-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 6px;font-size:13px;line-height:1.4}
+.password-tools[hidden]{display:none}
+.password-tools .valid{color:var(--lime)}
+.password-tools .valid::before{content:'✓ '}
+form .password-tools button{background:transparent;border:0;min-height:44px;padding:4px 0;font-size:13px;font-weight:600;color:var(--lime);text-decoration:underline;text-underline-offset:3px;margin-left:auto;width:auto;cursor:pointer}
+#auth-form label:has([name=password]),#reset-form label:has([name=password]){margin-bottom:0}

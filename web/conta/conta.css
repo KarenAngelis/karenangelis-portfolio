@@ -329,3 +329,13 @@ main:has(#session:not([hidden])){margin-top:16px}
  .recent-item:has(a)>div,.recent-item a{grid-column:1/-1}
  #stage-filters button{font-size:.86rem;padding:7px 9px;gap:5px}
 }
+
+.purchase-steps{display:flex;gap:6px;list-style:none;margin:0 0 14px;padding:0;font-size:clamp(11px,2.8vw,13px);line-height:1.35}
+.purchase-steps li{display:flex;align-items:center;gap:5px;flex:1 1 auto;border-bottom:2px solid var(--line);padding:6px 0;color:var(--muted)}
+.purchase-steps b{font-size:12px}
+.purchase-steps .done,.purchase-steps [aria-current]{border-color:var(--lime);color:var(--lime)}
+.purchase-steps [aria-current]{font-weight:750}
+#recent .priority-order{background:color-mix(in srgb,var(--lime) 6%,var(--panel));border-radius:17px;box-shadow:inset 3px 0 var(--lime)}
+.priority-order small{display:block;color:var(--lime);font-weight:700;margin-bottom:4px}
+#empty .other-stages{margin-top:10px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--panel);color:var(--lime);border:1px solid currentColor;font-weight:650}
+@media(max-width:420px){.purchase-steps li{flex-direction:column;gap:2px}.purchase-steps{gap:3px}}

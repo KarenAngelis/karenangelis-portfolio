@@ -1,4 +1,4 @@
-import {brl,label,validity} from './states.js?v=access4';
+import {brl,label,validity,date} from './states.js?v=access4';
 import {normalize,matchesWords} from '../assets/search.js?v=access4';
 import {t} from '../assets/i18n.js?v=access4';
 
@@ -14,23 +14,36 @@ const searchGroups={
   paid:'pago recebido paid pagato',
   waiting:'pendente aguardando pending waiting attesa',
   refund:'reembolso estorno refund rimborso',
-  requested:'sem pagamento solicitação request richiesta',
+  requested:'sem pagamento solicitação solicitações request richiesta',
   failed:'recusado cancelado declined cancelled rifiutato annullato'
 };
 
 export function matchesOrder(row,words){
+  // Match payment intent separately so "paga" cannot match "sem pagamento".
+  const paid=groupFor(row)==='paid';
+  const remaining=[];
+  for(const word of words){
+    if(/^pag[oa]s?$/.test(word)){
+      if(!paid)return false;
+    }else remaining.push(word);
+  }
   const payments=row.payments||[];
   const states=[row.status,row.attempt,...payments.map(p=>p.status)].filter(Boolean).map(label);
   const text=[row.title,row.id,row.payment_id,'pedido order ordine',searchGroups[groupFor(row)],
     row.domain?'domínio domain dominio':'skill completa',
     validity(row),...states,...payments.map(p=>p.payment_id)];
+  if(row.created){
+    const printed=date(row.created);
+    const [day,month,year]=printed.split('/');
+    text.push(printed,printed.replaceAll('/','-'),[year,month,day].join('-'),[+day,+month,year].join('/'));
+  }
   if(row.amount){
     const amount=(row.amount/100).toFixed(2);
     text.push(brl(row.amount),amount,amount.replace('.',','),'R$'+amount.replace('.',','),'R$'+amount);
   }
   if(row.payment_id || payments.length)text.push('pagamento payment');
   const content=normalize(text.flatMap(value=>value?[String(value),t(String(value))]:[]).join(' '));
-  return matchesWords(content,words);
+  return matchesWords(content,remaining);
 }
 
 const priority=['review_required','registration_pending','paid','registering','awaiting_payment','requested'];

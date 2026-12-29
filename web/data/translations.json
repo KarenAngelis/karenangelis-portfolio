@@ -9693,5 +9693,60 @@
     "en-US": "Select and copy the text above.",
     "it-IT": "Seleziona e copia il testo sopra.",
     "pt-PT": "Selecione e copie o texto acima."
+  },
+  "Pagamento opcional": {
+    "en-US": "Optional payment",
+    "it-IT": "Pagamento facoltativo",
+    "pt-PT": "Pagamento opcional"
+  },
+  "Mostrar senha": {
+    "en-US": "Show password",
+    "it-IT": "Mostra password",
+    "pt-PT": "Mostrar palavra-passe"
+  },
+  "Ocultar senha": {
+    "en-US": "Hide password",
+    "it-IT": "Nascondi password",
+    "pt-PT": "Ocultar palavra-passe"
+  },
+  "Tamanho válido": {
+    "en-US": "Valid length",
+    "it-IT": "Lunghezza valida",
+    "pt-PT": "Comprimento válido"
+  },
+  "12 a 128 caracteres": {
+    "en-US": "12 to 128 characters",
+    "it-IT": "Da 12 a 128 caratteri",
+    "pt-PT": "12 a 128 caracteres"
+  },
+  "Conta": {
+    "en-US": "Account",
+    "it-IT": "Account",
+    "pt-PT": "Conta"
+  },
+  "Acesso": {
+    "en-US": "Access",
+    "it-IT": "Accesso",
+    "pt-PT": "Acesso"
+  },
+  "Próximo passo": {
+    "en-US": "Next step",
+    "it-IT": "Prossimo passo",
+    "pt-PT": "Passo seguinte"
+  },
+  "Pedido, pagamento ou data": {
+    "en-US": "Order, payment or date",
+    "it-IT": "Ordine, pagamento o data",
+    "pt-PT": "Pedido, pagamento ou data"
+  },
+  "Há resultados fora do filtro atual.": {
+    "en-US": "There are matches outside this filter.",
+    "it-IT": "Ci sono risultati fuori dal filtro attuale.",
+    "pt-PT": "Há resultados fora do filtro atual."
+  },
+  "Mostrar resultados de outras etapas": {
+    "en-US": "Show matches from other stages",
+    "it-IT": "Mostra risultati di altre fasi",
+    "pt-PT": "Mostrar resultados de outras etapas"
   }
 }

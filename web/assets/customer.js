@@ -180,8 +180,19 @@ export function googleAccess(target,{nonce,login,active,error}){
 }
 
 // A one-use hint for another tab in the same browser, never a session credential.
+let waitingFor;
+const confirmationKey='ka-confirmed-id';
+export function onEmailConfirmed(input,notify){
+  window.addEventListener('storage',event=>{
+    if(event.key!==confirmationKey || !event.newValue || event.newValue!==waitingFor?.id)return;
+    const hint=waitingFor;
+    waitingFor=null;
+    if(hint.until>Date.now() && hint.email && hint.email===input.value.trim().toLowerCase())notify();
+  });
+}
 const hintKey='ka-confirm-email';
 export function clearEmail(){
+  waitingFor=null;
   try{localStorage.removeItem(hintKey);}catch{}
 }
 function pendingEmail(){
@@ -195,12 +206,53 @@ export function rememberEmail(value){
   const previous=pendingEmail();
   const email=value.trim().toLowerCase();
   // Don't guess which link was opened after multiple different registrations.
-  const hint={email:previous && previous.email!==email?'':email,until:Date.now()+900000};
+  const hint={id:crypto.randomUUID?.(),email:previous && previous.email!==email?'':email,until:Date.now()+900000};
   try{localStorage.setItem(hintKey,JSON.stringify(hint));}catch{}
+  waitingFor=hint;
 }
 export function fillEmail(input){
   const hint=pendingEmail();
   clearEmail();
   if(!input.value && typeof hint?.email==='string')input.value=hint.email;
+  // Only called after successful verification. Never broadcast the email or verification token.
+  if(hint?.email && hint.id)try{
+    localStorage.setItem(confirmationKey,hint.id);
+    localStorage.removeItem(confirmationKey);
+  }catch{}
 }
 pendingEmail();
+
+export function passwordControls(input){
+  const tools=make('div','','password-tools');
+  const toggle=make('button');
+  toggle.type='button';
+  const rule=make('span');
+  rule.id=input.form.id+'-rule';
+  rule.setAttribute('aria-live','polite');
+  input.setAttribute('aria-describedby',rule.id);
+  tools.append(rule,toggle);
+  input.closest('label').after(tools);
+  function refresh(){
+    const size=Array.from(input.value).length;
+    const valid=size>=input.minLength && size<=input.maxLength;
+    rule.hidden=input.autocomplete!=='new-password';
+    rule.classList.toggle('valid',valid);
+    rule.textContent=valid?'Tamanho válido':'12 a 128 caracteres';
+    toggle.textContent=input.type==='password'?'Mostrar senha':'Ocultar senha';
+  }
+  function reset(){
+    input.type='password';
+    tools.hidden=input.disabled;
+    refresh();
+  }
+  toggle.onclick=()=>{
+    input.type=input.type==='password'?'text':'password';
+    refresh();
+  };
+  input.addEventListener('input',refresh);
+  input.form.addEventListener('submit',reset);
+  input.form.addEventListener('reset',()=>queueMicrotask(reset));
+  window.addEventListener('pagehide',reset);
+  reset();
+  return reset;
+}

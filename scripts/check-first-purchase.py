@@ -1,6 +1,7 @@
 """Exercise new accounts through delivery with local FastAPI and simulated external services."""
 import time
 import sys
+import re
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -119,7 +120,19 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.fill(form+" [name=email]","visitante@example.org")
             page.fill(form+" [name=password]","senha-somente-teste")
 
+        password=page.locator(form+" [name=password]")
+        toggle=page.locator(form+" .password-tools button")
+        password.fill("curta")
+        expect(page.locator(form+" .password-tools span")).to_contain_text("12 a 128")
+        toggle.click()
+        expect(password).to_have_attribute("type","text")
+        toggle.click()
+        expect(password).to_have_attribute("type","password")
         credentials()
+        expect(page.locator(form+" .password-tools .valid")).to_be_visible()
+        if flow=="skill":
+            expect(page.locator("#access [aria-current=step]")).to_contain_text("Conta")
+        shot("register")
         page.click("#submit" if flow=="skill" else form+" [value=register]")
         expect(page.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("cadastro")
         notice=page.locator("#status" if flow=="skill" else "#auth-status")
@@ -128,7 +141,18 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
         shot("notice")
         _,_,token,kind,destination=mail.call_args.args
         assert kind=="verify"
-        page.goto(BASE+destination+"#verify="+token)
+        if flow in ("skill","assisted") and scenario=="approved":
+            verification=ctx.new_page()
+            verification.goto(BASE+destination+"#verify="+token)
+            expect(verification.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("confirmado")
+            expect(notice).to_contain_text("Agora entre")
+            expect(password).to_have_attribute("type","password")
+            expect(page.locator(form)).to_be_visible()
+            verification.close()
+            page.bring_to_front()
+            shot("two-tabs")
+        else:
+            page.goto(BASE+destination+"#verify="+token)
         expect(page.locator("#status" if flow=="skill" else "#auth-status")).to_contain_text("confirmado")
         expect(notice).to_contain_text("Agora entre")
         expect(page.locator(form+" [name=email]")).to_have_value("visitante@example.org")
@@ -140,6 +164,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator(".selected .offer .primary")).to_be_visible()
             expect(page.locator("#session .panel-link")).to_be_in_viewport(ratio=1)
             expect(page.locator("#session .session-label")).to_be_in_viewport(ratio=1)
+            expect(page.locator(".selected .offer [aria-current=step]")).to_contain_text("Pagamento")
             shot("prebuy")
             free=page.locator(".selected .free-download")
             expect(free.locator(".actions > button")).to_have_count(2)
@@ -312,6 +337,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                         page.locator(selector).click()
                     assert download.value.suggested_filename==SLUG+"-completa."+ext
                     assert download.value.path().stat().st_size>0
+                expect(page.locator(".selected .offer [aria-current=step]")).to_contain_text("Acesso")
                 shot("approved")
                 guide=page.locator(".selected .usage-guide")
                 guide.locator("summary").click()
@@ -394,6 +420,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 opened.value.wait_for_load_state()
                 assert chats and "novosite.com.br" in chats[-1]
                 opened.value.close()
+                expect(page.locator("#recent .priority-order")).to_contain_text("Próximo passo")
                 shot("panel")
                 # Either service can fail without suppressing the other service's data.
                 probe=ctx.new_page()
@@ -443,6 +470,26 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#records > h2")).to_have_text(["Sua ação é necessária","Concluídos"])
                 expect(page.locator("#records .usage-guide")).to_have_count(1)
                 shot("orders")
+                for term in ("paga","pago","pagas","solicitação","solicitações"):
+                    page.fill("#filter",term)
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#records")).to_contain_text("Orçamento Inteligente" if term.startswith("pag") else "novosite.com.br")
+                    if term=="paga":shot("paid-search")
+                page.fill("#filter","")
+                date=re.search(r"\d{2}/\d{2}/\d{4}",page.locator("#records").inner_text()).group()
+                page.fill("#filter",date)
+                expect(page.locator("#records article").first).to_contain_text(date)
+                shot("date")
+                page.fill("#filter","")
+                page.click("#stage-filters [value=stage2]")
+                page.fill("#filter","novosite")
+                expect(page.locator("#records article")).to_have_count(0)
+                expect(page.locator(".other-stages")).to_be_visible()
+                shot("other")
+                page.click(".other-stages")
+                expect(page.locator("#filter")).to_have_value("novosite")
+                expect(page.locator("#records article")).to_have_count(1)
+                page.fill("#filter","")
                 for key,term,expected in [("stage0","sua ação é necessária","novosite.com.br"),("stage2","concluídos","Orçamento Inteligente")]:
                     chip=page.locator("#stage-filters [value="+key+"]")
                     expect(chip.locator("strong")).to_have_text("1")

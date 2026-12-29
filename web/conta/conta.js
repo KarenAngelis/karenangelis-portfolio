@@ -1,12 +1,19 @@
-import {shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk8';
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk8';
+import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=access4';
+import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk9';
 import {normalize as clean,matchesWords} from '../assets/search.js?v=access4';
 import {label,date,brl,validity,node,domainName} from './states.js?v=access4';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
 const status = $('#status');
+const resetPasswordView=passwordControls(form.elements.password);
+onEmailConfirmed(form.elements.email,()=>{
+  if(authenticated || mode!=='login' || $('#submit').disabled)return;
+  $('#title').after(status);
+  status.replaceChildren(node('strong','E-mail confirmado.'),' ',node('span','Agora entre com seu e-mail e senha.'));
+  $('#links [data-mode=resend]').hidden=true;
+});
 const modes = {
   login: ['Entrar no painel', 'Entrar no meu painel', 'login'],
   register: ['Crie sua conta', 'Cadastrar e confirmar por e-mail', 'register'],
@@ -108,12 +115,25 @@ const cards = [...document.querySelectorAll('article[data-slug]')];
 const originalLabels=new Map(cards.map(card=>[card.dataset.slug,sourceText(card.querySelector('small'))]));
 let choice = query.get('skill');
 const selected = cards.find(card => card.dataset.slug === choice);
+function purchaseSteps(current){
+  const list=node('ol','');
+  list.className='purchase-steps';
+  ['Conta',current===0?'Pagamento opcional':'Pagamento','Acesso'].forEach((name,i)=>{
+    const step=node('li','');
+    step.append(node('b',i<current?'✓':String(i+1)),node('span',name));
+    if(i===current)step.setAttribute('aria-current','step');
+    if(i<current)step.className='done';
+    list.append(step);
+  });
+  return list;
+}
 if (selected) {
   const chosenName=sourceText(selected.querySelector('h2'));
   $('#chosen').hidden = false;
   $('#chosen').textContent = chosenName + (selected.hasAttribute('data-free') ? ' · Entre para baixar a skill gratuita.' : ' · Entre para comparar as versões.');
   selected.parentNode.prepend(selected);
   if(!selected.hasAttribute('data-free')){
+    $('#chosen').after(purchaseSteps(0));
     api('prices').then(prices=>{
       if(Number.isInteger(prices[choice])) $('#chosen').textContent=chosenName+
         ' · Essencial grátis ou Completa por '+brl(prices[choice])+'. Entre ou crie sua conta para escolher.';
@@ -165,6 +185,7 @@ function show(next, message = '') {
   $('#pass').hidden = form.elements.password.disabled = ['forgot','resend'].includes(next);
   form.elements.password.autocomplete = next === 'login' ? 'current-password' : 'new-password';
   form.elements.password.value = '';
+  resetPasswordView();
   for (const button of document.querySelectorAll('[data-mode]')) {
     button.hidden = (next === 'login') === (button.dataset.mode === 'login');
   }
@@ -495,6 +516,8 @@ function renderOffer(card, product) {
   }
   if (product.state && !product.owned && !product.pending)
     box.prepend(node('p',product.started?'Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.':label(product.state)));
+  if(card===selected || product.owned || product.started || product.pending)
+    box.prepend(purchaseSteps(product.owned?2:1));
   const content=card.lastElementChild;
   content.insertBefore(box,content.querySelector('.free-download'));
   if(product.owned) card.querySelector('small').textContent='Comprada · Completa';
@@ -804,6 +827,17 @@ function orderResults(orders,words){
     button.setAttribute('aria-pressed',String(active));
     button.querySelector('strong').textContent=counts[index];
   });
+  if(selected && !results.length && counts.some(Boolean)){
+    const other=node('button','Mostrar resultados de outras etapas');
+    other.type='button';
+    other.className='other-stages';
+    other.onclick=()=>{
+      situationSelect.value='';
+      situationSelect.dispatchEvent(new Event('change'));
+      $('#filter').focus({preventScroll:true});
+    };
+    $('#empty').replaceChildren(node('p','Há resultados fora do filtro atual.'),other);
+  }
   stageBar.hidden=!orders.length || (!results.length && !selected);
   return results.sort(byStage);
 }
@@ -832,6 +866,13 @@ function renderOverview(orders){
     const description=node('div','');
     description.append(row.domain?domainName('strong',row.domain):node('strong',t(row.title)),
       node('p',row.domain?domainStatus(row):label(row.status)));
+    if(row===orders[0] && stage(row)===0){
+      item.classList.add('priority-order');
+      description.prepend(node('small','Próximo passo'));
+      const tip=row.duplicate?'Confira o pedido com o suporte antes de pagar.':
+        row.domain?nextStep(row):'Confira o pagamento antes de continuar.';
+      if(tip)description.append(node('p',tip));
+    }
     const action=node('button','Ver pedido');
     if(row.domain){
       action.onclick=()=>{location.href=domainUrl(row);};
@@ -847,7 +888,7 @@ function renderOverview(orders){
 $('#all-orders').onclick=()=>switchTo('orders');
 
 function display(){
-  $('#filter').placeholder=view==='orders'?'Buscar pedido ou pagamento':view==='domains'?'Nome ou pedido':'Buscar skill';
+  $('#filter').placeholder=view==='orders'?'Pedido, pagamento ou data':view==='domains'?'Nome ou pedido':'Buscar skill';
   $('#filter').setAttribute('aria-label',$('#filter').placeholder);
   for(const b of document.querySelectorAll('[data-view]'))
     b.setAttribute('aria-pressed',b.dataset.view===view || (view==='free' && b.dataset.view==='all'));
@@ -893,6 +934,7 @@ function display(){
   records.hidden=view!=='orders';
   records.replaceChildren();
   let lastStage=-1;
+  $('#empty').querySelector('.other-stages')?.remove();
   stageBar.hidden=true;
   if(view==='orders') for(const row of orderResults(orders,words)){
     const payments=row.payments||[];
@@ -948,6 +990,7 @@ function display(){
   const empty=$('#empty');
   if(empty.hidden)return;
   empty.classList.remove('start-here');
+  if(empty.querySelector('.other-stages'))return;
   if(!term && view==='domains') $('#empty').textContent='Você ainda não tem domínios ou solicitações.';
   else if(!hits && !term && view==='orders' && !$('#situation').value) $('#empty').textContent='Você ainda não tem pedidos';
   else if(!hits && !term && view==='paid') $('#empty').textContent='Você ainda não comprou uma edição completa. As versões gratuitas já estão disponíveis.';

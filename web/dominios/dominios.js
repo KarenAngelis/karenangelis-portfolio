@@ -1,5 +1,5 @@
-import {shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk8';
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk8';
+import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
@@ -18,6 +18,14 @@ const provider=googleAccess($('#google-button'),{
   login:async credential=>signedIn(await post('/auth/google',{credential})),
   error:message=>feedback('#auth-status',message,true)
 });
+const resetPasswordView=passwordControls($('#auth-form').elements.password);
+passwordControls($('#reset-form').elements.password);
+onEmailConfirmed($('#auth-form').elements.email,()=>{
+  if(state.user || !$('#auth-dialog').open || state.resetToken || $('#auth-form [type=submit]').value!=='login')return;
+  $('#auth-form').before($('#auth-status'));
+  feedback('#auth-status','E-mail confirmado.');
+  $('#auth-status').append(' ',element('strong','Agora entre com seu e-mail e senha.'));
+});
 function setAccessMode(register){
   const form=$('#auth-form');
   const submit=form.querySelector('[type=submit]');
@@ -27,6 +35,7 @@ function setAccessMode(register){
   $('#domain-mode').textContent=register?'Voltar para o login':'Criar conta gratuita';
   form.elements.password.autocomplete=register?'new-password':'current-password';
   form.elements.password.value='';
+  resetPasswordView();
 }
 $('#domain-mode').onclick=()=>{
   setAccessMode($('#auth-form [type=submit]').value==='login');
@@ -430,6 +439,7 @@ let authView=0;
 $('#auth-dialog').addEventListener('close',()=>{
   authView++;
   $('#auth-form input[name=password]').value='';
+  resetPasswordView();
   if (state.config?.email_ready) feedback('#auth-status','');
   provider.stop();
   $('#reset-form').reset();
