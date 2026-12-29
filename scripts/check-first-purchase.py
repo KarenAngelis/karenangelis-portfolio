@@ -142,11 +142,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#session .session-label")).to_be_in_viewport(ratio=1)
             shot("prebuy")
             free=page.locator(".selected .free-download")
-            expect(free.locator("button")).to_have_count(2)
+            expect(free.locator(".actions > button")).to_have_count(2)
             expect(free.locator("button").first).to_be_hidden()
             free.locator("summary").click()
             expect(free.locator("button").first).to_be_visible()
             if scenario=="approved":
+                free.locator(".example-prompt button").click()
+                assert page.evaluate("window.copied")==free.locator(".example-prompt p").inner_text()
                 previous=ctx.new_page()
                 previous.goto(BASE+"/conta/?lang=pt-BR")
                 expect(previous.locator("#overview")).to_be_visible()
@@ -240,7 +242,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#purchased strong")).to_have_text("0")
             expect(page.locator("#registered")).to_have_text("0")
             page.click("#history")
-            expect(page.locator("#records")).to_contain_text(order)
+            expect(page.locator("#records")).to_contain_text(order[:8])
             expect(page.locator("#records")).to_contain_text("Pagamento iniciado" if flow=="skill" else "Aguardando pagamento")
             back=payments.body["back_urls"]["success"]+"&payment_id=12345"
             if flow=="automatic":
@@ -316,6 +318,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 for item in ("Claude","ChatGPT","Codex","SKILL.md"):
                     expect(guide).to_contain_text(item)
                 guide.evaluate("e=>e.scrollIntoView({block:'center'})")
+                guide.locator(".example-prompt button").click()
+                expect(guide.locator(".example-prompt span")).to_have_text("Comando copiado")
+                assert page.evaluate("window.copied")==guide.locator(".example-prompt p").inner_text()
+                assert len(page.evaluate("window.copied"))>55
                 shot("guide")
                 guide.locator("summary").click()
                 page.click("[data-view=domains]")
@@ -335,7 +341,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 check_file(".selected .offer .actions button:first-child","zip")
                 check_file(".selected .offer .actions button:nth-child(2)","txt")
                 page.click("#status .receipt")
-                expect(page.locator("#records")).to_contain_text(order)
+                expect(page.locator("#records")).to_contain_text(order[:8])
                 for code, approved, action in [
                     ("en-US","Payment approved","Download ZIP"),
                     ("it-IT","Pagamento approvato","Scarica ZIP"),
@@ -349,7 +355,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(page.locator("#records button").first).to_have_text(action)
                     if code=="en-US":
                         expect(page.locator("#records")).to_contain_text("Payment 12345")
-                        expect(page.locator("#records")).to_contain_text("Order "+order)
+                        expect(page.locator("#records")).to_contain_text("Order "+order[:8])
                         expect(page.locator("#records a")).to_have_text("Contact support")
                         for term in ("Payment approved","Order "+order,"Payment 12345"):
                             page.fill("#filter",term)
@@ -380,6 +386,14 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#purchased strong")).to_have_text("1")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 expect(page.locator("#attention")).to_be_hidden()
+                contact=page.locator("#recent a")
+                expect(contact).to_have_text("Continuar no WhatsApp")
+                assert "novosite.com.br" in contact.get_attribute("href")
+                with page.expect_popup() as opened:
+                    contact.click()
+                opened.value.wait_for_load_state()
+                assert chats and "novosite.com.br" in chats[-1]
+                opened.value.close()
                 shot("panel")
                 # Either service can fail without suppressing the other service's data.
                 probe=ctx.new_page()
@@ -429,6 +443,26 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#records > h2")).to_have_text(["Sua ação é necessária","Concluídos"])
                 expect(page.locator("#records .usage-guide")).to_have_count(1)
                 shot("orders")
+                for key,term,expected in [("stage0","sua ação é necessária","novosite.com.br"),("stage2","concluídos","Orçamento Inteligente")]:
+                    chip=page.locator("#stage-filters [value="+key+"]")
+                    expect(chip.locator("strong")).to_have_text("1")
+                    chip.click()
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#records")).to_contain_text(expected)
+                    if key=="stage2":
+                        page.reload()
+                        expect(chip).to_have_attribute("aria-pressed","true")
+                        shot("chip")
+                    chip.click()
+                    expect(page.locator("#records article")).to_have_count(2)
+                    page.fill("#filter",term)
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#records")).to_contain_text(expected)
+                    if key=="stage2":shot("search")
+                    page.fill("#filter","")
+                page.fill("#filter",order[:8])
+                expect(page.locator("#records article")).to_have_count(1)
+                expect(page.locator("#records")).to_contain_text(order[:8])
                 page.fill("#filter","domínio")
                 expect(page.locator("#records")).to_contain_text("novosite.com.br")
                 expect(page.locator("#order-count")).to_contain_text("1 / 2")
@@ -440,7 +474,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 for term in ("R$29,90","29,90","R$ 29,90","29.90","pago","orçamentos","Pagamento aprovado","Pedido "+order,"Pagamento 12345"):
                     page.fill("#filter",term)
                     expect(page.locator("#records article")).to_have_count(1)
-                    expect(page.locator("#records")).to_contain_text(order)
+                    expect(page.locator("#records")).to_contain_text(order[:8])
                 page.fill("#filter","")
                 page.fill("#filter","R$29,90")
                 shot("price")
@@ -452,7 +486,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#situation")).to_have_value("requested")
                 expect(page.locator("#filter")).to_have_value("novosite")
                 page.click("#records .order-tools button")
-                assert page.evaluate("window.copied") in page.inner_text("#records")
+                copied=page.evaluate("window.copied")
+                assert len(copied)>8 and copied[:8] in page.inner_text("#records")
+                assert copied not in page.inner_text("#records")
+                assert copied in page.locator("#records a").get_attribute("href")
                 page.click("#records a")
                 expect(page.locator(".returned")).to_contain_text("novosite.com.br")
                 page.go_back()
@@ -563,6 +600,42 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 shot("home")
                 page.click(".customer-bar .panel-link")
                 expect(page.locator("#overview")).to_be_visible()
+                for path in ("/conta/","/","/dominios/"):
+                    page.goto(BASE+path)
+                    expect(page.locator(".profile-toggle")).to_be_visible()
+                    attempts=[]
+                    def fail_once(route):
+                        attempts.append(route.request.method)
+                        if len(attempts)==1:
+                            route.fulfill(status=503,json={"detail":"Indisponível"})
+                        else:
+                            intercept(route)
+                    page.route("**/api/domains/auth/logout",fail_once)
+                    page.click(".profile-toggle")
+                    page.click(".profile-links button")
+                    expect(page.locator(".session-warning")).to_be_visible()
+                    page.evaluate("window.dispatchEvent(new Event('focus'))")
+                    page.wait_for_timeout(250)
+                    expect(page.locator(".session-warning")).to_be_visible()
+                    page.click(".session-warning button")
+                    expect(page.locator(".customer-bar")).to_be_hidden()
+                    assert attempts==["POST","POST"],(path,attempts)
+                    page.unroute("**/api/domains/auth/logout")
+                    page.goto(BASE+"/conta/")
+                    expect(page.locator("#submit")).to_be_visible()
+                    if path=="/conta/":shot("retrylogout")
+                    credentials()
+                    page.click("#submit")
+                    expect(page.locator("#overview")).to_be_visible()
+                page.route("**/api/domains/library",fail)
+                page.goto(BASE+"/conta/?view=domains")
+                expect(page.locator("#domain-list")).to_contain_text("novosite.com.br")
+                page.unroute("**/api/domains/library")
+                ctx.clear_cookies()
+                page.evaluate("window.dispatchEvent(new Event('focus'))")
+                expect(page.locator("#submit")).to_be_visible()
+                expect(page.locator("#session")).to_be_hidden()
+                shot("expired")
             else:
                 expect(page.locator(".returned")).to_contain_text("Domínio registrado")
                 page.click('#my-domains a[href*="/conta/"]')

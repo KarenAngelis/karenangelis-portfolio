@@ -1,5 +1,5 @@
-import {rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk7';
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk7';
+import {shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk8';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk8';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
@@ -11,7 +11,7 @@ const statuses = {creating_checkout:'Preparando pagamento', awaiting_payment:'Ag
 
 const sessionEvents=typeof BroadcastChannel==='function' ? new BroadcastChannel('ka-domain-account') : null;
 let sessionVersion=0;
-const bar=customerBar({retry:()=>syncAccount(),logout:()=>$('#logout').click()});
+const bar=customerBar({retry:()=>syncAccount(),logout:logoutAccount});
 const provider=googleAccess($('#google-button'),{
   nonce:()=>post('/auth/google/nonce'),
   active:()=>$('#auth-dialog').open && !state.user && !state.resetToken,
@@ -142,7 +142,7 @@ function contact(domain, title) {
     try {
       const result=await post('/assisted?domain='+encodeURIComponent(domain),{},accountHeaders());
       if(state.user!==owner){chat?.close();return;}
-      note.textContent='Solicitação salva em Meus domínios. Referência '+result.id;
+      note.textContent='Solicitação salva em Meus domínios. Referência '+shortOrder(result.id);
       const details=element('a','Ver solicitação');
       details.href='/dominios/?pedido='+encodeURIComponent(result.id)+'#my-domains';
       const panel=element('a','Meu painel');
@@ -621,8 +621,8 @@ async function loadOrders() {
       if(order.id===wanted) card.classList.add('returned');
       const copyId=element('button','Copiar número','text-button');
       copyId.onclick=async()=>{try{await navigator.clipboard.writeText(order.id);copyId.textContent='Copiado';}
-        catch{copyId.textContent='Selecione o número do pedido';}};
-      card.append(element('p','Pedido '+order.id+' · '+date(order.created)),copyId);
+        catch{copyId.textContent=order.id;copyId.style.userSelect='all';copyId.style.overflowWrap='anywhere';}};
+      card.append(element('p','Pedido '+shortOrder(order.id)+' · '+date(order.created)),copyId);
       if(order.attempt) card.append(element('p',(waiting?'Última tentativa · ':'Situação financeira · ')+label(order.attempt)));
       if(order.status==='awaiting_payment' && !order.checkout_url) card.append(element('p','Link indisponível. Aguarde a conferência antes de tentar de novo.'));
       if(order.assisted) card.append(element('p','Atendimento manual'+(order.amount?' · Total pago '+money(order.amount):'')));
@@ -709,8 +709,9 @@ function signOut() {
   else updateSelection();
   renderResults();
 }
-$('#logout').addEventListener('click', async () => {
-  if (!state.user || state.checkout) return;
+$('#logout').addEventListener('click',logoutAccount);
+async function logoutAccount(){
+  if (!state.user || state.checkout || $('#logout').disabled) return;
   $('#logout').disabled=true;
   const account=state.user;
   try {
@@ -721,9 +722,9 @@ $('#logout').addEventListener('click', async () => {
   } catch (error) {
     if (error.status===412) syncAccount(true);
     else if (error.status===401) signOut();
-    else {$('#orders-status').textContent = error.message;bar.message(error.message);}
+    else {$('#orders-status').textContent = error.message;bar.logoutFailed();}
   } finally { $('#logout').disabled=false; }
-});
+}
 function googleSetup(){
   $('#domain-social').hidden=Boolean(state.resetToken || state.user);
   $('#domain-connection').hidden=Boolean(state.resetToken || state.user);

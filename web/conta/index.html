@@ -10,11 +10,11 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk7">
+  <link rel="stylesheet" href="conta.css?v=desk8">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
-<link rel="stylesheet" href="/assets/customer.css?v=desk7"></head>
+<link rel="stylesheet" href="/assets/customer.css?v=desk8"></head>
 <body class="account-page">
 <header class="nav" data-compact-language>
   <a class="brand" href="/" aria-label="Karen Angelis, início">ka<span>✳</span></a>
@@ -59,6 +59,7 @@
             <option value="requested">Sem pagamento</option>
           </select>
         </div>
+        <div id="stage-filters" role="group" aria-label="Filtrar por etapa" hidden></div>
         <div id="order-count" hidden><span id="total" aria-live="polite"></span><button type="button" id="clear-orders" hidden>Limpar filtros</button></div>
         <div id="domains-pane" hidden>
           <p class="registered-label"><span>Registros ativos</span> <strong id="registered">…</strong> · <span>Solicitações</span> <strong id="requested">…</strong></p>
@@ -170,7 +171,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk7').catch(error=>{
+    import('./conta.js?v=desk8').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

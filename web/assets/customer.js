@@ -5,6 +5,9 @@ function make(tag,text,cls){
   if(cls)el.className=cls;
   return el;
 }
+export function shortOrder(id){
+  return String(id).slice(0,8);
+}
 export function customerBar({root,open,retry,logout}){
   if(!root){
     root=make('section');
@@ -69,7 +72,13 @@ export function customerBar({root,open,retry,logout}){
   const leave=make('button','Sair');
   leave.type='button';
   if(root.id==='session')leave.id='logout';
-  leave.onclick=()=>{close();logout();};
+  async function leaveAccount(){
+    if(leave.disabled)return;
+    close();
+    leave.disabled=again.disabled=true;
+    try{await logout();}finally{leave.disabled=again.disabled=false;}
+  }
+  leave.onclick=leaveAccount;
   menu.append(manage,leave);
   const warning=make('div',null,'session-warning');
   warning.hidden=true;
@@ -77,7 +86,9 @@ export function customerBar({root,open,retry,logout}){
   const note=make('span','Não foi possível confirmar sua sessão.');
   const again=make('button','Tentar novamente');
   again.type='button';
+  let retryLogout=false;
   again.onclick=async()=>{
+    if(retryLogout)return leaveAccount();
     again.disabled=true;
     try{await retry();}finally{again.disabled=false;}
   };
@@ -91,7 +102,7 @@ export function customerBar({root,open,retry,logout}){
   }
   let current='';
   function show(user){
-    if(current!==user.email)close();
+    if(current!==user.email){close();retryLogout=false;}
     current=user.email;
     root.hidden=false;
     document.body.classList.add('has-customer');
@@ -100,21 +111,22 @@ export function customerBar({root,open,retry,logout}){
     const parts=current.split('@')[0].split(/[._+-]+/).filter(Boolean);
     toggle.textContent=(parts.length>1?parts[0][0]+parts.at(-1)[0]:current.slice(0,2)).toUpperCase();
     label.textContent='Sessão ativa';
-    warning.hidden=true;
+    warning.hidden=!retryLogout;
     root.classList.remove('unconfirmed');
   }
   return {show, hide(){
-    close();current='';root.hidden=true;
+    close();current='';root.hidden=true;retryLogout=false;
     email.textContent=owner.textContent=toggle.textContent='';
     document.body.classList.remove('has-customer');
   }, unavailable(){
     if(!current)return;
-    note.textContent='Não foi possível confirmar sua sessão.';
+    if(!retryLogout)note.textContent='Não foi possível confirmar sua sessão.';
     label.textContent='Sessão não confirmada';
     root.classList.add('unconfirmed');
     warning.hidden=false;
-  },message(text){
-    note.textContent=text;
+  },logoutFailed(){
+    retryLogout=true;
+    note.textContent='Não foi possível sair. Confira a conexão.';
     warning.hidden=false;
   }};
 }

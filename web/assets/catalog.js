@@ -1,4 +1,4 @@
-import {customerBar} from './customer.js?v=desk7';
+import {customerBar} from './customer.js?v=desk8';
 import {normalize,matchesWords} from './search.js';
 const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
@@ -488,7 +488,7 @@ const bar=customerBar({retry:refreshOffers,logout:async()=>{
     if(!response.ok && response.status!==401)throw new Error();
     sessions?.postMessage('changed');
     await refreshOffers();
-  }catch{bar.message('Não foi possível sair. Confira a conexão.');}
+  }catch{bar.logoutFailed();}
 }});
 async function refreshOffers(){
   const version=++requestVersion;

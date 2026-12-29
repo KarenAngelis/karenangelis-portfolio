@@ -1,5 +1,5 @@
-import {rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk7';
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk7';
+import {shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk8';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk8';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
 import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=access4';
 import {normalize as clean,matchesWords} from '../assets/search.js?v=access4';
@@ -29,7 +29,7 @@ const bar=customerBar({
       try {sessionStorage.removeItem('ka-desk');} catch {}
       sessions?.postMessage('changed');
       location.reload();
-    }catch{bar.message('Não foi possível sair. Confira a conexão.');}
+    }catch{bar.logoutFailed();}
   }
 });
 const provider=googleAccess($('#google'),{
@@ -44,7 +44,7 @@ const provider=googleAccess($('#google'),{
 });
 let changingSession = false;
 function refreshSession() {
-  if (changingSession || mode==='reset' || !config) return;
+  if (changingSession || mode==='reset' || (!config && !authenticated)) return;
   changingSession=true;
   $('#session').hidden=true;
   $('.layout').hidden=true;
@@ -65,11 +65,12 @@ async function checkAccount() {
 const purchases=typeof BroadcastChannel==='function'?new BroadcastChannel('ka-purchases'):null;
 let refreshing=false,refreshQueued=false,deskTouched=false,domainRequest=0;
 async function refreshPurchases(){
-  if(!authenticated || changingSession || !libraryReady)return;
+  if(!authenticated || changingSession)return;
   if(refreshing){refreshQueued=true;return;}
   refreshing=true;
   try{
-    if(!await checkAccount())return;
+    // Session expiry must still be detected when the library is unavailable.
+    if(!await checkAccount() || !libraryReady)return;
     loadDomains();
     const latest=await api('library');
     if(changingSession)return;
@@ -358,7 +359,45 @@ function showPaymentResult(card,product,order){
   if(!deskTouched && (product.pending || product.needsCheck)) switchTo('orders','',false);
 }
 
-function usageGuide(){
+const examples={
+  "orcamento-inteligente": "Prepare um orçamento para instalar 2 aparelhos a R$ 350 cada. Mostre o total e pergunte quais materiais estão incluídos.",
+  "analista-de-editais": "Leia o edital que vou anexar. Liste prazos e documentos obrigatórios, cite a página de cada requisito e sinalize o que falta confirmar.",
+  "caneca-3d": "Crie uma caneca 3D azul com minha logo, rotação por toque e opção de salvar a imagem.",
+  "vinheta-com-voz": "Crie uma vinheta de oito segundos com minha marca e a fala “Sua ideia começa aqui”.",
+  "perfumaria-3d": "Modele um frasco de perfume âmbar com tampa dourada e iluminação suave.",
+  "convite-animado": "Crie um convite animado para uma festa no jardim em 15 de maio às 16h.",
+  "fones-3d": "Crie fones 3D com acabamento fosco, minha logo e três opções de cor.",
+  "oferta-animada": "Monte um anúncio vertical de 10 segundos para um café especial com 15% de desconto.",
+  "capa-de-disco": "Crie uma capa de álbum quadrada para Noite Azul com fotografia urbana e tipografia discreta.",
+  "rotulo-de-cafe": "Crie um rótulo para o café Serra Alta com ilustração de montanhas e espaço para a origem.",
+  "configurador-3d": "Faça uma luminária 3D com acabamento em cobre e controle da intensidade da luz.",
+  "vinheta-musical": "Sincronize uma escultura digital com uma batida eletrônica em uma vinheta curta.",
+  "arquitetura-editorial": "Planeje cinco fotos de uma sala minimalista com luz natural, indicando ângulo e horário.",
+  "foto-de-produto": "Crie uma foto de catálogo de uma garrafa verde sobre fundo claro com sombra suave.",
+  "site-de-produto": "Monte uma página de venda de uma mochila com galeria, benefícios e botão de compra.",
+  "video-de-produto": "Crie um vídeo vertical de 12 segundos mostrando uma garrafa térmica em uso."
+};
+function firstPrompt(card){
+  const box=node('div','');
+  box.className='example-prompt';
+  const example=node('p',examples[card.dataset.slug]);
+  const copy=node('button','Copiar comando');
+  const result=node('span','');
+  result.setAttribute('role','status');
+  copy.type='button';
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(example.textContent);
+      result.textContent='Comando copiado';
+    }catch{
+      window.getSelection()?.selectAllChildren(example);
+      result.textContent='Selecione e copie o texto acima.';
+    }
+  };
+  box.append(node('strong','Primeiro comando'),example,copy,result);
+  return box;
+}
+function usageGuide(card){
   const guide=node('details','');
   guide.className='usage-guide';
   guide.append(node('summary','Como usar minha skill'));
@@ -369,6 +408,7 @@ function usageGuide(){
   ]){
     guide.append(node('strong',name),node('p',instruction));
   }
+  guide.append(firstPrompt(card));
   return guide;
 }
 function downloads(card, paid, compact=false) {
@@ -384,7 +424,7 @@ function downloads(card, paid, compact=false) {
   const guide=node('p','ZIP para instalar no Claude ou Codex. TXT para copiar as instruções e colar em outra IA.');
   guide.className='format-guide';
   group.append(guide);
-  if(paid)group.append(usageGuide());
+  group.append(paid?usageGuide(card):firstPrompt(card));
   group.append(node('output',''));
   return group;
 }
@@ -595,6 +635,15 @@ function updateCount(hits,filtered){
   $('#total').replaceChildren(node('strong',domainSearch?'Meus domínios':'Meus pedidos'),document.createTextNode(' · '+summary));
   $('#clear-orders').hidden=!filtered;
 }
+function domainContact(row){
+  const renew=row.status==='active';
+  const contact=node('a',renew?'Solicitar renovação':'Continuar no WhatsApp');
+  const message=renew?'Quero renovar o domínio ':'Quero acompanhar o registro de ';
+  contact.href='https://wa.me/5547997336808?text='+encodeURIComponent(message+row.domain+'. Pedido '+row.id);
+  contact.target='_blank';
+  contact.rel='noopener noreferrer';
+  return contact;
+}
 function renderDomains(words){
   const container=$('#domain-list');
   container.replaceChildren();
@@ -612,13 +661,7 @@ function renderDomains(words){
     details.href=domainUrl(row);
     actions.append(details);
     if(row.status==='active'|| row.status==='requested'){
-      const renew=row.status==='active';
-      const contact=node('a',renew?'Solicitar renovação':'Continuar no WhatsApp');
-      const message=renew?'Quero renovar o domínio ':'Quero acompanhar o registro de ';
-      contact.href='https://wa.me/5547997336808?text='+encodeURIComponent(message+row.domain+'. Pedido '+row.id);
-      contact.target='_blank';
-      contact.rel='noopener noreferrer';
-      actions.append(contact);
+      actions.append(domainContact(row));
     }
     entry.append(actions);
     container.append(entry);
@@ -667,7 +710,7 @@ function renderAttention(recentIds){
 function orderTools(row){
   const tools=node('div','');
   tools.className='order-tools';
-  const copy=node('button','Copiar código do pedido');
+  const copy=node('button','Copiar código completo');
   const result=node('output','');
   copy.onclick=async()=>{
     try{
@@ -724,6 +767,46 @@ function stage(row){
   if(['cancelled','refunded','charged_back','expired','failed','checkout_failed','rejected'].includes(row.status))return 3;
   return 1;
 }
+// The quick filters and detailed select share a value for back/forward restoration.
+const stageBar=$('#stage-filters');
+const situationSelect=$('#situation');
+const stageButtons=stages.map((title,index)=>{
+  const key='stage'+index;
+  const option=node('option',title);
+  option.value=key;
+  option.hidden=true;
+  situationSelect.append(option);
+  const button=node('button','');
+  button.type='button';
+  button.value=key;
+  button.append(node('span',title),node('strong','0'));
+  button.onclick=()=>{
+    situationSelect.value=situationSelect.value===key?'':key;
+    situationSelect.dispatchEvent(new Event('change'));
+  };
+  stageBar.append(button);
+  return button;
+});
+function orderResults(orders,words){
+  const selected=situationSelect.value;
+  const counts=stages.map(()=>0);
+  const results=orders.filter(row=>{
+    const index=stage(row);
+    const title=stages[index];
+    if(!matchesOrder({...row,title:[row.title,title,t(title)].join(' ')},words))return false;
+    counts[index]++;
+    if(selected.startsWith('stage'))return selected==='stage'+index;
+    return !selected || groupFor(row)===selected || (selected==='refund' && row.payments?.some(p=>p.refunded));
+  });
+  stageButtons.forEach((button,index)=>{
+    const active=button.value===selected;
+    button.hidden=!active && !counts[index];
+    button.setAttribute('aria-pressed',String(active));
+    button.querySelector('strong').textContent=counts[index];
+  });
+  stageBar.hidden=!orders.length || (!results.length && !selected);
+  return results.sort(byStage);
+}
 function byStage(a,b){return stage(a)-stage(b) || b.created-a.created;}
 function renderOverview(orders){
   const recent=$('#recent');
@@ -757,6 +840,7 @@ function renderOverview(orders){
       action.onclick=()=>{switchTo('paid');focusResult(row.card);};
     }else action.onclick=()=>switchTo('orders',row.id);
     item.append(description,node('time',date(row.created)),action);
+    if(row.domain && row.status==='requested')item.append(domainContact(row));
     recent.append(item);
   }
 }
@@ -809,11 +893,9 @@ function display(){
   records.hidden=view!=='orders';
   records.replaceChildren();
   let lastStage=-1;
-  if(view==='orders') for(const row of orders.sort(byStage)){
+  stageBar.hidden=true;
+  if(view==='orders') for(const row of orderResults(orders,words)){
     const payments=row.payments||[];
-    const situation=$('#situation').value;
-    if(situation && groupFor(row)!==situation && !(situation==='refund' && payments.some(p=>p.refunded))) continue;
-    if(!matchesOrder(row,words))continue;
     if(stage(row)!==lastStage){
       lastStage=stage(row);
       records.append(node('h2',stages[lastStage]));
@@ -823,7 +905,7 @@ function display(){
     const info=node('div','');
     if(row.domain){
       info.append(node('small',domainStatus(row)),domainName('h2',row.domain),
-        node('p',date(row.created)+' · Pedido '+row.id));
+        node('p',date(row.created)+' · Pedido '+shortOrder(row.id)));
       if(row.amount)info.append(node('p',(row.assisted?'Total recebido · ':'Valor do pedido · ')+brl(row.amount)));
       if(row.expires)info.append(node('p','Validade informada · '+new Date(row.expires*1000).toLocaleDateString('pt-BR',{timeZone:'UTC'})));
       if(nextStep(row))info.append(node('p',nextStep(row)));
@@ -835,7 +917,7 @@ function display(){
       continue;
     }
     info.append(node('small',label(row.status)),node('h2',row.title+' · Completa'),
-      node('p',date(row.created)+' · '+brl(row.amount)+' · Pedido '+row.id));
+      node('p',date(row.created)+' · '+brl(row.amount)+' · Pedido '+shortOrder(row.id)));
     if(row.duplicate) info.append(node('strong','Possível cobrança duplicada. Há uma única licença. Fale com o suporte.'));
     if(!payments.length) info.append(node('p',row.payment_id?'Pagamento '+row.payment_id:'Sem pagamento confirmado'));
     for(const p of payments){
