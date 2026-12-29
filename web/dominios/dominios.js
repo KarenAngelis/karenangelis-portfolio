@@ -22,7 +22,6 @@ const resetPasswordView=passwordControls($('#auth-form').elements.password);
 passwordControls($('#reset-form').elements.password);
 onEmailConfirmed($('#auth-form').elements.email,()=>{
   if(state.user || !$('#auth-dialog').open || state.resetToken || $('#auth-form [type=submit]').value!=='login')return;
-  $('#auth-form').before($('#auth-status'));
   feedback('#auth-status','E-mail confirmado.');
   $('#auth-status').append(' ',element('strong','Agora entre com seu e-mail e senha.'));
 });
@@ -31,7 +30,7 @@ function setAccessMode(register){
   const submit=form.querySelector('[type=submit]');
   submit.value=register?'register':'login';
   submit.textContent=register?'Cadastrar e confirmar por e-mail':requested?'Entrar e continuar':'Entrar em Meus domínios';
-  $('#auth-title').textContent=register?'Crie sua conta':requested?'Entrar para continuar':'Entrar em Meus domínios';
+  $('#auth-title').textContent=state.resetToken?'Criar nova senha':register?'Crie sua conta':requested?'Entrar para continuar':'Entrar em Meus domínios';
   $('#domain-mode').textContent=register?'Voltar para o login':'Criar conta gratuita';
   form.elements.password.autocomplete=register?'new-password':'current-password';
   form.elements.password.value='';
@@ -68,7 +67,14 @@ async function api(path, options = {}) {
 }
 const post = (path, data = {}, headers = {}) => api(path, {method:'POST', body:JSON.stringify(data), headers});
 function feedback(selector, message, error = false) {
-  const node = $(selector); node.textContent = message; node.classList.toggle('error', error); node.classList.toggle('success', !error);
+  const node = $(selector);
+  node.textContent = message;
+  node.classList.toggle('error',error);
+  node.classList.toggle('success',!error);
+  // Keep the live region below the sticky heading, even after using a link at the bottom.
+  if(selector==='#auth-status' && message && $('#auth-dialog').open){
+    $('#auth-dialog').scrollTop=0;
+  }
 }
 function element(tag, text, className) {
   const node = document.createElement(tag); if (text) node.textContent = text; if (className) node.className = className; return node;
@@ -81,6 +87,7 @@ function showDomainContext(){
   description.replaceChildren();
   if(!requested)return;
   context.append(domainName('strong',requested));
+  if(state.resetToken)return;
   description.append(element('span',state.selected && state.config.sales_ready
     ? 'Depois de entrar, preencha os dados do titular.'
     : 'Depois de entrar, salve a solicitação. Isso não reserva o domínio nem gera cobrança.'));
@@ -509,10 +516,8 @@ $('#auth-form').addEventListener('submit', async (event) => {
     else {
       setAccessMode(false);
       const message=$('#auth-status');
-      form.before(message);
       feedback('#auth-status', data.message);
       message.prepend(element('strong','Confira seu e-mail'));
-      message.scrollIntoView({block:'center'});
     }
   } catch (error) { feedback('#auth-status', error.message, true); }
   finally { busy(form, false); }
@@ -522,6 +527,10 @@ async function sendEmail(kind) {
   if (email.readOnly || !email.reportValidity()) return;
   const view=authView;
   const form=email.form;
+  if(kind==='reset'){
+    form.elements.password.value='';
+    resetPasswordView();
+  }
   busy(form,true);
   email.readOnly=true;
   feedback('#auth-status','Solicitando o e-mail…');
@@ -555,6 +564,8 @@ $('#reset-form').addEventListener('submit', async (event) => {
       try { await timedGet('/me'); }
       catch (error) { if (error.status===401) signOut(); }
     }
+    setAccessMode(false);
+    showDomainContext();
     feedback('#auth-status',data.message);
     $('#auth-form').hidden=!state.config.email_ready;
     googleSetup();
@@ -809,13 +820,15 @@ async function loadStore(verifyToken) {
       try {
         const verified=await post('/auth/verify',{token:verifyToken});
         if(!state.user)fillEmail($('#auth-form input[name=email]'));
-        $('#auth-form').before($('#auth-status'));
         feedback('#auth-status',state.user ? verified.message : 'E-mail confirmado.');
         if(!state.user)$('#auth-status').append(' ',element('strong','Agora entre com seu e-mail e senha.'));
       }
       catch (error) { feedback('#auth-status', error.message, true); }
     } else if (state.resetToken) {
-      $('#auth-form').hidden = true; $('#reset-form').hidden = false; $('#auth-dialog').showModal();
+      setAccessMode(false);
+      $('#auth-form').hidden = true;
+      $('#reset-form').hidden = false;
+      $('#auth-dialog').showModal();
     }
     // A saved selection is a hint. Only a fresh quote can re-enable checkout.
     const selection=history.state?.selection;

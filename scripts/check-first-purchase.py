@@ -118,9 +118,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             page.click("#domain-mode")
             expect(page.locator("#auth-title")).to_have_text("Crie sua conta")
 
+        login_password="senha-somente-teste"
         def credentials():
             page.fill(form+" [name=email]","visitante@example.org")
-            page.fill(form+" [name=password]","senha-somente-teste")
+            page.fill(form+" [name=password]",login_password)
 
         password=page.locator(form+" [name=password]")
         toggle=page.locator(form+" .password-tools button")
@@ -160,6 +161,36 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
         expect(page.locator(form+" [name=email]")).to_have_value("visitante@example.org")
         assert not page.evaluate("localStorage.getItem('ka-confirm-email')")
         shot("verified")
+        if flow=="assisted":
+            if width==320:
+                page.set_viewport_size({"width":320,"height":568})
+
+            def check_notice(text):
+                expect(notice).to_contain_text(text)
+                expect(notice).to_be_in_viewport(ratio=1)
+                # A sticky dialog header can still cover a visible element.
+                header=page.locator("#auth-dialog .access-heading").bounding_box()
+                assert notice.bounding_box()["y"] >= header["y"]+header["height"]-1
+
+            password.fill("senha-incorreta-de-teste")
+            page.click("#auth-form [value=login]")
+            check_notice("Confira e-mail e senha")
+            page.click("#forgot-password")
+            check_notice("enviaremos um link")
+            expect(password).to_have_value("")
+            _,_,token,kind,destination=mail.call_args.args
+            assert kind=="reset"
+            page.goto(BASE+destination+"#reset="+token)
+            expect(page.locator("#auth-title")).to_have_text("Criar nova senha")
+            expect(page.locator("#auth-context")).to_contain_text(domain)
+            login_password="nova-senha-somente-teste"
+            page.fill("#reset-form [name=password]",login_password)
+            page.click("#reset-form button[type=submit]")
+            check_notice("Senha atualizada")
+            expect(page.locator("#auth-title")).to_have_text("Entrar para continuar")
+            expect(page.locator("#auth-context")).to_contain_text(domain)
+            if width==320:
+                page.set_viewport_size({"width":320,"height":820})
         credentials()
         page.click("#submit" if flow=="skill" else form+" [value=login]")
         if flow=="skill":
@@ -308,6 +339,24 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(page.locator("#records article")).to_have_count(1)
                     if "--shots" in sys.argv:
                         page.screenshot(path=f".artifacts/journey-{width}-pending.jpg")
+                    page.click("#domains-tab")
+                    expect(page.locator("#attention")).to_be_hidden()
+                    expect(page.locator("#status")).to_be_hidden()
+                    expect(page.locator("#empty a.primary")).to_have_text("Consultar domínio")
+                    expect(page.locator("#empty a.primary")).to_have_attribute("href",re.compile(r"/dominios/"))
+                    page.click("[data-view=all]")
+                    page.click("[data-view=free]")
+                    expect(page.locator("#status")).to_be_hidden()
+                    expect(page.locator("#attention")).to_be_hidden()
+                    page.click("#purchased")
+                    expect(page.locator("#purchased strong")).to_have_text("0")
+                    expect(page.locator("#attention")).to_contain_text("após a confirmação")
+                    expect(page.locator("#empty")).to_be_hidden()
+                    page.fill("#filter","zzzz")
+                    expect(page.locator("#attention")).to_be_hidden()
+                    page.fill("#filter","orcamento")
+                    expect(page.locator("#attention")).to_contain_text("Não pague novamente")
+                    page.click("#history")
                     expect(page.locator("#records .order-tools")).to_contain_text("Conferir pagamento")
                     expect(page.locator("#records time")).to_be_visible()
                     with page.expect_navigation():

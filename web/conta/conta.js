@@ -696,15 +696,16 @@ function renderDomains(words){
   }
   return count;
 }
-function renderAttention(recentIds){
+function renderAttention(recentIds,matchingSkills){
   const box=$('#attention');
   box.replaceChildren();
   const domains=(view==='overview' ? domainOrders||[] : []).filter(o=>needsAttention(o) && !recentIds.has(o.id)).sort(byUrgency);
   const pending=cards.filter(card=>{
-    if(view==='orders')return false;
+    if(view!=='overview' && view!=='paid')return false;
+    if(view==='paid' && !matchingSkills.has(card))return false;
     const item=catalog[card.dataset.slug];
     if(item?.orders?.some(o=>recentIds.has(o.id) && groupFor(o)==='waiting'))return false;
-    if(status.querySelector('.payment-actions') && item?.orders?.some(o=>o.id===query.get('pedido')))return false;
+    if(!status.hidden && status.querySelector('.payment-actions') && item?.orders?.some(o=>o.id===query.get('pedido')))return false;
     return item && !item.owned && (item.pending || item.started || item.needsCheck);
   });
   const total=domains.length+pending.length;
@@ -729,7 +730,15 @@ function renderAttention(recentIds){
     const button=node('button','Ver pagamento');
     button.onclick=()=>{switchTo('all');focusResult(card);};
     const row=node('div','');
-    row.append(node('strong',sourceText(card.querySelector('h2'))),node('span',label(catalog[card.dataset.slug].state)),button);
+    const item=catalog[card.dataset.slug];
+    row.append(node('strong',sourceText(card.querySelector('h2'))),node('span',label(item.state)));
+    if(view==='paid'){
+      const waiting=item.pending && !item.needsCheck && !['checking','in_mediation'].includes(item.state);
+      row.append(node('p',waiting
+        ? 'A skill ficará disponível aqui após a confirmação do pagamento. Não pague novamente.'
+        : 'Confira o pagamento deste pedido antes de continuar.'));
+    }
+    row.append(button);
     box.append(row);
   }
 
@@ -778,11 +787,14 @@ function paymentTime(row){
 
 function addStartActions(container){
   const explore=node('button','Ver skills gratuitas');
-  explore.className='primary';
+  explore.className=view==='domains'?'secondary':'primary';
   explore.onclick=()=>switchTo('free');
   const domain=node('a','Consultar domínio');
   domain.href='/dominios/';
-  container.append(explore,domain);
+  if(view==='domains'){
+    domain.className='primary';
+    container.append(domain,explore);
+  }else container.append(explore,domain);
 }
 // The same priority applies to filtered results and recent orders.
 const stages=['Sua ação é necessária','Aguardando confirmação','Concluídos','Encerrados'];
@@ -902,7 +914,7 @@ function display(){
   const warning=$('#order-warning');
   warning.hidden=!domainFailed || !(home || view==='orders');
   if(!warning.hidden)warning.replaceChildren(node('span','Lista incompleta. Não foi possível atualizar os pedidos de domínio.'),retryDomains());
-  status.hidden=view==='domains'||(home && !uncertain);
+  status.hidden=view==='domains' || view==='free' || (home && !uncertain);
   $('#desk').classList.toggle('is-overview',home);
   $('#overview').hidden=!home;
   $('#tools').hidden=home;
@@ -920,6 +932,7 @@ function display(){
   $('#situation').hidden=view!=='orders';
   $('[data-view=free]').hidden=!['all','free'].includes(view);
   const orders=(domainOrders||[]).map(o=>({...o,title:o.domain}));
+  const matchingSkills=new Set();
   const owned=card=>!!catalog[card.dataset.slug]?.owned;
   const rank=card=>card===selected && view==='all' ? -1 : owned(card) ? 0 : catalog[card.dataset.slug]?.pending ? 1 : 2;
   for(const card of [...cards].sort((a,b)=>rank(a)-rank(b))){
@@ -927,7 +940,9 @@ function display(){
     const title=sourceText(card.querySelector('h2'));
     const product=catalog[slug];
     for(const o of product?.orders||[]) orders.push({...o,title,card});
-    card.hidden=home || ['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matchesWords(clean([title,t(title),slug,card.dataset.terms].join(' ')),words);
+    const matches=matchesWords(clean([title,t(title),slug,card.dataset.terms].join(' ')),words);
+    if(matches)matchingSkills.add(card);
+    card.hidden=home || ['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matches;
     const box=card.querySelector('.offer');
     if(box) box.hidden=view==='free';
     if(!card.hasAttribute('data-free')){
@@ -938,6 +953,10 @@ function display(){
     if(!card.hidden) hits++;
   }
   if(approvalCard && !uncertain)status.hidden=view!=='paid' || approvalCard.hidden;
+  else if(!uncertain && query.has('pedido')){
+    const returned=orders.find(row=>row.id===query.get('pedido') && row.card);
+    if(returned && (view==='paid' || (view==='all' && returned.card.hidden)))status.hidden=true;
+  }
   const countAction=$('#action-count');
   const actions=home ? orders.filter(row=>stage(row)===0).length : 0;
   countAction.hidden=!actions || !libraryReady || domainFailed || !domainOrders;
@@ -994,12 +1013,12 @@ function display(){
   }
   updateCount(hits,Boolean(term || $('#situation').value));
   const recent=home?orders.filter(o=>!o.domain || !validity(o)).sort(byStage).slice(0,4):[];
-  renderAttention(new Set(recent.map(o=>o.id)));
+  renderAttention(new Set(recent.map(o=>o.id)),matchingSkills);
   if(home){
     $('#overview').hidden=!recent.length && (orders.length>0 || domainFailed || libraryFailed);
     renderOverview(recent);
   }
-  $('#empty').hidden=home || (domainFailed && ['domains','orders'].includes(view)) || hits!==0 || (!libraryReady && ['paid','orders'].includes(view)) || (['orders','domains'].includes(view) && !domainOrders);
+  $('#empty').hidden=home || (view==='paid' && !$('#attention').hidden) || (domainFailed && ['domains','orders'].includes(view)) || hits!==0 || (!libraryReady && ['paid','orders'].includes(view)) || (['orders','domains'].includes(view) && !domainOrders);
   const empty=$('#empty');
   if(empty.hidden)return;
   empty.classList.remove('start-here');
@@ -1083,7 +1102,7 @@ function switchTo(next,term='',move=true,situation=''){
   display();
   if(move){
     if(!libraryReady && !libraryFailed && ['paid','orders'].includes(next)) $('#intro').scrollIntoView({block:'center'});
-    else if(next==='paid') focusResult($('.cards article:not([hidden])') || $('#empty'));
+    else if(next==='paid') focusResult($('#attention:not([hidden])') || $('.cards article:not([hidden])') || $('#empty'));
     else if(next==='overview')window.scrollTo({top:0,behavior:'instant'});
     else window.scrollTo({top:0,behavior:'instant'});
   }

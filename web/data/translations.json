@@ -9763,5 +9763,20 @@
     "en-US": "We could not check your access. Check your dashboard before paying.",
     "it-IT": "Non è stato possibile verificare il tuo accesso. Controlla il pannello prima di pagare.",
     "pt-PT": "Não foi possível verificar o seu acesso. Consulte o painel antes de pagar."
+  },
+  "Criar nova senha": {
+    "en-US": "Create a new password",
+    "it-IT": "Crea una nuova password",
+    "pt-PT": "Criar nova palavra-passe"
+  },
+  "A skill ficará disponível aqui após a confirmação do pagamento. Não pague novamente.": {
+    "en-US": "Your skill will be available here once payment is confirmed. Do not pay again.",
+    "it-IT": "La skill sarà disponibile qui dopo la conferma del pagamento. Non pagare di nuovo.",
+    "pt-PT": "A skill ficará disponível aqui após a confirmação do pagamento. Não volte a pagar."
+  },
+  "Confira o pagamento deste pedido antes de continuar.": {
+    "en-US": "Check the payment for this order before continuing.",
+    "it-IT": "Controlla il pagamento di questo ordine prima di continuare.",
+    "pt-PT": "Verifique o pagamento deste pedido antes de continuar."
   }
 }

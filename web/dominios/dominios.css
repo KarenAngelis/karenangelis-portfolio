@@ -96,3 +96,11 @@
 }
 .request-help>.button:not(.lime){flex:1 1 145px;font-size:.9rem;padding:10px}
 .request-help>button.lime{font-weight:700}
+
+#auth-dialog #auth-status:not(:empty){
+  padding:10px 12px;
+  background:color-mix(in srgb,currentColor 6%,var(--panel));
+  border:1px solid currentColor;
+  border-radius:12px;
+}
+#auth-dialog #auth-status.error{font-weight:600}
