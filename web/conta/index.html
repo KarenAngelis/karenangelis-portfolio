@@ -10,11 +10,11 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=access4">
+  <link rel="stylesheet" href="conta.css?v=desk6">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
-<link rel="stylesheet" href="/assets/customer.css?v=desk5"></head>
+<link rel="stylesheet" href="/assets/customer.css?v=desk6"></head>
 <body class="account-page">
 <header class="nav" data-compact-language>
   <a class="brand" href="/" aria-label="Karen Angelis, início">ka<span>✳</span></a>
@@ -37,7 +37,7 @@
 
         <nav class="tabs" aria-label="Minha conta">
           <button data-view="paid" id="purchased" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Minhas compras</span><strong>…</strong></button>
-          <button data-view="domains" id="domains-tab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z"/></svg><span>Meus domínios</span><strong hidden>…</strong></button>
+          <button data-view="domains" id="domains-tab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z"/></svg><span>Meus domínios</span><strong hidden>…</strong><small id="request-summary" hidden></small></button>
           <button data-view="orders" id="history" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2ZM8 8h8M8 12h5"/></svg><span>Meus pedidos</span><strong hidden>…</strong></button>
           <button data-view="all" id="explore" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg><span>Explorar skills</span></button>
         </nav>
@@ -60,11 +60,11 @@
         </div>
         <div id="order-count" hidden><span id="total" aria-live="polite"></span><button type="button" id="clear-orders" hidden>Limpar filtros</button></div>
         <div id="domains-pane" hidden>
-          <p class="registered-label">Domínios registrados <strong id="registered">…</strong></p>
+          <p class="registered-label"><span>Registros ativos</span> <strong id="registered">…</strong> · <span>Solicitações</span> <strong id="requested">…</strong></p>
           <p id="domain-info" role="status">Consultando domínios…</p>
           <div id="domain-list"></div>
         </div>
-        <p id="empty" hidden>Nenhum resultado nesta seção. Confira a biblioteca ou ajuste a busca.</p>
+        <div id="empty" hidden></div>
         <div id="records" hidden></div>
       </section>
       <div class="cards">
@@ -102,12 +102,12 @@
         <article data-slug="arquitetura-editorial" data-free>
           <div><small>Imagens · Gratuita</small><h2>Arquitetura editorial</h2><p>Planeje fotos de uma hospedagem com enquadramento, materiais e luz coerentes entre fachada e interior.</p></div>
         </article>
-        <article data-slug="orcamento-inteligente">
+        <article data-slug="orcamento-inteligente" data-terms="proposta vendas serviços preço margem whatsapp">
           <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M9 5h22l8 8v30H9z M30 5v10h9M15 17h8M15 25h17M15 33h10"/></svg>
           <div><small>Comercial · Essencial grátis · Completa paga</small><h2>Orçamento Inteligente</h2>
           <p>Transforme um pedido de WhatsApp em uma proposta com valores, pendências e resposta para o cliente.</p></div>
         </article>
-        <article data-slug="analista-de-editais">
+        <article data-slug="analista-de-editais" data-terms="edital licitação licitações documentos prazos lotes requisitos">
           <svg aria-hidden="true" viewBox="0 0 48 48"><path d="M18 40H8V6h28v12M14 14h15M14 21h8M35 35l8 8"/><circle cx="29" cy="29" r="9"/></svg>
           <div><small>Licitações · Essencial grátis · Completa paga</small><h2>Analista de Editais</h2>
           <p>Identifique retificações e organize prazos e documentos por etapa, com referências para conferir cada exigência no edital.</p></div>
@@ -169,7 +169,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk5').catch(error=>{
+    import('./conta.js?v=desk6').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

@@ -9518,5 +9518,20 @@
     "en-US": "Email confirmed.",
     "it-IT": "Email confermata.",
     "pt-PT": "E-mail confirmado."
+  },
+  "Registros ativos": {
+    "en-US": "Active registrations",
+    "it-IT": "Registrazioni attive",
+    "pt-PT": "Registos ativos"
+  },
+  "Solicitações": {
+    "en-US": "Requests",
+    "it-IT": "Richieste",
+    "pt-PT": "Pedidos de registo"
+  },
+  "Domínios ativos": {
+    "en-US": "Active domains",
+    "it-IT": "Domini attivi",
+    "pt-PT": "Domínios ativos"
   }
 }

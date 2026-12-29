@@ -200,7 +200,16 @@ def check(browser, w):
     expect(p.locator("#results .request-help .button:visible")).to_have_count(2)
     p.click("#results .request-help button.lime")
     expect(p.locator("#auth-context")).to_contain_text("meunegocio.com.br")
-    expect(p.locator("#auth-context")).to_contain_text("não reserva")
+    expect(p.locator("#auth-description")).to_contain_text("não reserva")
+    if w==320:
+        p.set_viewport_size({"width":320,"height":568})
+    p.click("#domain-mode")
+    p.locator("#auth-form input[name=password]").focus()
+    p.locator("#auth-dialog").evaluate("d=>d.scrollTop=d.scrollHeight")
+    for selector in ("#auth-title","#auth-context strong","#close-auth"):
+        expect(p.locator(selector)).to_be_in_viewport(ratio=1)
+    if w==320:
+        p.set_viewport_size({"width":320,"height":844})
     if "--shots" in sys.argv:
         p.screenshot(path=f".artifacts/sale-domain-{w}.jpg")
     p.keyboard.press("Escape")

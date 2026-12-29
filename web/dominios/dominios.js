@@ -1,4 +1,4 @@
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk5';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk6';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
 const wanted=returned.get('pedido');
@@ -66,8 +66,11 @@ function busy(form, value) { form.querySelectorAll('button').forEach(button => {
 function showDomainContext(){
   const context=$('#auth-context');
   context.replaceChildren();
+  const description=$('#auth-description');
+  description.replaceChildren();
   if(!requested)return;
-  context.append(domainName('strong',requested),element('span',state.selected && state.config.sales_ready
+  context.append(domainName('strong',requested));
+  description.append(element('span',state.selected && state.config.sales_ready
     ? 'Depois de entrar, preencha os dados do titular.'
     : 'Depois de entrar, salve a solicitação. Isso não reserva o domínio nem gera cobrança.'));
 }

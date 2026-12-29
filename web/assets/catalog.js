@@ -1,4 +1,4 @@
-import {customerBar} from './customer.js?v=desk5';
+import {customerBar} from './customer.js?v=desk6';
 import {normalize,matchesWords} from './search.js';
 const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
