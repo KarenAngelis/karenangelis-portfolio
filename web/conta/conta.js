@@ -917,7 +917,6 @@ function display(){
   status.hidden=view==='domains' || view==='free' || (home && !uncertain);
   $('#desk').classList.toggle('is-overview',home);
   $('#overview').hidden=!home;
-  $('#tools').hidden=home;
 
   $('#history strong').hidden=$('#domains-tab strong').hidden=!home;
   $('#request-summary').hidden=!home || !domainOrders;
@@ -925,6 +924,7 @@ function display(){
   const term=clean($('#filter').value.trim());
   const words=term.split(/\s+/);
   const count=renderDomains(words);
+  $('#tools').hidden=home || (view==='domains' && !term && !domainFailed && domainOrders?.length===0);
   let hits=view==='domains'?count:0;
   $('#domains-pane').hidden=view!=='domains';
   $('#domain-info').hidden=false;
