@@ -34,3 +34,16 @@ export function domainName(tag,name,style){
   }
   return title;
 }
+
+export function needsConnectionHelp(order){
+  return order.status==='active' && !order.nameservers?.length && !validity(order);
+}
+
+export function connectionHelp(order){
+  const link=node('a','Pedir ajuda para conectar');
+  const message='Preciso de ajuda para conectar o domínio '+order.domain+'. Pedido '+order.id;
+  link.href='https://wa.me/5547997336808?text='+encodeURIComponent(message);
+  link.target='_blank';
+  link.rel='noopener noreferrer';
+  return link;
+}

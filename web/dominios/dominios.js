@@ -1,7 +1,7 @@
-import {orderSearch} from '/assets/search.js?v=desk16';
+import {domainHost,orderSearch} from '/assets/search.js?v=desk18';
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
-import {label,validity,date,domainName} from '/conta/states.js?v=desk17';
+import {label,validity,date,domainName,needsConnectionHelp,connectionHelp} from '/conta/states.js?v=desk18';
 const returned=new URLSearchParams(location.search);
 let wanted=returned.get('pedido');
 let requested='', focusedOrder=false;
@@ -93,12 +93,21 @@ function showDomainContext(){
     ? 'Depois de entrar, preencha os dados do titular.'
     : 'Depois de entrar, salve a solicitação. Isso não reserva o domínio nem gera cobrança.'));
 }
-function openAccount() {
+const authDialog=$('#auth-dialog');
+let registerFor=null;
+let authTrigger;
+function openAccount(fromHistory=false) {
   if (state.user) { $('#my-domains').scrollIntoView({behavior:'smooth'}); return; }
   showDomainContext();
-  setAccessMode(false);
-  if (!$('#auth-dialog').open) $('#auth-dialog').showModal();
-  $('#auth-dialog').scrollTop=0;
+  setAccessMode(Boolean(requested && requested===registerFor));
+  if(!authDialog.open){
+    if(!fromHistory)authTrigger=document.activeElement;
+    if(!fromHistory && !history.state?.domainAccess){
+      history.pushState({...history.state,domainAccess:true},'');
+    }
+    authDialog.showModal();
+  }
+  authDialog.scrollTop=0;
   googleSetup();
 }
 const query = $('#domain-query');
@@ -117,15 +126,7 @@ let expiry;
 let controller;
 const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 function normalizeQuery(raw) {
-  let name = raw.trim().toLowerCase();
-  if (name.replace(/^https?:\/\//,'').split(/[/?#]/)[0].includes('@')) return '';
-  // Only send the host to the registrar. Never forward a pasted URL's path or query.
-  if (/^https?:\/\//.test(name) || /^[^/?#]+\.[^/?#]+[/?#]/.test(name)) {
-    name = name.replace(/^https?:\/\//,'').split(/[/?#]/)[0];
-  }
-  name = name.replace(/:\d+$/, '');
-  if (name.startsWith('www.') && name.split('.').length > 2) name = name.slice(4);
-  name = name.replace(/\.$/,'');
+  let name=domainHost(raw);
   if (!name.includes('.')) name = name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,'');
   return name;
 }
@@ -394,6 +395,7 @@ async function lookup(term,more=false) {
   } finally { clearTimeout(timer); }
 }
 function resetSearch() {
+  registerFor=null;
   query.removeAttribute('aria-invalid');
   $('#domain-error').textContent='';
   clearTimeout(expiry);
@@ -499,8 +501,16 @@ $('#continue-button').addEventListener('click', () => {
 });
 $('#account-button').addEventListener('click', () => { $('#auth-context').textContent = ''; openAccount(); });
 let authView=0;
-$('#auth-dialog').addEventListener('close',()=>{
+// Only store the navigation step. Credentials and confirmation tokens stay out of history.
+window.addEventListener('popstate',()=>{
+  if(history.state?.domainAccess){
+    if(!state.user && !authDialog.open)openAccount(true);
+  }else if(authDialog.open)authDialog.close();
+});
+authDialog.addEventListener('close',()=>{
   authView++;
+  registerFor=!state.user && !state.resetToken && $('#auth-form [type=submit]').value==='register' ? requested : null;
+  if(!state.user && authTrigger?.isConnected)authTrigger.focus({preventScroll:true});
   $('#auth-form input[name=password]').value='';
   resetPasswordView();
   if (state.config?.email_ready) feedback('#auth-status','');
@@ -512,7 +522,17 @@ $('#auth-dialog').addEventListener('close',()=>{
     $('#auth-form').hidden=!state.config.email_ready;
   }
 });
-$('#close-auth').addEventListener('click', () => $('#auth-dialog').close());
+function dismissAccount(){
+  if(!authDialog.open)return;
+  if(history.state?.domainAccess)history.back();
+  else authDialog.close();
+}
+// Start the same-document navigation before closing, so a delayed close cannot cancel the next link.
+authDialog.addEventListener('cancel',event=>{
+  event.preventDefault();
+  dismissAccount();
+});
+$('#close-auth').addEventListener('click',dismissAccount);
 function resumePurchase(){
   const next=state.selected && state.config.sales_ready ? $('#registrant-section input') :
     requested && $('.request-help .lime:not([hidden])');
@@ -526,12 +546,15 @@ function signedIn(user, interactive=true) {
   if (state.user && user.email!==state.user.email) signOut();
   if (interactive) sessionEvents?.postMessage('changed');
   clearEmail();
-  state.user = user; bar.show(user); $('#account-button').textContent = 'Meus domínios'; $('#auth-dialog').close(); $('#auth-context').textContent = '';
+  state.user = user; bar.show(user); $('#account-button').textContent = 'Meus domínios'; dismissAccount(); $('#auth-context').textContent = '';
   $('#my-domains').hidden = false; $('#account-email').textContent = user.email; updateSelection(); renderResults();
   syncRequests();
   $('#orders-status').textContent='Carregando pedidos…';
   loadOrders();
-  if (interactive) resumePurchase();
+  if(interactive){
+    if(authDialog.open)authDialog.addEventListener('close',resumePurchase,{once:true});
+    else resumePurchase();
+  }
 }
 $('#auth-form').addEventListener('submit', async (event) => {
   event.preventDefault(); const form = event.currentTarget; const action = event.submitter?.value || 'login';
@@ -739,13 +762,18 @@ async function loadOrders() {
       if (order.status === 'active' && order.nameservers?.length) {
         const details = element('details');
         details.dataset.order=order.id;
-        details.open=expanded.has(String(order.id));
+        details.open=expanded.has(String(order.id)) || (order.id===wanted && !focusedOrder);
         details.append(element('summary', 'Conectar ao site'));
         details.append(element('p', 'Servidores DNS configurados para este domínio:'), element('pre', order.nameservers.join('\n')));
         details.append(element('p', 'Os registros A, CNAME, MX e TXT dependem da sua hospedagem. Peça ajuda para conectar sem alterar o e-mail da sua empresa.'));
         const copy = element('button', 'Copiar servidores DNS', 'button'); copy.type = 'button';
         copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(order.nameservers.join('\n')); copy.textContent = 'Copiado'; } catch { copy.textContent = 'Selecione o texto acima para copiar'; } });
         details.append(copy); card.append(details);
+      }
+      if(needsConnectionHelp(order)){
+        const connect=connectionHelp(order);
+        connect.className='support-link';
+        card.append(connect);
       }
       const action=order.status==='requested' ? 'Continuar no WhatsApp' :
         order.status==='active' ? 'Pedir ajuda ou renovar' : 'Falar sobre este pedido';

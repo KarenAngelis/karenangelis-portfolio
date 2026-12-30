@@ -179,7 +179,7 @@ main:has(#session:not([hidden])){margin-top:16px}
 #domain-list section p{margin:6px 0}
 #domain-list section>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 #domain-list a{padding:12px 16px;min-height:44px;border-radius:12px;border:1px solid var(--line);color:var(--text);font-size:.95rem;font-weight:650;text-align:center}
-#domain-list a:last-child{background:var(--lime);color:var(--bg)}
+#domain-list a:last-child:not(.secondary),#domain-list a.connect{background:var(--lime);color:var(--bg)}
 #domain-list a:hover,#clear-orders:hover{border-color:var(--lime)}
 @media(max-width:540px){#domain-list a{flex:1 1 auto}#attention>div{padding:10px 14px}#attention a{padding:8px 0}}
 
@@ -396,3 +396,9 @@ main:has(#session:not([hidden])){margin-top:16px}
 .edition-choice summary::after{content:'+';font-size:1.25rem;line-height:1}
 .edition-choice[open] summary::after{content:'−'}
 .edition-choice + .offer .primary{margin-bottom:14px}
+
+#empty:not(.start-here){margin-top:16px;line-height:1.5}
+#status .open-skill + .receipt{margin:8px 0 0 8px;min-height:44px}
+@media(max-width:540px){
+  #status .open-skill:has(+ .receipt),#status .open-skill + .receipt{display:block;width:100%;margin-inline:0}
+}

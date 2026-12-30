@@ -9853,5 +9853,20 @@
     "en-US": "We’ll check your purchases after you sign in.",
     "it-IT": "Dopo l’accesso verificheremo i tuoi acquisti.",
     "pt-PT": "Depois de iniciar sessão, vamos verificar as suas compras."
+  },
+  "Ver pedido aprovado": {
+    "en-US": "View approved order",
+    "it-IT": "Vedi ordine approvato",
+    "pt-PT": "Ver pedido aprovado"
+  },
+  "Peça os dados de conexão pelo WhatsApp.": {
+    "en-US": "Request connection details on WhatsApp.",
+    "it-IT": "Richiedi i dati di connessione su WhatsApp.",
+    "pt-PT": "Peça os dados de ligação pelo WhatsApp."
+  },
+  "Pedir ajuda para conectar": {
+    "en-US": "Get help connecting",
+    "it-IT": "Chiedi aiuto per il collegamento",
+    "pt-PT": "Pedir ajuda para ligar o domínio"
   }
 }

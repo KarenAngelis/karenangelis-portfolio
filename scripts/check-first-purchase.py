@@ -185,6 +185,16 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.click("#assisted button.lime")
             form="#auth-form"
             page.click("#domain-mode")
+            if flow=="br":
+                page.fill("#auth-form [name=email]","visitante@example.org")
+                page.fill("#auth-form [name=password]","discard-this-password")
+                page.go_back()
+                expect(page.locator("#auth-dialog")).to_be_hidden()
+                expect(page.locator("#domain-query")).to_have_value(domain)
+                expect(page.locator("#results .request-help button.lime")).to_be_focused()
+                page.click("#results .request-help button.lime")
+                expect(page.locator("#auth-form [name=password]")).to_have_value("")
+                expect(page.locator("#auth-form [name=email]")).to_have_value("visitante@example.org")
             expect(page.locator("#auth-title")).to_have_text("Crie sua conta")
 
         login_password="senha-somente-teste"
@@ -461,11 +471,18 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                         page.screenshot(path=f".artifacts/journey-{width}-checked.jpg")
                     expect(page.locator("#attention")).to_be_hidden()
                     page.select_option("#situation","waiting")
+                    page.fill("#filter","orçamento")
                     payments.result="approved"
                     with page.expect_navigation():
                         page.click("#records .order-tools .primary")
                     expect(page.locator("#situation")).to_have_value("waiting")
                     expect(page.locator("#status")).to_contain_text("Pagamento aprovado")
+                    page.get_by_role("button",name="Ver pedido aprovado").click()
+                    expect(page.locator("#records article")).to_contain_text(order[:8])
+                    expect(page.locator("#records article")).to_contain_text("Pagamento aprovado")
+                    page.go_back()
+                    expect(page.locator("#situation")).to_have_value("waiting")
+                    expect(page.locator("#filter")).to_have_value("orçamento")
                     access=page.get_by_role("button",name="Acessar minha skill",exact=True)
                     expect(access).to_be_in_viewport(ratio=1)
                     access.click()
@@ -554,7 +571,18 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#filter")).to_have_value("")
                 expect(page.locator("#records article")).to_be_focused()
                 expect(page.locator("#all-from-detail")).to_be_in_viewport()
+                title=page.locator("#records article h2").inner_text()
                 page.click("#all-from-detail")
+                page.fill("#filter",title)
+                expect(page.locator("#records article")).to_contain_text(order[:8])
+                page.click("#purchased")
+                page.fill("#filter",title)
+                expect(page.locator(".cards article:visible h2")).to_have_text("Orçamento Inteligente")
+                page.fill("#filter","sem-resultado")
+                expect(page.locator("#empty")).to_be_visible()
+                assert page.locator("#empty").bounding_box()["y"] >= page.locator("#filter").evaluate(
+                    "e=>e.getBoundingClientRect().bottom+12")
+                page.click("#history")
                 expect(page.locator("#tools")).to_be_visible()
                 for code, approved, action in [
                     ("en-US","Payment approved","Download ZIP"),
@@ -827,6 +855,13 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 shot("menu")
                 page.keyboard.press("Escape")
                 page.click("#explore")
+                for term,count in [("Claude",16),("ChatGPT",16),("site",5),("orçamento grátis",1)]:
+                    page.fill("#filter",term)
+                    expect(page.locator(".cards article:visible")).to_have_count(count)
+                page.click("[data-view=free]")
+                page.fill("#filter","grátis")
+                expect(page.locator(".cards article:visible")).to_have_count(16)
+                page.click("[data-view=free]")
                 page.fill("#filter","edital")
                 expect(page.locator(".cards article:visible h2")).to_have_text("Analista de Editais")
                 page.fill("#filter","orcamento")
@@ -925,6 +960,16 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#domain-list a").last).to_have_text("Solicitar renovação")
             assert domain in page.locator("#domain-list a").last.get_attribute("href")
             shot("active")
+            page.fill("#filter","https://www."+domain+"/contato?origem=teste")
+            expect(page.locator("#domain-list")).to_contain_text(domain)
+            page.fill("#filter","")
+            if flow=="automatic":
+                expect(page.locator("#domain-list")).to_contain_text("Conectar ao site")
+            else:
+                expect(page.locator("#domain-list")).not_to_contain_text("Consulte os dados de conexão no pedido.")
+                help_link=page.locator("#domain-list").get_by_role("link",name="Pedir ajuda para conectar")
+                expect(help_link).to_be_visible()
+                assert domain in help_link.get_attribute("href")
             if flow=="assisted":
                 for outage in (True,False):
                     with page.expect_response(BASE+"/api/domains/orders") as response:
@@ -963,6 +1008,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#records")).to_contain_text(domain)
             page.click("#records a")
             expect(page.locator(".returned")).to_contain_text(domain)
+            page.fill("#domain-filter","www."+domain)
+            expect(page.locator(".order-card:visible")).to_have_count(1)
+            if flow=="automatic":
+                expect(page.locator(".returned details[open] pre")).to_contain_text("ns1.example.org")
             if flow=="assisted":
                 page.fill("#domain-query","dominiotrescliente.com")
                 page.click("#search-button")

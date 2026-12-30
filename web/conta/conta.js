@@ -1,9 +1,9 @@
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk17';
-import {normalize as clean,matchesWords,orderSearch} from '../assets/search.js?v=desk16';
-import {label,date,brl,validity,node,domainName} from './states.js?v=desk17';
+import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk18';
+import {skillDescription,skillSearch,skillKeywords,matchesWords,orderSearch} from '../assets/search.js?v=desk18';
+import {label,date,brl,validity,node,domainName,needsConnectionHelp,connectionHelp} from './states.js?v=desk18';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
 const status = $('#status');
@@ -406,11 +406,7 @@ async function signedIn(user) {
     if(!deskTouched) switchTo(saved?.view || opening,{...saved,move:false});
     else display();
     if(saved){
-      // A saved check identifies the skill only. Entitlement comes from this account's fresh library.
-      const checked=cards.find(card=>card.dataset.slug===saved.checkedSkill);
-      if(!deskTouched && checked && catalog[saved.checkedSkill]?.owned){
-        showApproval(checked,true);
-        display();
+      if(!deskTouched && showCheckedApproval){
         status.scrollIntoView({block:'center',behavior:'instant'});
       }else domainsReady.then(()=>{
         if(!deskTouched && !changingSession)restorePosition(saved);
@@ -569,6 +565,13 @@ function showApproval(card,highlight){
     openSkill('paid',card);
   };
   status.append(access);
+  const approved=catalog[card.dataset.slug].orders?.find(order=>order.status==='approved');
+  if(approved){
+    const receipt=node('button','Ver pedido aprovado');
+    receipt.className='receipt';
+    receipt.onclick=()=>openOrder(approved.id);
+    status.append(receipt);
+  }
 }
 async function refreshPayment(slug){
   const result=await api('library/' + slug + '/refresh', {});
@@ -815,11 +818,19 @@ function renderDomains(words){
     if(row.expires)entry.append(node('p','Validade informada · '+new Date(row.expires*1000).toLocaleDateString('pt-BR',{timeZone:'UTC'})));
     if(nextStep(row))entry.append(node('p',nextStep(row)));
     const actions=node('div','');
-    const details=node('a','Ver pedido');
+    const connect=row.status==='active' && row.nameservers?.length;
+    const details=node('a',connect?'Conectar ao site':'Ver pedido');
     details.href=domainUrl(row);
     actions.append(details);
     if(row.status==='active'|| row.status==='requested'){
-      actions.append(domainContact(row));
+      const contact=domainContact(row);
+      if(needsConnectionHelp(row)){
+        const connectHelp=connectionHelp(row);
+        connectHelp.className='connect';
+        actions.append(connectHelp);
+        contact.className='secondary';
+      }
+      actions.append(contact);
     }
     entry.append(actions);
     container.append(entry);
@@ -1071,8 +1082,9 @@ function display(){
   const domainLabel=$('#domains-tab').classList.contains('show-requests')?'Solicitações':'Domínios ativos';
   $('#domains-tab span').textContent=home?domainLabel:'Meus domínios';
   const input=$('#filter').value;
-  const term=view==='orders' || view==='domains' ? orderSearch(input) : clean(input);
-  const words=term.split(/\s+/);
+  const isOrder=view==='orders' || view==='domains';
+  const term=isOrder ? orderSearch(input) : input.trim();
+  const words=isOrder ? term.split(/\s+/) : skillSearch(term);
   const count=renderDomains(words);
   $('#tools').hidden=home || (view==='domains' && !term && !domainFailed && domainOrders?.length===0);
   let hits=view==='domains'?count:0;
@@ -1089,8 +1101,12 @@ function display(){
     const slug=card.dataset.slug;
     const title=sourceText(card.querySelector('h2'));
     const product=catalog[slug];
-    const keywords=clean([title,t(title),slug,card.dataset.terms].join(' '));
-    for(const o of product?.orders||[]) orders.push({...o,title,card,keywords});
+    const category=originalLabels.get(slug).split(' · ')[0];
+    const description=sourceText(card.querySelector('p'));
+    const keywords=skillKeywords(slug,!card.hasAttribute('data-free'),
+      [title,t(title),category,t(category),description,t(description)].join(' '));
+    // History describes the actual transaction, not the free edition or checkout offer.
+    for(const o of product?.orders||[]) orders.push({...o,title,card,keywords:skillDescription(slug,[title,t(title),category,t(category)].join(' '))});
     const matches=matchesWords(keywords,words);
     if(matches)matchingSkills.add(card);
     card.hidden=home || ['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matches;
@@ -1147,7 +1163,9 @@ function display(){
       if(nextStep(row))info.append(node('p',nextStep(row)));
       const link=node('a','Ver detalhes do domínio');
       link.href=domainUrl(row);
-      info.append(link,orderTools(row));
+      info.append(link);
+      if(needsConnectionHelp(row))info.append(connectionHelp(row));
+      info.append(orderTools(row));
       record.append(info);
       records.append(record);
       continue;
@@ -1204,7 +1222,8 @@ function rememberDesk(){
   try {
     const key=history.state?.desk || crypto.randomUUID();
     const skill=$('.cards article.selected:not([hidden])')?.dataset.slug;
-    const entry={key,owner:accountEmail,view,detailId,checkedSkill,skill,
+    const approval=checkedSkill || (showCheckedApproval ? approvalCard?.dataset.slug : undefined);
+    const entry={key,owner:accountEmail,view,detailId,checkedSkill:approval,skill,
       term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
     deskEntries.set(key,entry);
     if(deskEntries.size>50)deskEntries.delete(deskEntries.keys().next().value);
@@ -1262,7 +1281,7 @@ window.addEventListener('popstate',()=>{
   switchTo(saved?.view || routeView(new URLSearchParams(location.search)),{...saved,move:false});
   requestAnimationFrame(()=>restorePosition(saved));
 });
-function switchTo(next,{term='',move=true,situation='',detailId:orderId='',skill}={}){
+function switchTo(next,{term='',move=true,situation='',detailId:orderId='',skill,checkedSkill:checked}={}){
   if(move){
     deskTouched=true;
     if(next!==view || detailId!==orderId){
@@ -1287,6 +1306,11 @@ function switchTo(next,{term='',move=true,situation='',detailId:orderId='',skill
       approvalCard=null;
       status.replaceChildren();
     }
+  }
+  // Back can restore the shortcut, but only the current account's library can authorize it.
+  if(!move && checked && catalog[checked]?.owned && !uncertain && !wrongAccount){
+    const card=cards.find(item=>item.dataset.slug===checked);
+    if(card)showApproval(card,true);
   }
   display();
   if(move){

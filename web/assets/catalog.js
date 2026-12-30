@@ -1,13 +1,16 @@
 import {customerBar} from './customer.js?v=desk8';
-import {normalize,matchesWords} from './search.js';
+import {skillSearch,skillKeywords,matchesWords} from './search.js?v=desk18';
 const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
 const cards = [...root.querySelectorAll('.catalog-grid article')];
 const search = find('input[type=search]');
 const edition=find('#edition');
 // The translated label can change while someone is searching. Keep the original searchable too.
-const sourceText=new Map(cards.map(card=>[card,card.textContent]));
-const freeTerms=new Set(['gratis','gratuito','gratuita','gratuitos','gratuitas','free','gratuite']);
+const searchInfo=new Map(cards.map(card=>[card,{
+  text:card.textContent,
+  slug:card.querySelector('[data-price]')?.dataset.price || card.dataset.example,
+  hasPaid:!!card.querySelector('.skill-pricing')
+}]));
 const categories = find('#categories');
 const areas = [...new Set(cards.map(card => card.dataset.skillArea))];
 const selector = document.createElement('select');
@@ -47,16 +50,12 @@ function restoreCatalog() {
 
 function filter() {
   const labels = new Map([...categories.querySelectorAll('button,option')].map(item=>[item.value,item.textContent]));
-  const words = normalize(search.value).split(/\s+/).map(word=>freeTerms.has(word)?'gratis':word);
+  const words = skillSearch(search.value);
   const relevant = cards.filter(card => {
     if (area && card.dataset.skillArea !== area) return false;
-    const hasPaid=!!card.querySelector('.skill-pricing');
+    const {text,slug,hasPaid}=searchInfo.get(card);
     const category=card.dataset.skillArea;
-    const source=sourceText.get(card);
-    // All current skills include a free edition, including the two with paid upgrades.
-    const content=normalize([source,card.textContent,category,labels.get(category),card.dataset.terms,
-      hasPaid?'paga pagas pago pagos comprar premium paid buy acquista pagamento':'',
-      'gratis claude chatgpt codex'].join(' '));
+    const content=skillKeywords(slug,hasPaid,[text,card.textContent,category,labels.get(category)].join(' '));
     return matchesWords(content,words);
   });
   const paid=card=>!!card.querySelector('.skill-pricing');

@@ -1,5 +1,5 @@
-import {brl,label,validity,date} from './states.js?v=desk17';
-import {normalize,matchesWords} from '../assets/search.js?v=access4';
+import {brl,label,validity,date} from './states.js?v=desk18';
+import {normalize,matchesWords} from '../assets/search.js?v=desk18';
 import {t} from '../assets/i18n.js?v=access4';
 
 export function groupFor(row){
@@ -69,7 +69,9 @@ export function nextStep(row){
     case 'paid':case 'registering':case 'registration_pending':return 'Pagamento recebido. Acompanhe o registro sem pagar novamente.';
     case 'review_required':return 'Confira o pedido com o suporte antes de pagar.';
     case 'awaiting_payment':return 'Confira o pagamento antes de continuar.';
-    case 'active':return validity(row)?'Fale com o suporte para confirmar a renovação.':'Consulte os dados de conexão no pedido.';
+    case 'active':
+      if(validity(row))return 'Fale com o suporte para confirmar a renovação.';
+      return row.nameservers?.length ? 'Consulte os dados de conexão no pedido.' : 'Peça os dados de conexão pelo WhatsApp.';
     default:return '';
   }
 }
