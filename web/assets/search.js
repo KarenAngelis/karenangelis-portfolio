@@ -37,7 +37,7 @@ export function skillDescription(slug,content){
 
 export function skillKeywords(slug,hasPaid,content){
   return normalize([skillDescription(slug,content),'gratis claude chatgpt codex',
-    hasPaid?'essencial completa paga pagas pago pagos comprar premium paid buy acquista pagamento':''].join(' '));
+    hasPaid?'essencial versão completa full edition versione completa paga pagas pago pagos comprar premium paid buy acquista pagamento':''].join(' '));
 }
 
 export function domainHost(raw) {
@@ -59,6 +59,6 @@ export function orderSearch(value){
   // Only strip paths from a hostname. Dates, prices and order references are also valid searches.
   const host=domainHost(term);
   if(/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(host))return host;
-  const reference=term.match(/^(?:(?:pedido|order|ordine|referencia|reference|riferimento)(?:\s+|:\s*))?#?\s*([a-f0-9]{8,32})\.?$/);
+  const reference=term.match(/^(?:(?:pedido|order|ordine|referencia|reference|riferimento)(?:\s+|:\s*))?#?\s*([a-f0-9]{8,32})\.?(?:\s+\d{1,2}\/\d{1,2}\/\d{4})?$/);
   return reference?.[1] ?? term;
 }

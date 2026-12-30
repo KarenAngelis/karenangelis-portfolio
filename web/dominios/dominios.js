@@ -1,6 +1,6 @@
-import {domainHost,orderSearch} from '/assets/search.js?v=desk18';
-import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
+import {domainHost,orderSearch} from '/assets/search.js?v=desk19';
+import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk19';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk19';
 import {label,validity,date,domainName,needsConnectionHelp,connectionHelp} from '/conta/states.js?v=desk18';
 const returned=new URLSearchParams(location.search);
 let wanted=returned.get('pedido');
@@ -30,6 +30,10 @@ function setAccessMode(register){
   const form=$('#auth-form');
   const submit=form.querySelector('[type=submit]');
   submit.value=register?'register':'login';
+  // Persist the step only. Never put credentials in the URL or in history.
+  if(authDialog.open && history.state?.domainAccess){
+    history.replaceState({...history.state,domainAccess:submit.value},'');
+  }
   submit.textContent=register?'Cadastrar e confirmar por e-mail':requested?'Entrar e continuar':'Entrar em Meus domínios';
   $('#auth-title').textContent=state.resetToken?'Criar nova senha':register?'Crie sua conta':requested?'Entrar para continuar':'Entrar em Meus domínios';
   $('#domain-mode').textContent=register?'Voltar para o login':'Criar conta gratuita';
@@ -99,11 +103,12 @@ let authTrigger;
 function openAccount(fromHistory=false) {
   if (state.user) { $('#my-domains').scrollIntoView({behavior:'smooth'}); return; }
   showDomainContext();
-  setAccessMode(Boolean(requested && requested===registerFor));
+  const register=fromHistory ? history.state?.domainAccess==='register' : requested && requested===registerFor;
+  setAccessMode(Boolean(register));
   if(!authDialog.open){
     if(!fromHistory)authTrigger=document.activeElement;
     if(!fromHistory && !history.state?.domainAccess){
-      history.pushState({...history.state,domainAccess:true},'');
+      history.pushState({...history.state,domainAccess:register?'register':'login'},'');
     }
     authDialog.showModal();
   }
@@ -132,6 +137,10 @@ function normalizeQuery(raw) {
 }
 // Reconcile search results and the signed-in customer's assisted orders in either load order.
 const savedDomains=new Map();
+const savedNotice='Pedido salvo. A lista ainda não foi atualizada.';
+function unlistedOrders(){
+  return [...savedDomains.entries()].filter(([,order])=>order.awaitingList);
+}
 let ordersUnavailable=false;
 function syncRequests(){
   for(const group of document.querySelectorAll('.request-help'))group.dispatchEvent(new Event('orders-updated'));
@@ -166,6 +175,14 @@ function contact(domain, title) {
     warning.append(element('span','O filtro em Meus domínios está ocultando esta solicitação.'),showAll);
     warning.hidden=matchesFilter(warning,orderSearch($('#domain-filter').value));
     note.append(actions,warning);
+    if(result.awaitingList && ordersUnavailable){
+      const notice=element('span','','list-retry');
+      const retry=element('button','Atualizar pedidos','text-button');
+      retry.type='button';
+      retry.onclick=loadOrders;
+      notice.append(element('span',savedNotice),retry);
+      note.append(notice);
+    }
     link.href=contactUrl+encodeURIComponent(' Referência '+result.id);
     link.textContent=result.status==='requested'?'Continuar no WhatsApp':'Falar sobre este pedido';
     link.classList.add('lime');
@@ -206,7 +223,7 @@ function contact(domain, title) {
     try {
       const result=await post('/assisted?domain='+encodeURIComponent(domain),{},accountHeaders());
       if(state.user!==owner){chat?.close();return;}
-      const saved={id:result.id,status:'requested'};
+      const saved={id:result.id,status:'requested',awaitingList:true};
       savedDomains.set(domain,saved);
       showSaved(saved);
       loadOrders();
@@ -720,11 +737,21 @@ async function loadOrders() {
     if(wanted && !data.orders.some(o=>o.id===wanted)) $('#orders-status').textContent='Pedido não localizado nesta conta. Confira a conta usada na compra.';
     // Preserve keyboard focus and expanded DNS instructions during background refresh.
     const snapshot=JSON.stringify(data.orders);
-    if (snapshot===lastOrders) return;
+    // A successful response can still predate a save. Keep its receipt and retry link.
+    const missing=unlistedOrders().filter(([,saved])=>!data.orders.some(row=>row.id===saved.id));
+    if(missing.length){
+      ordersUnavailable=true;
+      $('#orders-status').textContent=savedNotice;
+    }
+    if (snapshot===lastOrders){
+      if(missing.length)syncRequests();
+      return;
+    }
     savedDomains.clear();
     for(const row of data.orders){
       if(row.assisted && row.status!=='cancelled')savedDomains.set(row.domain,row);
     }
+    for(const [domain,saved] of missing)savedDomains.set(domain,saved);
     const list=$('#orders-list');
     const expanded=new Set([...list.querySelectorAll('details[open]')].map(node=>node.dataset.order));
     const cards=document.createDocumentFragment();
@@ -796,7 +823,10 @@ async function loadOrders() {
     if (account!==state.user || version!==ordersVersion) return;
     if (error.status===401) { signOut(); return; }
     if (error.status===412) { syncAccount(true); return; }
-    if(lastOrders===undefined){ordersUnavailable=true;syncRequests();}
+    if(lastOrders===undefined || unlistedOrders().length){
+      ordersUnavailable=true;
+      syncRequests();
+    }
     $('#orders-status').textContent = error.message;
   }
 }
@@ -911,7 +941,7 @@ async function loadStore(verifyToken) {
       const pending=search(name);
       const id=searchId;
       await pending;
-      if(id===searchId && (selection || verifyToken || state.resetToken || (state.user && returned.has('buscar')))){
+      if(id===searchId && (selection || history.state?.domainAccess || verifyToken || state.resetToken || (state.user && returned.has('buscar')))){
         const item=state.items.find(i=>i.domain===name && i.available && i.quote_expires*1000>Date.now());
         const changed=item && selection && (item.annual_cents!==selection.price || item.renewal_cents!==selection.renewal);
         if(changed){
@@ -932,11 +962,19 @@ async function loadStore(verifyToken) {
         }
       }
     }
+    // A reload retains the dialog's history entry. Restore the matching view before Back.
+    if(!state.user && history.state?.domainAccess && !authDialog.open){
+      authTrigger=$('#assisted button.lime') || results.querySelector('.selected button, .request-help button.lime') || $('#account-button');
+      openAccount(true);
+    }
     if (!verifyToken && !state.resetToken && (wanted || location.hash==='#my-domains')) {
       if (state.user) { if(!focusedOrder) $('#my-domains').scrollIntoView({behavior:'instant'}); }
-      else { openAccount(); feedback('#auth-status', 'Entre para acompanhar suas solicitações e seus domínios.'); }
+      else {
+        if(!authDialog.open)openAccount();
+        feedback('#auth-status', 'Entre para acompanhar suas solicitações e seus domínios.');
+      }
     }
-    if ($("#auth-dialog").open) googleSetup();
+    if(authDialog.open && (verifyToken || state.resetToken))googleSetup();
   } catch {
     $('#retry-store').onclick=()=>loadStore(verifyToken);
     $('#retry-store').hidden=false;

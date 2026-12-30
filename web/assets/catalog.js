@@ -1,5 +1,5 @@
-import {customerBar} from './customer.js?v=desk8';
-import {skillSearch,skillKeywords,matchesWords} from './search.js?v=desk18';
+import {customerBar} from './customer.js?v=desk19';
+import {skillSearch,skillKeywords,matchesWords} from './search.js?v=desk19';
 const root = document.querySelector('#skills-ia');
 const find = selector => root.querySelector(selector);
 const cards = [...root.querySelectorAll('.catalog-grid article')];
@@ -25,7 +25,7 @@ const filters=find('#toggle-filters');
 const upgrades=find('#show-upgrades');
 filters.onclick=()=>filters.setAttribute('aria-expanded',String(filters.getAttribute('aria-expanded')!=='true'));
 upgrades.onclick=()=>{
-  if(upgrades.dataset.scope==='all')search.value=area='';
+  search.value=area='';
   edition.value='plus';
   page=0;
   filter();
@@ -48,7 +48,9 @@ function restoreCatalog() {
 }
 
 
+let offers;
 function filter() {
+  if(offers && offers.free!==(edition.value==='free')) showOffers();
   const labels = new Map([...categories.querySelectorAll('button,option')].map(item=>[item.value,item.textContent]));
   const words = skillSearch(search.value);
   const relevant = cards.filter(card => {
@@ -58,8 +60,8 @@ function filter() {
     const content=skillKeywords(slug,hasPaid,[text,card.textContent,category,labels.get(category)].join(' '));
     return matchesWords(content,words);
   });
-  const paid=card=>!!card.querySelector('.skill-pricing');
-  const matches=edition.value ? relevant.filter(card=>paid(card)===(edition.value==='plus')) : relevant;
+  // Every current skill has a free edition. A paid upgrade does not exclude it.
+  const matches=edition.value==='plus' ? relevant.filter(card=>searchInfo.get(card).hasPaid) : relevant;
   const size = pageSize();
   const count = Math.ceil(matches.length / size);
   page = Math.min(page, Math.max(0, count - 1));
@@ -69,12 +71,8 @@ function filter() {
   for (const button of categories.querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.value === area));
   }
-  upgrades.hidden=matches.length!==0;
-  if(!matches.length){
-    const keepFilters=relevant.some(paid);
-    upgrades.dataset.scope=keepFilters?'current':'all';
-    upgrades.textContent=keepFilters?'Ver versões pagas':'Ver todas as versões pagas';
-  }
+  upgrades.hidden=matches.length!==0 || edition.value==='free';
+  if(!upgrades.hidden)upgrades.textContent='Ver todas as versões pagas';
   filters.textContent=area || edition.value?'Filtros ativos':'Filtros';
   clear.hidden = !area && !search.value && !edition.value;
   const first = page*size+1;
@@ -470,6 +468,12 @@ const storefront=cards.filter(card=>card.querySelector('.skill-pricing')).map(ca
   return {card,link,note,slug:new URL(link.href).searchParams.get('skill')};
 });
 function updateOffers(library,user,unavailable=false){
+  offers={library,user,unavailable};
+  showOffers();
+}
+function showOffers(){
+  const {library,user,unavailable}=offers;
+  offers.free=edition.value==='free';
   for(const {card,link,note,slug} of storefront){
     const product=library?.[slug];
     const owned=Boolean(product?.owned);
@@ -484,11 +488,12 @@ function updateOffers(library,user,unavailable=false){
         account.textContent=card.dataset.action;
       continue;
     }
-    const action=owned?'Acessar minha skill':checking?'Ver pagamento':'Comprar versão completa';
-    card.dataset.action=owned||checking?action:user?'Escolher versão':'Entrar para escolher';
+    const free=offers.free && !owned && !checking;
+    const action=free?'Acessar Essencial grátis':owned?'Acessar minha skill':checking?'Ver pagamento':'Comprar versão completa';
+    card.dataset.action=free||owned||checking?action:user?'Escolher versão':'Entrar para escolher';
     link.textContent=action;
     link.setAttribute('aria-label',action+' · '+card.querySelector('h3').textContent);
-    note.textContent=owned?'Versão completa · Liberada':checking?'Confira seu pedido antes de pagar novamente.':
+    note.textContent=free?'A versão completa é opcional.':owned?'Versão completa · Liberada':checking?'Confira seu pedido antes de pagar novamente.':
       user?'Pagamento único pelo Mercado Pago.':'Pagamento único pelo Mercado Pago. Entre para continuar.';
     if(dialog.open && dialog.dataset.activeExample===card.dataset.example)
       account.textContent=card.dataset.action;

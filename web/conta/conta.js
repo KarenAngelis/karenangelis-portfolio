@@ -1,8 +1,8 @@
-import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
-import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
+import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk19';
+import {customerBar,googleAccess} from '/assets/customer.js?v=desk19';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk18';
-import {skillDescription,skillSearch,skillKeywords,matchesWords,orderSearch} from '../assets/search.js?v=desk18';
+import {amountTerms,groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk19';
+import {skillDescription,skillSearch,skillKeywords,matchesWords,orderSearch} from '../assets/search.js?v=desk19';
 import {label,date,brl,validity,node,domainName,needsConnectionHelp,connectionHelp} from './states.js?v=desk18';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
@@ -253,8 +253,8 @@ async function busy(button, action) {
     $('#access-modes').inert=$('#links').inert=true;
   }
   const card=button.closest('article');
-  const output=button.closest('.actions,.payment-actions,.order-tools')?.querySelector('output') || card?.lastElementChild.querySelector(':scope > output') || status;
-  if(card && !output.closest('.actions,.order-tools')) button.after(output);
+  const group=button.closest('.actions,.payment-actions,.order-tools,.offer');
+  const output=group?.querySelector('output') || status;
   const pending=document.createTextNode('Aguarde…');
   output.replaceChildren(pending);
   try { await action(); }
@@ -375,7 +375,7 @@ async function signedIn(user) {
     free.className='free-download';
     free.append(node('summary',card.hasAttribute('data-free')?'Baixar skill grátis':'Baixar Essencial grátis'),
       downloads(card,false));
-    card.lastElementChild.append(free,node('output',''));
+    card.lastElementChild.append(free);
   }
   try {
     const payment = query.get('payment_id') || query.get('collection_id');
@@ -651,6 +651,8 @@ function renderOffer(card, product) {
     box.prepend(node('p',product.started?'Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.':label(product.state)));
   const firstChoice=!product.owned && !product.orders?.length && !waiting && !wrongAccount;
   if(!wrongAccount || card!==selected)box.prepend(purchaseSteps(product.owned?2:1,firstChoice));
+  const checkout=box.querySelector('.resume-choices,.primary,.recheck');
+  if(checkout)checkout.after(node('output',''));
   const free=card.querySelector('.free-download');
   free.classList.toggle('edition-choice',firstChoice);
   if(firstChoice)free.after(box);
@@ -1063,6 +1065,13 @@ function openOrder(id){
   switchTo('orders',{detailId:id});
 }
 
+function purchaseTerms(product){
+  if(!product?.owned)return '';
+  const amounts=product.orders.filter(order=>order.status==='approved' && order.amount)
+    .map(order=>amountTerms(order.amount));
+  return ['comprada compradas',t('Skills compradas'),...amounts].join(' ');
+}
+
 function display(){
   $('#filter').placeholder=view==='orders'?'Pedido, pagamento ou data':view==='domains'?'Nome ou pedido':'Buscar skill';
   $('#filter').setAttribute('aria-label',$('#filter').placeholder);
@@ -1103,8 +1112,9 @@ function display(){
     const product=catalog[slug];
     const category=originalLabels.get(slug).split(' · ')[0];
     const description=sourceText(card.querySelector('p'));
+    const price=view==='paid' ? purchaseTerms(product) : product?.price ? amountTerms(product.price) : '';
     const keywords=skillKeywords(slug,!card.hasAttribute('data-free'),
-      [title,t(title),category,t(category),description,t(description)].join(' '));
+      [title,t(title),category,t(category),description,t(description),price].join(' '));
     // History describes the actual transaction, not the free edition or checkout offer.
     for(const o of product?.orders||[]) orders.push({...o,title,card,keywords:skillDescription(slug,[title,t(title),category,t(category)].join(' '))});
     const matches=matchesWords(keywords,words);
@@ -1164,6 +1174,11 @@ function display(){
       const link=node('a','Ver detalhes do domínio');
       link.href=domainUrl(row);
       info.append(link);
+      if(row.status==='requested'){
+        const contact=domainContact(row);
+        contact.className='continue-chat';
+        info.append(contact);
+      }
       if(needsConnectionHelp(row))info.append(connectionHelp(row));
       info.append(orderTools(row));
       record.append(info);

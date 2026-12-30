@@ -9868,5 +9868,25 @@
     "en-US": "Get help connecting",
     "it-IT": "Chiedi aiuto per il collegamento",
     "pt-PT": "Pedir ajuda para ligar o domínio"
+  },
+  "Com versão grátis": {
+    "en-US": "With a free edition",
+    "it-IT": "Con versione gratuita",
+    "pt-PT": "Com versão grátis"
+  },
+  "Acessar Essencial grátis": {
+    "en-US": "Get Essential for free",
+    "it-IT": "Accedi a Essenziale gratis",
+    "pt-PT": "Aceder à edição Essencial grátis"
+  },
+  "A versão completa é opcional.": {
+    "en-US": "The full edition is optional.",
+    "it-IT": "La versione completa è facoltativa.",
+    "pt-PT": "A versão completa é opcional."
+  },
+  "Pedido salvo. A lista ainda não foi atualizada.": {
+    "en-US": "Request saved. The list has not updated yet.",
+    "it-IT": "Richiesta salvata. La lista non è ancora aggiornata.",
+    "pt-PT": "Pedido guardado. A lista ainda não foi atualizada."
   }
 }

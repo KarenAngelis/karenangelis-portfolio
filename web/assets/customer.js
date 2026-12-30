@@ -58,7 +58,7 @@ export function customerBar({root,open,retry,logout}){
     };
   }
   bind(panel,'overview');
-  for(const [view,title] of [['overview','Meu painel'],['paid','Minhas compras'],['domains','Meus domínios'],['orders','Meus pedidos']]){
+  for(const [view,title] of [['overview','Meu painel'],['paid','Skills compradas'],['domains','Meus domínios'],['orders','Meus pedidos']]){
     const a=make('a',title);
     a.href=view==='overview'?'/conta/':'/conta/?view='+view;
     a.dataset.destination=view;

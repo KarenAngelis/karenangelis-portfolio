@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk18">
+  <link rel="stylesheet" href="conta.css?v=desk19">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
@@ -36,7 +36,7 @@
       <section id="desk" hidden>
 
         <nav class="tabs" aria-label="Minha conta">
-          <button data-view="paid" id="purchased" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Minhas compras</span><strong>…</strong></button>
+          <button data-view="paid" id="purchased" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><span>Skills compradas</span><strong>…</strong></button>
           <button data-view="domains" id="domains-tab" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20Z"/></svg><span>Meus domínios</span><strong hidden>…</strong><small id="request-summary" hidden></small></button>
           <button data-view="orders" id="history" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 3h16v18l-4-2-4 2-4-2-4 2ZM8 8h8M8 12h5"/></svg><span>Meus pedidos</span><strong hidden>…</strong></button>
           <button data-view="all" id="explore" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z"/></svg><span>Explorar skills</span></button>
@@ -50,7 +50,7 @@
         </section>
         <div id="tools">
           <input type="search" autocomplete="off" id="filter" placeholder="Buscar skill" aria-label="Buscar skill">
-          <button data-view="free" aria-pressed="false">Só gratuitas</button>
+          <button data-view="free" aria-pressed="false">Com versão grátis</button>
           <select id="situation" aria-label="Filtrar por situação" hidden>
             <option value="">Todas as situações</option>
             <option value="waiting">Em andamento</option>
@@ -176,7 +176,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk18').catch(error=>{
+    import('./conta.js?v=desk19').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

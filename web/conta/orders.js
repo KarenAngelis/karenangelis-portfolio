@@ -1,5 +1,5 @@
 import {brl,label,validity,date} from './states.js?v=desk18';
-import {normalize,matchesWords} from '../assets/search.js?v=desk18';
+import {normalize,matchesWords} from '../assets/search.js?v=desk19';
 import {t} from '../assets/i18n.js?v=access4';
 
 export function groupFor(row){
@@ -17,6 +17,12 @@ const searchGroups={
   requested:'sem pagamento solicitação solicitações request richiesta',
   failed:'recusado cancelado declined cancelled rifiutato annullato'
 };
+
+export function amountTerms(cents){
+  const amount=(cents/100).toFixed(2);
+  const local=amount.replace('.',',');
+  return [brl(cents),amount,local,'R$'+local,'R$'+amount].join(' ');
+}
 
 export function matchesOrder(row,words){
   // Match payment intent separately so "paga" cannot match "sem pagamento".
@@ -38,10 +44,7 @@ export function matchesOrder(row,words){
     const [day,month,year]=printed.split('/');
     text.push(printed,printed.replaceAll('/','-'),[year,month,day].join('-'),[+day,+month,year].join('/'));
   }
-  if(row.amount){
-    const amount=(row.amount/100).toFixed(2);
-    text.push(brl(row.amount),amount,amount.replace('.',','),'R$'+amount.replace('.',','),'R$'+amount);
-  }
+  if(row.amount)text.push(amountTerms(row.amount));
   if(row.payment_id || payments.length)text.push('pagamento payment');
   const content=normalize(text.flatMap(value=>value?[String(value),t(String(value))]:[]).join(' '));
   // Search words from their start: "licitação" must not match "solicitação".

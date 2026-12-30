@@ -53,7 +53,8 @@ def check_request_search(page):
     request.locator("button",has_text="Copiar número").click()
     reference=page.evaluate("window.copied")
     expect(request).to_contain_text("Pedido "+reference[:8])
-    for term in (reference,reference[:8],"Pedido "+reference[:8],"#"+reference[:8],"Pedido #"+reference.upper(),"Referência "+reference[:8],"Referencia "+reference[:8]+"."):
+    printed=request.locator("p").first.inner_text()
+    for term in (printed,reference,reference[:8],"Pedido "+reference[:8],"#"+reference[:8],"Pedido #"+reference.upper(),"Referência "+reference[:8],"Referencia "+reference[:8]+"."):
         page.fill("#domain-filter",term)
         expect(request).to_be_visible()
     page.fill("#domain-filter","inexistente")
@@ -179,7 +180,11 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.click("#assisted button.lime")
                 expect(page.locator("#auth-form")).to_be_visible()
                 page.reload()
-                expect(page.locator("#assisted button.lime")).to_be_in_viewport()
+                expect(page.locator("#auth-dialog")).to_be_visible()
+                expect(page.locator("#auth-context")).to_contain_text(domain)
+                page.go_back()
+                expect(page.locator("#auth-dialog")).to_be_hidden()
+                expect(page.locator("#assisted button.lime")).to_be_focused()
                 shot("resumed")
                 expect(page.locator("#assisted button.lime")).to_have_text("Entrar para salvar")
                 page.click("#assisted button.lime")
@@ -188,6 +193,12 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             if flow=="br":
                 page.fill("#auth-form [name=email]","visitante@example.org")
                 page.fill("#auth-form [name=password]","discard-this-password")
+                page.reload()
+                expect(page.locator("#auth-title")).to_have_text("Crie sua conta")
+                expect(page.locator("#auth-dialog")).to_be_visible()
+                expect(page.locator("#auth-context")).to_contain_text(domain)
+                expect(page.locator("#auth-form [name=password]")).to_have_value("")
+                page.fill("#auth-form [name=email]","visitante@example.org")
                 page.go_back()
                 expect(page.locator("#auth-dialog")).to_be_hidden()
                 expect(page.locator("#domain-query")).to_have_value(domain)
@@ -297,6 +308,14 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(previous.locator("#purchased strong")).to_have_text("0")
                 previous.click("#purchased")
                 page.bring_to_front()
+                page.route("**/library/orcamento-inteligente/buy",
+                           lambda r:r.fulfill(status=503,json={"detail":"Serviço indisponível."}),times=2)
+                for _ in range(2):
+                    page.click(".selected .offer .primary")
+                    expect(page.locator(".selected .offer .primary")).to_be_enabled()
+                    expect(page.locator(".selected .offer output")).to_have_text("Serviço indisponível.")
+                    assert page.locator(".selected").inner_text().count("Serviço indisponível.")==1
+                    expect(page.locator("#session + #status")).to_have_count(1)
             page.click(".selected .offer .primary")
         else:
             expect(page.locator("#my-domains")).to_be_visible()
@@ -328,7 +347,21 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     assert "Refer%C3%AAncia" in chats[0]
                     popup.value.close()
                 else:
+                    page.route("**/api/domains/orders*",lambda r:r.fulfill(
+                        status=503,json={"detail":"Lista indisponível."}),times=1)
                     page.click(save)
+                    expect(page.locator(".list-retry")).to_contain_text("Pedido salvo")
+                    expect(page.locator(".request-help button.lime")).to_be_hidden()
+                    # A successful but stale list must not offer to save the same request again.
+                    page.route("**/api/domains/orders*",lambda r:r.fulfill(json={"orders":[]}),times=1)
+                    page.click(".list-retry button")
+                    expect(page.locator("#orders-status")).to_contain_text("Pedido salvo")
+                    expect(page.locator(".request-help button.lime")).to_be_hidden()
+                    with page.expect_response("**/api/domains/orders*") as refresh:
+                        page.click(".list-retry button")
+                    assert refresh.value.request.method=="GET"
+                    expect(page.locator(".list-retry")).to_have_count(0)
+                    expect(page.locator(".order-card")).to_have_count(1)
                     assert not chats
                 page.wait_for_selector(".order-card")
                 assert page.locator(".saved-links a").last.evaluate("el=>el.pathname") == "/conta/"
@@ -576,8 +609,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.fill("#filter",title)
                 expect(page.locator("#records article")).to_contain_text(order[:8])
                 page.click("#purchased")
-                page.fill("#filter",title)
-                expect(page.locator(".cards article:visible h2")).to_have_text("Orçamento Inteligente")
+                expect(page.locator("#purchased span")).to_have_text("Skills compradas")
+                for term in (title,"versão completa","comprada","29,90","R$ 29,90","29.90"):
+                    page.fill("#filter",term)
+                    expect(page.locator(".cards article:visible h2")).to_have_text("Orçamento Inteligente")
                 page.fill("#filter","sem-resultado")
                 expect(page.locator("#empty")).to_be_visible()
                 assert page.locator("#empty").bounding_box()["y"] >= page.locator("#filter").evaluate(
@@ -787,8 +822,12 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 copied=page.evaluate("window.copied")
                 assert len(copied)>8 and copied[:8] in page.inner_text("#records")
                 assert copied not in page.inner_text("#records")
-                assert copied in page.locator("#records a").get_attribute("href")
-                page.click("#records a")
+                details=page.locator("#records a[href*='dominios/']")
+                assert copied in details.get_attribute("href")
+                chat=page.locator("#records .continue-chat")
+                expect(chat).to_have_text("Continuar no WhatsApp")
+                assert "novosite.com.br" in chat.get_attribute("href") and copied in chat.get_attribute("href")
+                details.click()
                 expect(page.locator(".returned")).to_contain_text("novosite.com.br")
                 page.go_back()
                 expect(page.locator("#records")).to_be_visible()
