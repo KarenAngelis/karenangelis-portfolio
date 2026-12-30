@@ -313,18 +313,21 @@ function askLogin(item) {
   requested=item?.domain||'';
   openAccount();
 }
-function resultRow(item) {
+function resultRow(item,{extensionOnly=false}={}) {
   const selected = state.selected === item;
   const row = element('article', '', 'result-row' + (selected ? ' selected' : ''));
   const identity = element('div');
-  identity.append(domainName('strong',item.domain,'result-name'));
+  row.dataset.domain=item.domain;
+  identity.append(extensionOnly?element('strong',item.domain.slice(item.domain.indexOf('.')),'result-name'):
+    domainName('strong',item.domain,'result-name'));
   const labels = {special:'Requer consulta especial',regthroughus:'Já registrado',regthroughothers:'Já registrado',unavailable:'Indisponível'};
   const expired = item.available && item.quote_expires*1000 <= Date.now();
   const label = item.available ? (expired?'Consulta vencida':'Disponível nesta consulta') : (labels[item.status] || 'Disponibilidade não confirmada');
-  identity.append(element('p',label,'result-status' + (item.available && !expired ? ' ok' : '')));
+  if(!extensionOnly)identity.append(element('p',label,'result-status' + (item.available && !expired ? ' ok' : '')));
   row.append(identity);
   if (item.available) {
     const price = element('div','','result-price');
+    if(expired)price.classList.add('expired-price');
     if (!expired) price.append(element('strong',money(item.annual_cents)),element('small',state.config.sales_ready?'por 1 ano':'estimativa anual'),element('small','Renovação de ' + money(item.renewal_cents) + '/ano'));
     const button = element('button',expired?'Verificar de novo':selected?'Selecionado':'Escolher','button lime');
     button.type = 'button';
@@ -355,36 +358,73 @@ function scheduleExpiry() {
     renderResults();
   },Math.min(...times)-now+50);
 }
+function renderSuggestions(items){
+  const groups=new Map();
+  for(const item of items){
+    const label=item.domain.split('.')[0];
+    if(!groups.has(label))groups.set(label,[]);
+    groups.get(label).push(item);
+  }
+  const entries=[...groups];
+  const groupList=element('div','','suggestion-groups');
+  for(const [name,domains] of entries.slice(0,state.showAllSuggestions?entries.length:3)){
+    const group=element('section','','suggestion-group');
+    group.dataset.name=name;
+    group.append(element('h3',name),...domains.map(item=>resultRow(item,{extensionOnly:true})));
+    groupList.append(group);
+  }
+  results.append(element('h2','Nomes parecidos disponíveis'),groupList);
+  if(!state.showAllSuggestions && entries.length>3){
+    results.append(action('Ver mais nomes',()=>{
+      state.showAllSuggestions=true;
+      renderResults();
+      const heading=results.querySelectorAll('.suggestion-group h3')[3];
+      if(heading){heading.tabIndex=-1;heading.focus();}
+    }));
+  }
+}
 function renderResults() {
   scheduleExpiry();
   if (!state.items.length) return;
   // Moving the summary back inside mobile results temporarily detaches its focused link.
-  const focused = summary.contains(document.activeElement) ? document.activeElement : null;
-  const available=state.items.filter(item=>item.available);
+  const active=document.activeElement;
+  const focused=summary.contains(active)?active:null;
+  const focusedDomain=active?.matches('.result-price button')?active.closest('.result-row')?.dataset.domain:null;
+  const now=Date.now();
+  const current=item=>item.available && item.quote_expires*1000>now;
+  const available=state.items.filter(current);
+  const suggestions=state.suggestions.filter(current);
+  const expired=[...state.items,...state.suggestions].filter(item=>item.available && !current(item));
   const other=state.items.filter(item=>!item.available);
   results.replaceChildren();
   if(available.length){
-    results.append(element('h2','Disponíveis nesta consulta'),...available.map(resultRow));
+    results.append(element('h2','Disponíveis nesta consulta'),...available.map(item=>resultRow(item)));
   }
-  if(state.suggestions.length){
-    results.append(element('h2','Nomes parecidos disponíveis'),...state.suggestions.map(resultRow));
+  if(suggestions.length){
+    renderSuggestions(suggestions);
   }else if(!state.complete){
     const more=action(state.loading?'Conferindo nomes parecidos…':'Ver nomes parecidos',()=>alternatives());
     more.disabled=state.loading;
     results.append(more);
   }
   if(other.length){
-    results.append(element('h2',available.length?'Outras extensões':'Nome pesquisado'),...other.map(resultRow));
+    results.append(element('h2',available.length?'Outras extensões':'Nome pesquisado'),...other.map(item=>resultRow(item)));
     if(!available.length && other.some(item=>!['regthroughus','regthroughothers','unavailable'].includes(item.status))){
       results.append(action('Tentar novamente',()=>search(state.term)));
     }
   }
+  if(expired.length){
+    results.append(element('h2','Consultas vencidas'),...expired.map(item=>resultRow(item)));
+  }
   if(state.note)results.append(element('p',state.note,'hint'));
-  if(!available.length && !state.suggestions.length && !state.loading){
+  if(!available.length && !suggestions.length && !state.loading){
     results.append(contact(state.term,'Pedir ajuda pelo WhatsApp'));
   }
   positionSummary();
-  if (focused?.isConnected && document.activeElement!==focused) focused.focus({preventScroll:true});
+  if(focused?.isConnected && document.activeElement!==focused)focused.focus({preventScroll:true});
+  else if(focusedDomain && document.activeElement===document.body){
+    results.querySelector('[data-domain="'+CSS.escape(focusedDomain)+'"] .result-price button')?.focus({preventScroll:true});
+  }
 }
 async function alternatives({automatic=false}={}) {
   if (state.loading) return;
@@ -434,7 +474,7 @@ function resetSearch() {
   clearTimeout(expiry);
   searchId++;
   controller?.abort();
-  Object.assign(state,{items:[],suggestions:[],loading:false,complete:false,note:''});
+  Object.assign(state,{items:[],suggestions:[],loading:false,complete:false,showAllSuggestions:false,note:''});
   clearSelection();
   results.replaceChildren();
   $('#search-button').disabled=!storeLoading && !state.config?.search_ready;
@@ -562,10 +602,8 @@ function scheduleTypedSearch(){
   const term=normalizeQuery(query.value);
   renderExtensions(term);
   const [label,...parts]=term.split('.');
-  const suffix=parts.join('.');
-  if(!state.config?.search_ready || label.length<3 || !validLabel.test(label) || label.startsWith('xn--'))return;
-  if(suffix && ![...state.config.tlds,'com.br'].includes(suffix))return;
-  if(parts.length && !suffix)return;
+  if(!state.config?.search_ready || (!parts.length && label.length<3) || !validLabel.test(label) || label.startsWith('xn--'))return;
+  if(parts.some(part=>!validLabel.test(part)))return;
   typingTimer=setTimeout(()=>search(term,{live:true}),1000);
 }
 query.addEventListener('input',event=>{

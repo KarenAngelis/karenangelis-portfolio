@@ -164,3 +164,11 @@
  .domain-page .result-price .button{width:auto;max-width:100%;margin-top:6px}
  .domain-page .result-row small:last-of-type{display:block}
 }
+
+.suggestion-groups{display:grid;gap:10px}
+.domain-page .suggestion-group{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.suggestion-group h3{font-size:1rem;font-weight:700;margin:0;padding:10px 16px;background:var(--bg)}
+.domain-page .suggestion-group .result-row{border:0;border-top:1px solid var(--line);border-radius:0}
+.domain-page .suggestion-group .result-row.selected{outline:2px solid var(--lime);outline-offset:-2px}
+.domain-page .result-row .expired-price{display:block}
+.domain-page .expired-price button{margin-top:0}

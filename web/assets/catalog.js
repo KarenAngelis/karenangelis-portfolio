@@ -167,7 +167,7 @@ function priceInCents(raw){
   const value=raw.trim().replace(/^R\$\s*/i,'');
   const grouped=/^\d{1,3}\.\d{3}(?:,\d{1,2})?$/.test(value);
   const clean=grouped?value.replace('.',''):value;
-  if(!/^\d{1,6}(?:[.,]\d{1,2})?$/.test(clean))return 0;
+  if(!/^\d{1,6}(?:[.,]\d{1,2})?$/.test(clean))return null;
   const [whole,part='']=clean.split(/[.,]/);
   return Number(whole)*100+Number(part.padEnd(2,'0'));
 }
@@ -186,14 +186,82 @@ function quote(form) {
     ? '“Quanto fica instalar ' + service + '?' + (extra.checked ? ' Também preciso de limpeza.' : '') + '”' : 'Informe a quantidade.';
   if (!cents || !validUnits) {
     find('#demo-total').textContent = '';
-    find('#demo-message').textContent = '';
+    updateQuoteMessage('');
     return;
   }
   const amount = money.format(cents * n / 100);
   find('#demo-total').textContent = (extra.checked ? 'Subtotal de instalação · ' : 'Total · ') + amount;
-  find('#demo-message').textContent = 'Olá! A instalação de ' + service + ' fica em ' + amount +
-    (extra.checked ? '. A limpeza ainda não está incluída. Quantos aparelhos precisam desse serviço?' : '. Posso confirmar o endereço e verificar uma data para você?');
+  updateQuoteMessage('Olá! A instalação de ' + service + ' fica em ' + amount +
+    (extra.checked ? '. A limpeza ainda não está incluída. Quantos aparelhos precisam desse serviço?' : '. Posso confirmar o endereço e verificar uma data para você?'));
 }
+
+let quoteMessage='';
+function updateQuoteMessage(message){
+  if(quoteMessage!==message){
+    quoteMessage=message;
+    find('#demo-message').textContent=message;
+    find('#copy-quote-status').textContent='';
+    const fallback=find('#copy-quote-fallback');
+    fallback.hidden=true;
+    fallback.value='';
+  }
+  find('#copy-quote').disabled=!message;
+}
+function percentPoints(raw){
+  const value=raw.trim();
+  return /^\d{1,3}(?:[.,]\d{1,2})?$/.test(value) ? priceInCents(value) : null;
+}
+const percentage=new Intl.NumberFormat('pt-BR',{style:'percent',maximumFractionDigits:2});
+function previewMargin(form){
+  const {preview_price,preview_cost,preview_rate,preview_margin}=form.elements;
+  const price=priceInCents(preview_price.value);
+  const cost=priceInCents(preview_cost.value);
+  const rate=percentPoints(preview_rate.value);
+  const minimum=percentPoints(preview_margin.value);
+  const validPrice=price>0;
+  const validCost=cost!==null;
+  const validRate=rate!==null && rate<=10000;
+  const validMinimum=minimum!==null && minimum<=10000;
+  for(const [field,valid] of [[preview_price,validPrice],[preview_cost,validCost],[preview_rate,validRate],[preview_margin,validMinimum]]){
+    field.setAttribute('aria-invalid',String(!valid));
+  }
+  const divisor=10000-rate-minimum;
+  const error=!validPrice || !validCost?'Informe um preço positivo e um custo válido.':
+    !validRate || !validMinimum?'Use percentuais de 0 a 100, com até duas casas decimais.':
+    divisor<=0?'A soma da taxa e da margem mínima precisa ser menor que 100%.':'';
+  const feedback=find('#preview-error');
+  feedback.hidden=!error;
+  feedback.textContent=error;
+  find('#preview-result').hidden=Boolean(error);
+  if(error)return;
+  // Keep all prices in cents and round the minimum price up before computing the discount.
+  const floor=Math.ceil(cost*10000/divisor);
+  const discount=price-floor;
+  find('#preview-current').textContent=percentage.format((price*(10000-rate)-cost*10000)/(price*10000));
+  find('#preview-floor').textContent=money.format(floor/100);
+  find('#preview-adjustment-label').textContent=discount<0?'Reajuste mínimo':'Desconto máximo';
+  find('#preview-adjustment').textContent=money.format(Math.abs(discount)/100);
+}
+find('#copy-quote').onclick=async()=>{
+  const output=find('#demo-message');
+  const message=output.textContent;
+  if(!message)return;
+  const feedback=find('#copy-quote-status');
+  const fallback=find('#copy-quote-fallback');
+  try{
+    await navigator.clipboard.writeText(message);
+    if(message!==output.textContent)return;
+    fallback.hidden=true;
+    feedback.textContent='Mensagem copiada. Cole no WhatsApp.';
+  }catch{
+    if(message!==output.textContent)return;
+    fallback.hidden=false;
+    fallback.value=message;
+    fallback.focus();
+    fallback.select();
+    feedback.textContent='Mensagem selecionada. Use Copiar no seu dispositivo.';
+  }
+};
 
 function tender(form) {
   const {lot,units} = form.elements;
@@ -208,7 +276,7 @@ function tender(form) {
     (gap > 0 ? 'Falta comprovar ' + gap + (gap === 1 ? ' unidade.' : ' unidades.') : 'Quantidade suficiente para este lote.');
 }
 
-const examples = {orcamento:quote, edital:tender};
+const examples = {orcamento(form){quote(form);previewMargin(form);}, edital:tender};
 const disclosure = find('#demo-disclosure');
 const originalDisclosure = disclosure.textContent;
 const account = find('#demo-account');
@@ -231,6 +299,10 @@ for (const card of cards) {
       feedback.textContent = '';
     } else {
       panel.reset();
+      if(key==='orcamento'){
+        updateQuoteMessage('');
+        find('#quote-preview').open=false;
+      }
       examples[key](panel);
     }
   }
@@ -252,7 +324,12 @@ for (const card of cards) {
     };
   } else {
     panel.onsubmit = event => event.preventDefault();
-    panel.oninput = () => examples[key](panel);
+    panel.oninput = event => {
+      if(key==='orcamento'){
+        if(event.target.closest('#quote-preview'))previewMargin(panel);
+        else quote(panel);
+      }else examples[key](panel);
+    };
   }
   function openExample() {
     dialog.dataset.activeExample=key;
@@ -300,11 +377,12 @@ for (const card of cards) {
   }
 }
 // Save only the ID on the originating entry, never the contents of an editable prompt.
-account.addEventListener('click',()=>{
-  if(dialog.open) {
+for(const link of [account,find('#preview-buy')]){
+  link.addEventListener('click',()=>{
+    if(!dialog.open)return;
     try { history.replaceState({...history.state,example:dialog.dataset.activeExample},''); } catch {}
-  }
-});
+  });
+}
 window.addEventListener('pageshow',()=>{
   const key=history.state?.example;
   if(!key)return;
@@ -445,6 +523,11 @@ function setupArt(panel,card,prompt) {
 async function loadPrices(){
   const prices=await fetch('/api/domains/prices',{signal:AbortSignal.timeout(7000)})
     .then(r=>r.ok?r.json():null).catch(()=>null);
+  const preview=prices?.['orcamento-inteligente'];
+  if(Number.isInteger(preview) && preview>0){
+    find('#preview-price').textContent=money.format(preview/100);
+    find('#preview-price').hidden=false;
+  }
   for(const el of document.querySelectorAll('[data-price]')){
     const cents=prices?.[el.dataset.price];
     if(Number.isInteger(cents) && cents>0){
@@ -492,6 +575,11 @@ function showOffers(){
     const owned=Boolean(product?.owned);
     const checking=product?.pending || product?.needsCheck || product?.started;
     card.dataset.owned=owned?'yes':'';
+    if(slug==='orcamento-inteligente'){
+      const previewBuy=find('#preview-buy');
+      previewBuy.href=purchaseUrl.href;
+      previewBuy.textContent=owned?'Acessar minha skill':checking?'Ver pagamento':'Ver edição Completa';
+    }
     if(!offers.free && (unavailable || (user && !product))){
       link.href=purchaseUrl.href;
       paymentLink.remove();

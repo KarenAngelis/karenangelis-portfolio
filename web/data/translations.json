@@ -10053,5 +10053,110 @@
     "en-US": "Help",
     "it-IT": "Aiuto",
     "pt-PT": "Dúvidas"
+  },
+  "Ver mais nomes": {
+    "en-US": "More names",
+    "it-IT": "Altri nomi",
+    "pt-PT": "Ver mais nomes"
+  },
+  "Consultas vencidas": {
+    "en-US": "Expired checks",
+    "it-IT": "Verifiche scadute",
+    "pt-PT": "Pesquisas expiradas"
+  },
+  "Copiar mensagem para WhatsApp": {
+    "en-US": "Copy WhatsApp message",
+    "it-IT": "Copia il messaggio per WhatsApp",
+    "pt-PT": "Copiar mensagem para WhatsApp"
+  },
+  "Mensagem para copiar": {
+    "en-US": "Message to copy",
+    "it-IT": "Messaggio da copiare",
+    "pt-PT": "Mensagem para copiar"
+  },
+  "Mensagem copiada. Cole no WhatsApp.": {
+    "en-US": "Message copied. Paste it in WhatsApp.",
+    "it-IT": "Messaggio copiato. Incollalo su WhatsApp.",
+    "pt-PT": "Mensagem copiada. Cole no WhatsApp."
+  },
+  "Mensagem selecionada. Use Copiar no seu dispositivo.": {
+    "en-US": "Message selected. Use Copy on your device.",
+    "it-IT": "Messaggio selezionato. Usa Copia sul dispositivo.",
+    "pt-PT": "Mensagem selecionada. Use Copiar no seu dispositivo."
+  },
+  "Testar margem e desconto da Completa": {
+    "en-US": "Try margin and discount in the Full edition",
+    "it-IT": "Prova margine e sconto dell’edizione completa",
+    "pt-PT": "Testar margem e desconto da edição Completa"
+  },
+  "Use os valores de uma proposta para calcular quanto pode descontar sem perder a margem mínima.": {
+    "en-US": "Use your quote figures to find the largest discount that keeps your minimum margin.",
+    "it-IT": "Usa i valori del preventivo per calcolare lo sconto massimo compatibile con il margine minimo.",
+    "pt-PT": "Use os valores de uma proposta para calcular o desconto que preserva a margem mínima."
+  },
+  "Preço da proposta (R$)": {
+    "en-US": "Quote price (BRL)",
+    "it-IT": "Prezzo del preventivo (BRL)",
+    "pt-PT": "Preço da proposta (R$)"
+  },
+  "Custo total (R$)": {
+    "en-US": "Total cost (BRL)",
+    "it-IT": "Costo totale (BRL)",
+    "pt-PT": "Custo total (R$)"
+  },
+  "Taxa sobre a venda (%)": {
+    "en-US": "Sales fee (%)",
+    "it-IT": "Commissione sulla vendita (%)",
+    "pt-PT": "Taxa sobre a venda (%)"
+  },
+  "Margem mínima (%)": {
+    "en-US": "Minimum margin (%)",
+    "it-IT": "Margine minimo (%)",
+    "pt-PT": "Margem mínima (%)"
+  },
+  "Margem atual": {
+    "en-US": "Current margin",
+    "it-IT": "Margine attuale",
+    "pt-PT": "Margem atual"
+  },
+  "Preço mínimo": {
+    "en-US": "Minimum price",
+    "it-IT": "Prezzo minimo",
+    "pt-PT": "Preço mínimo"
+  },
+  "Desconto máximo": {
+    "en-US": "Maximum discount",
+    "it-IT": "Sconto massimo",
+    "pt-PT": "Desconto máximo"
+  },
+  "Reajuste mínimo": {
+    "en-US": "Minimum price increase",
+    "it-IT": "Aumento minimo di prezzo",
+    "pt-PT": "Aumento mínimo de preço"
+  },
+  "Informe um preço positivo e um custo válido.": {
+    "en-US": "Enter a positive price and a valid cost.",
+    "it-IT": "Inserisci un prezzo positivo e un costo valido.",
+    "pt-PT": "Indique um preço positivo e um custo válido."
+  },
+  "Use percentuais de 0 a 100, com até duas casas decimais.": {
+    "en-US": "Use percentages from 0 to 100 with up to two decimal places.",
+    "it-IT": "Usa percentuali da 0 a 100 con un massimo di due decimali.",
+    "pt-PT": "Use percentagens de 0 a 100, com até duas casas decimais."
+  },
+  "A soma da taxa e da margem mínima precisa ser menor que 100%.": {
+    "en-US": "The sales fee and minimum margin must add up to less than 100%.",
+    "it-IT": "La commissione e il margine minimo devono sommare meno del 100%.",
+    "pt-PT": "A soma da taxa e da margem mínima tem de ser inferior a 100%."
+  },
+  "A Completa também compara até três propostas e prepara mensagens de acompanhamento.": {
+    "en-US": "The Full edition also compares up to three quotes and drafts follow-up messages.",
+    "it-IT": "L’edizione completa confronta fino a tre preventivi e prepara messaggi di follow-up.",
+    "pt-PT": "A edição Completa também compara até três propostas e prepara mensagens de acompanhamento."
+  },
+  "Ver edição Completa": {
+    "en-US": "View Full edition",
+    "it-IT": "Vedi l’edizione completa",
+    "pt-PT": "Ver edição Completa"
   }
 }

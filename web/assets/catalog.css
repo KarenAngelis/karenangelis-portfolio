@@ -198,3 +198,24 @@ html:has(#skill-demo[open]){overflow:hidden}
   margin-top:6px;border:1px solid var(--line);border-radius:12px;color:var(--lime);font-weight:700;text-align:center;text-underline-offset:3px}
 .setup-offer a:hover{text-decoration:underline}
 #skills-ia .skill-footer .pending-link{background:var(--bg);color:var(--text);border-color:var(--line)}
+
+.quote-copy{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0 16px}
+.quote-copy span{font-size:.875rem;color:var(--lime)}
+#copy-quote:disabled{opacity:.55}
+#copy-quote-fallback{display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+.quote-preview{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 14px}
+.quote-preview summary{min-height:44px;padding:10px 0;cursor:pointer;color:var(--lime);font-weight:700;list-style:none;text-decoration:underline;text-underline-offset:3px}
+.quote-preview summary::-webkit-details-marker{display:none}
+#orcamento .quote-preview .demo-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#orcamento .quote-preview input{scroll-margin-top:94px}
+.preview-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px 16px;margin:16px 0;padding-top:12px;border-top:1px solid var(--line)}
+.preview-result dt{font-size:.85rem;color:var(--muted)}
+.preview-result dd{margin:0;font-weight:750;font-variant-numeric:tabular-nums}
+.preview-purchase{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.preview-purchase .button{min-height:44px;padding:8px 14px;line-height:1.25}
+
+@media(max-width:380px){
+  .preview-purchase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .preview-purchase .button{padding-inline:8px}
+  .preview-purchase strong{white-space:nowrap}
+}

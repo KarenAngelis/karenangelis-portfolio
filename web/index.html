@@ -17,7 +17,7 @@
 
 
 <script type="module" src="/assets/studio.js"></script><link rel="stylesheet" href="/assets/studio.css?v=projetos6">
-<link rel="stylesheet" href="/assets/catalog.css?v=desk21"><script type="module" src="/assets/catalog.js?v=desk21"></script><link rel="stylesheet" href="/assets/customer.css?v=desk8"></head>
+<link rel="stylesheet" href="/assets/catalog.css?v=desk22"><script type="module" src="/assets/catalog.js?v=desk22"></script><link rel="stylesheet" href="/assets/customer.css?v=desk8"></head>
 <body class="portfolio studio"><div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div><a class="skip" href="#conteudo">Ir para o conteúdo</a>
 <header class="nav" data-compact-language><a class="brand" href="/" aria-label="Karen Angelis">ka<span>✳</span></a><nav id="main-nav" aria-label="Navegação principal"><a href="#skills-ia">Skills de IA</a><a href="/dominios/">Domínios</a><a href="#sites">Projetos</a><a href="#servicos">Serviços</a><a href="#trajetoria">Experiência</a><a href="#sobre">Sobre</a><a href="/laboratorio/">Laboratório</a><a href="#contato">Contato</a><a class="account-link" href="/conta/">Minha conta</a></nav><button type="button" id="theme-switch" class="theme-switch" role="switch" aria-checked="false" aria-label="Tema claro" title="Alternar tema claro e escuro" hidden><span aria-hidden="true">☀</span><span aria-hidden="true">☾</span></button></header>
 <main id="conteudo">
@@ -331,7 +331,29 @@
         <small>Resposta sugerida · Essencial</small>
         <p id="demo-message"></p>
       </div>
-      <p><b>Na edição completa</b>, compare até três propostas, calcule sua margem e prepare mensagens de acompanhamento.</p>
+      <div class="quote-copy">
+        <button id="copy-quote" type="button" disabled>Copiar mensagem para WhatsApp</button>
+        <span id="copy-quote-status" role="status"></span>
+      </div>
+      <textarea id="copy-quote-fallback" aria-label="Mensagem para copiar" rows="3" readonly hidden></textarea>
+      <details class="quote-preview" id="quote-preview">
+        <summary>Testar margem e desconto da Completa</summary>
+        <p>Use os valores de uma proposta para calcular quanto pode descontar sem perder a margem mínima.</p>
+        <div class="demo-fields">
+          <label>Preço da proposta (R$)<input name="preview_price" inputmode="decimal" value="1.000,00" maxlength="24"></label>
+          <label>Custo total (R$)<input name="preview_cost" inputmode="decimal" value="600,00" maxlength="24"></label>
+          <label>Taxa sobre a venda (%)<input name="preview_rate" inputmode="decimal" value="10" maxlength="7"></label>
+          <label>Margem mínima (%)<input name="preview_margin" inputmode="decimal" value="20" maxlength="7"></label>
+        </div>
+        <p id="preview-error" class="field-error" role="status" hidden></p>
+        <dl id="preview-result" class="preview-result" aria-live="polite">
+          <div><dt>Margem atual</dt><dd id="preview-current"></dd></div>
+          <div><dt>Preço mínimo</dt><dd id="preview-floor"></dd></div>
+          <div><dt id="preview-adjustment-label">Desconto máximo</dt><dd id="preview-adjustment"></dd></div>
+        </dl>
+        <p>A Completa também compara até três propostas e prepara mensagens de acompanhamento.</p>
+        <div class="preview-purchase"><a class="button lime" id="preview-buy" href="/conta/?skill=orcamento-inteligente">Ver edição Completa</a><strong id="preview-price" hidden></strong></div>
+      </details>
       <aside class="setup-offer" aria-label="Configuração do Orçamento Inteligente">
           <div class="setup-offer-title"><strong>Configuração do Orçamento Inteligente</strong><b>R$ 149</b></div>
           <p>Configuro até três serviços, ajusto as regras de margem e entrego um modelo de proposta para o seu WhatsApp.</p>

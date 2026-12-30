@@ -1,5 +1,7 @@
 """Read-only first visit checks. Run from repo root with Chrome and Playwright."""
 import sys
+import re
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
@@ -36,6 +38,9 @@ def serve(route):
 def check(browser, w):
     context = browser.new_context(viewport={"width": w, "height": 844}, is_mobile=w < 500,
                                   has_touch=w < 500, reduced_motion="reduce", service_workers="block")
+    context.add_init_script("""Object.defineProperty(navigator,'clipboard',{value:{
+        writeText:async text=>{if(window.blockClipboard)throw new Error('Denied');window.copiedQuote=text;}
+    }})""")
     context.route("**/*", serve)
     p = context.new_page()
     previews = set()
@@ -153,6 +158,36 @@ def check(browser, w):
             expect(p.locator("#price-error")).to_be_empty()
             p.fill("#orcamento [name=quantity]","2")
             expect(p.locator("#demo-total")).to_contain_text("2.500,00")
+            copy=p.locator("#copy-quote")
+            copy.click()
+            expect(p.locator("#copy-quote-status")).to_contain_text("Mensagem copiada")
+            assert p.evaluate("window.copiedQuote")==p.locator("#demo-message").inner_text()
+            p.evaluate("window.blockClipboard=true")
+            copy.click()
+            expect(p.locator("#copy-quote-fallback")).to_be_focused()
+            expect(p.locator("#copy-quote-fallback")).to_have_value(p.locator("#demo-message").inner_text())
+            p.evaluate("window.blockClipboard=false")
+            price.fill("0")
+            expect(copy).to_be_disabled()
+            expect(p.locator("#copy-quote-fallback")).to_be_hidden()
+            price.fill("350,00")
+            p.click("#quote-preview summary")
+            expect(p.locator("#preview-current")).to_have_text("30%")
+            expect(p.locator("#preview-floor")).to_contain_text("857,15")
+            expect(p.locator("#preview-adjustment")).to_contain_text("142,85")
+            p.fill("#orcamento [name=preview_price]","800")
+            expect(p.locator("#preview-adjustment-label")).to_have_text("Reajuste mínimo")
+            expect(p.locator("#preview-adjustment")).to_contain_text("57,15")
+            p.fill("#orcamento [name=preview_rate]","80")
+            expect(p.locator("#preview-error")).to_contain_text("menor que 100%")
+            expect(p.locator("#preview-result")).to_be_hidden()
+            p.fill("#orcamento [name=preview_rate]","10,50")
+            expect(p.locator("#preview-result")).to_be_visible()
+            expect(p.locator("#demo-total")).to_contain_text("700,00")
+            expect(p.locator("#preview-buy")).to_have_attribute("href",re.compile(r"/conta/\?skill=orcamento-inteligente"))
+            p.click("#demo-reset")
+            expect(p.locator("#quote-preview")).not_to_have_attribute("open","")
+            expect(p.locator("#orcamento [name=preview_price]")).to_have_value("1.000,00")
         width()
         p.keyboard.press("Escape")
     p.click("#catalog-clear")
@@ -229,24 +264,36 @@ def check(browser, w):
     # Typing exposes extensions immediately. Availability arrives after the pause.
     def search_domains(route):
         params=parse_qs(urlsplit(route.request.url).query)
+        def offer(domain,expiry=None):
+            return {"domain":domain,"status":"available","available":True,
+                    "annual_cents":7500,"renewal_cents":8500,"quote_expires":expiry or int(time.time())+600}
         if params.get("alternatives")==["true"]:
-            return route.fulfill(json={"results":[],"suggestions":[{
-                "domain":"amoronline.com","status":"available","available":True,
-                "annual_cents":7500,"renewal_cents":8500,"quote_expires":4102444800,
-            }],"sales_ready":False})
+            return route.fulfill(json={"results":[],"suggestions":[offer(name) for name in (
+                "amoronline.com","amoronline.net","amorzinho.com","amar.com","amorlegal.org")],"sales_ready":False})
+        if params.get("q")==["expirado"]:
+            return route.fulfill(json={"results":[offer("expirado.com",int(time.time())+3)],"sales_ready":False})
         return route.fulfill(json={"results":[{"domain":"amor.com",
             "status":"regthroughothers","available":False}],"sales_ready":False})
     p.route("**/api/domains/search?*", search_domains)
     p.fill("#domain-query","amor")
     expect(p.locator("#domain-extensions button",has_text=".com.br")).to_be_visible()
-    expect(p.locator("#results")).to_contain_text("amoronline.com")
-    expect(p.locator("#results .result-name").first).to_have_text("amoronline.com")
+    expect(p.locator("#results .suggestion-group")).to_have_count(3)
+    first=p.locator("#results .suggestion-group").first
+    expect(first.locator("h3")).to_have_text("amoronline")
+    expect(first.locator(".result-name")).to_have_text([".com",".net"])
+    expect(first.locator("[data-domain='amoronline.net'] button")).to_be_visible()
     expect(p.locator("#domain-query")).to_be_focused()
     if "--shots" in sys.argv:
         p.locator("#domain-query").scroll_into_view_if_needed()
         p.screenshot(path=f".artifacts/qa25-type-{w}.jpg")
     p.locator("#domain-extensions button",has_text=".com.br").click()
     expect(p.locator("#results .chosen-domain")).to_have_text("amor.com.br")
+    p.fill("#domain-query","ab.dev")
+    expect(p.locator("#results>h2")).to_have_text("Unsupported extension")
+    p.fill("#domain-query","expirado")
+    expect(p.locator("#results>h2")).to_have_text("Available in this search")
+    expect(p.locator("#results>h2").last).to_have_text("Expired checks",timeout=10000)
+    expect(p.locator("#results .result-price strong")).to_have_count(0)
     p.unroute("**/api/domains/search?*",search_domains)
 
     assert p.locator(".language-short").is_visible()==(w<=1100)
