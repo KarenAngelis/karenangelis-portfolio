@@ -9888,5 +9888,40 @@
     "en-US": "Request saved. The list has not updated yet.",
     "it-IT": "Richiesta salvata. La lista non è ancora aggiornata.",
     "pt-PT": "Pedido guardado. A lista ainda não foi atualizada."
+  },
+  "Entrar ou criar conta": {
+    "en-US": "Sign in or create an account",
+    "it-IT": "Accedi o crea un account",
+    "pt-PT": "Entrar ou criar conta"
+  },
+  "Entre ou crie uma conta para salvar a solicitação. A consulta avulsa não reserva o domínio.": {
+    "en-US": "Sign in or create an account to save your request. A lookup does not reserve the domain.",
+    "it-IT": "Accedi o crea un account per salvare la richiesta. La ricerca non riserva il dominio.",
+    "pt-PT": "Entre ou crie uma conta para guardar o pedido. A consulta não reserva o domínio."
+  },
+  "estimativa anual": {
+    "en-US": "estimated annual price",
+    "it-IT": "prezzo annuo indicativo",
+    "pt-PT": "estimativa anual"
+  },
+  "Solicitar registro pelo WhatsApp": {
+    "en-US": "Request registration on WhatsApp",
+    "it-IT": "Richiedi la registrazione su WhatsApp",
+    "pt-PT": "Pedir o registo pelo WhatsApp"
+  },
+  "Confirme a disponibilidade e o preço com Karen.": {
+    "en-US": "Confirm availability and price with Karen.",
+    "it-IT": "Conferma disponibilità e prezzo con Karen.",
+    "pt-PT": "Confirme a disponibilidade e o preço com Karen."
+  },
+  "Ver pagamento em Meus pedidos": {
+    "en-US": "View payment in My orders",
+    "it-IT": "Vedi il pagamento in I miei ordini",
+    "pt-PT": "Ver pagamento em Os meus pedidos"
+  },
+  "Há um pagamento em andamento para esta busca.": {
+    "en-US": "A payment in progress matches your search.",
+    "it-IT": "C’è un pagamento in corso che corrisponde alla ricerca.",
+    "pt-PT": "Há um pagamento em curso que corresponde à pesquisa."
   }
 }

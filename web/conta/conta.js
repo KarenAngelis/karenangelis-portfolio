@@ -1218,6 +1218,22 @@ function display(){
   if(empty.hidden)return;
   empty.classList.remove('start-here');
   if(empty.querySelector('.other-stages'))return;
+  if(view==='paid' && term){
+    const orderWords=orderSearch(input).split(/\s+/);
+    const pending=orders.some(row=>row.card && groupFor(row)==='waiting' && matchesOrder(row,orderWords));
+    if(pending){
+      const show=node('button','Ver pagamento em Meus pedidos');
+      show.type='button';
+      show.className='secondary';
+      show.onclick=()=>{
+        switchTo('orders',{term:input,situation:'waiting'});
+        focusResult($('#records article'),$('#filter'));
+      };
+      empty.classList.add('start-here');
+      empty.replaceChildren(node('p','Há um pagamento em andamento para esta busca.'),show);
+      return;
+    }
+  }
   if(!term && view==='domains') $('#empty').textContent='Você ainda não tem domínios ou solicitações.';
   else if(!hits && !term && view==='orders' && !$('#situation').value) $('#empty').textContent='Você ainda não tem pedidos';
   else if(!hits && !term && view==='paid') $('#empty').textContent='Você ainda não comprou uma edição completa. As versões gratuitas já estão disponíveis.';

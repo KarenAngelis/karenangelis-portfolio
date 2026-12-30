@@ -176,7 +176,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             else:
                 page.locator(".result-price button").first.click()
             if flow=="assisted":
-                expect(page.locator("#assisted button.lime")).to_have_text("Entrar para salvar")
+                expect(page.locator("#assisted h3")).to_have_text("Solicitar registro pelo WhatsApp")
+                expect(page.locator(".result-row.selected .result-price")).to_contain_text("estimativa anual")
+                expect(page.locator("#assisted button.lime")).to_have_text("Entrar ou criar conta")
                 page.click("#assisted button.lime")
                 expect(page.locator("#auth-form")).to_be_visible()
                 page.reload()
@@ -186,7 +188,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#auth-dialog")).to_be_hidden()
                 expect(page.locator("#assisted button.lime")).to_be_focused()
                 shot("resumed")
-                expect(page.locator("#assisted button.lime")).to_have_text("Entrar para salvar")
+                expect(page.locator("#assisted button.lime")).to_have_text("Entrar ou criar conta")
                 page.click("#assisted button.lime")
             form="#auth-form"
             page.click("#domain-mode")
@@ -357,11 +359,14 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     page.click(".list-retry button")
                     expect(page.locator("#orders-status")).to_contain_text("Pedido salvo")
                     expect(page.locator(".request-help button.lime")).to_be_hidden()
+                    retry=page.locator(".list-retry button")
+                    retry.focus()
                     with page.expect_response("**/api/domains/orders*") as refresh:
-                        page.click(".list-retry button")
+                        retry.press("Enter")
                     assert refresh.value.request.method=="GET"
                     expect(page.locator(".list-retry")).to_have_count(0)
                     expect(page.locator(".order-card")).to_have_count(1)
+                    expect(page.locator(".request-help a.lime")).to_be_focused()
                     assert not chats
                 page.wait_for_selector(".order-card")
                 assert page.locator(".saved-links a").last.evaluate("el=>el.pathname") == "/conta/"
@@ -377,6 +382,21 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 check_request_search(page)
                 page.locator(".saved-links").first.scroll_into_view_if_needed()
                 shot("restored")
+                if flow=="assisted":
+                    page.route("**/api/domains/orders*",lambda r:r.fulfill(
+                        status=503,json={"detail":"Lista indisponível."}),times=1)
+                    page.reload()
+                    expect(page.locator("#orders-status")).to_have_text("Lista indisponível.")
+                    page.fill("#domain-filter",domain)
+                    expect(page.locator("#no-orders-found")).to_be_hidden()
+                    retry=page.locator("#assisted button.lime")
+                    expect(retry).to_have_text("Atualizar pedidos")
+                    retry.focus()
+                    retry.press("Enter")
+                    expect(page.locator(".order-card:visible")).to_have_count(1)
+                    expect(page.locator(".request-help a.lime")).to_be_focused()
+                    page.fill("#domain-filter","inexistente")
+                    expect(page.locator("#no-orders-found")).to_be_visible()
                 assert not payments.body
                 page.goto(BASE+"/conta/")
                 expect(page.locator("#registered")).to_have_text("0")
@@ -490,7 +510,15 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(page.locator("#attention")).to_be_hidden()
                     page.fill("#filter","orcamento")
                     expect(page.locator("#attention")).to_contain_text("Não pague novamente")
-                    page.click("#history")
+                    page.fill("#filter","R$ 29,90")
+                    shortcut=page.get_by_role("button",name="Ver pagamento em Meus pedidos")
+                    expect(shortcut).to_be_visible()
+                    shot("find-pending")
+                    shortcut.click()
+                    expect(page.locator("#filter")).to_have_value("R$ 29,90")
+                    expect(page.locator("#situation")).to_have_value("waiting")
+                    expect(page.locator("#records article")).to_have_count(1)
+                    expect(page.locator("#records article")).to_contain_text(order[:8])
                     expect(page.locator("#records .order-tools")).to_contain_text("Conferir pagamento")
                     expect(page.locator("#records time")).to_be_visible()
                     with page.expect_navigation():

@@ -179,7 +179,7 @@ function contact(domain, title) {
       const notice=element('span','','list-retry');
       const retry=element('button','Atualizar pedidos','text-button');
       retry.type='button';
-      retry.onclick=loadOrders;
+      retry.onclick=()=>retryFromResult(retry);
       notice.append(element('span',savedNotice),retry);
       note.append(notice);
     }
@@ -203,18 +203,25 @@ function contact(domain, title) {
       return;
     }
     save.disabled=send.disabled=false;
-    send.textContent=state.user?'Salvar e continuar no WhatsApp':'Entrar para salvar';
+    send.textContent=state.user?'Salvar e continuar no WhatsApp':'Entrar ou criar conta';
     send.hidden=false;
     save.hidden=!state.user;
     if(state.user)note.textContent='Salvar não reserva o domínio nem gera cobrança.';
     save.textContent=state.user?'Salvar solicitação na conta':'Entrar para salvar solicitação';
   }
-  const note=element('p',state.user?'Salvar não reserva o domínio nem gera cobrança.':'Entre para salvar na sua conta. A consulta avulsa não salva o pedido nem reserva o domínio.','hint');
+  async function retryFromResult(button){
+    const hadFocus=document.activeElement===button;
+    await loadOrders();
+    if(!hadFocus || !wrap.isConnected || document.activeElement!==document.body)return;
+    const next=wrap.querySelector('.list-retry button') || (send.hidden?link:send);
+    next.focus({preventScroll:true});
+  }
+  const note=element('p',state.user?'Salvar não reserva o domínio nem gera cobrança.':'Entre ou crie uma conta para salvar a solicitação. A consulta avulsa não reserva o domínio.','hint');
   renderActions();
   note.setAttribute('role','status');
   async function saveRequest(continueToChat){
     if(!state.user){requested=domain;openAccount();return;}
-    if(lastOrders===undefined)return loadOrders();
+    if(lastOrders===undefined)return retryFromResult(send);
     const owner=state.user;
     save.disabled=send.disabled=true;
     // Open while the click is active. A blocked popup leaves the normal link available.
@@ -266,11 +273,13 @@ function updateSelection() {
   if (!item) { positionSummary(); return; }
   $('#chosen-domain').replaceChildren(domainName('span',item.domain));
   $('#chosen-price').textContent = money(item.annual_cents);
+  $('#price-period').textContent=sales?'/ primeiro ano':'estimativa anual';
   $('#renewal-price').textContent = 'Renovação pelo preço atual de ' + money(item.renewal_cents) + '/ano.';
   $('#continue-button').hidden = $('#payment-info').hidden = !sales;
   $('#continue-button').textContent = state.user ? 'Preencher dados do titular' : 'Entrar para continuar';
   if (!sales) {
-    $('#assisted').append(element('p','Confirme a disponibilidade e as condições com Karen antes de registrar.'),
+    $('#assisted').append(element('h3','Solicitar registro pelo WhatsApp'),
+      element('p','Confirme a disponibilidade e o preço com Karen.'),
       contact(item.domain,'Consultar pelo WhatsApp'));
   }
 }
@@ -312,7 +321,7 @@ function resultRow(item) {
   row.append(identity);
   if (item.available) {
     const price = element('div','','result-price');
-    if (!expired) price.append(element('strong',money(item.annual_cents)),element('small','por 1 ano'),element('small','Renovação de ' + money(item.renewal_cents) + '/ano'));
+    if (!expired) price.append(element('strong',money(item.annual_cents)),element('small',state.config.sales_ready?'por 1 ano':'estimativa anual'),element('small','Renovação de ' + money(item.renewal_cents) + '/ano'));
     const button = element('button',expired?'Verificar de novo':selected?'Selecionado':'Escolher','button lime');
     button.type = 'button';
     button.setAttribute('aria-label',button.textContent+' '+item.domain);
@@ -702,7 +711,7 @@ function filterOrders(){
     card.hidden=!matchesFilter(card,term);
     if(!card.hidden) hits++;
   }
-  $('#no-orders-found').hidden=!term || hits>0;
+  $('#no-orders-found').hidden=!ordersListCurrent || !term || hits>0;
 }
 function clearDomainFilter(){
   const input=$('#domain-filter');
@@ -715,10 +724,13 @@ $('#clear-filter').onclick=clearDomainFilter;
 $('#domain-filter').oninput=filterOrders;
 let ordersVersion=0;
 let lastOrders;
+let ordersListCurrent=false;
 async function loadOrders() {
   const account=state.user;
   if (!account) return;
   const version=++ordersVersion;
+  ordersListCurrent=false;
+  filterOrders();
   if(ordersUnavailable){ordersUnavailable=false;syncRequests();}
   try {
     const data={orders:[]};
@@ -743,7 +755,9 @@ async function loadOrders() {
       ordersUnavailable=true;
       $('#orders-status').textContent=savedNotice;
     }
+    ordersListCurrent=!missing.length;
     if (snapshot===lastOrders){
+      filterOrders();
       if(missing.length)syncRequests();
       return;
     }
@@ -827,6 +841,8 @@ async function loadOrders() {
       ordersUnavailable=true;
       syncRequests();
     }
+    ordersListCurrent=false;
+    filterOrders();
     $('#orders-status').textContent = error.message;
   }
 }
@@ -853,6 +869,7 @@ function signOut() {
   $('#domain-filter').value='';
   $('#no-orders-found').hidden=true;
   lastOrders=undefined;
+  ordersListCurrent=false;
   ordersUnavailable=false;
   savedDomains.clear();
   state.user=null;
