@@ -9963,5 +9963,95 @@
     "en-US": "Track registration",
     "it-IT": "Segui la registrazione",
     "pt-PT": "Acompanhar registo"
+  },
+  "Encontre seu domínio": {
+    "en-US": "Find your domain",
+    "it-IT": "Trova il tuo dominio",
+    "pt-PT": "Encontre o seu domínio"
+  },
+  "Nome ou endereço do site": {
+    "en-US": "Name or website address",
+    "it-IT": "Nome o indirizzo del sito",
+    "pt-PT": "Nome ou endereço do site"
+  },
+  "Extensões para consultar": {
+    "en-US": "Domain extensions to check",
+    "it-IT": "Estensioni da verificare",
+    "pt-PT": "Extensões para pesquisar"
+  },
+  "Registro pelo WhatsApp.": {
+    "en-US": "Registration via WhatsApp.",
+    "it-IT": "Registrazione via WhatsApp.",
+    "pt-PT": "Registo pelo WhatsApp."
+  },
+  "Busca indisponível agora. Consulte pelo WhatsApp.": {
+    "en-US": "Search is unavailable. Ask on WhatsApp.",
+    "it-IT": "Ricerca non disponibile. Chiedi su WhatsApp.",
+    "pt-PT": "Pesquisa indisponível. Consulte pelo WhatsApp."
+  },
+  "Seu domínio": {
+    "en-US": "Your domain",
+    "it-IT": "Il tuo dominio",
+    "pt-PT": "O seu domínio"
+  },
+  "Dúvidas sobre domínios": {
+    "en-US": "Domain questions",
+    "it-IT": "Domande sui domini",
+    "pt-PT": "Dúvidas sobre domínios"
+  },
+  "Disponíveis nesta consulta": {
+    "en-US": "Available in this search",
+    "it-IT": "Disponibili in questa ricerca",
+    "pt-PT": "Disponíveis nesta pesquisa"
+  },
+  "Nomes parecidos disponíveis": {
+    "en-US": "Similar names available",
+    "it-IT": "Nomi simili disponibili",
+    "pt-PT": "Nomes semelhantes disponíveis"
+  },
+  "Conferindo nomes parecidos…": {
+    "en-US": "Checking similar names…",
+    "it-IT": "Verifica dei nomi simili…",
+    "pt-PT": "A verificar nomes semelhantes…"
+  },
+  "Ver nomes parecidos": {
+    "en-US": "See similar names",
+    "it-IT": "Vedi nomi simili",
+    "pt-PT": "Ver nomes semelhantes"
+  },
+  "Outras extensões": {
+    "en-US": "Other extensions",
+    "it-IT": "Altre estensioni",
+    "pt-PT": "Outras extensões"
+  },
+  "Nome pesquisado": {
+    "en-US": "Searched name",
+    "it-IT": "Nome cercato",
+    "pt-PT": "Nome pesquisado"
+  },
+  "Experimente outro nome.": {
+    "en-US": "Try another name.",
+    "it-IT": "Prova un altro nome.",
+    "pt-PT": "Experimente outro nome."
+  },
+  "Disponibilidade e preço pelo WhatsApp.": {
+    "en-US": "Check availability and price on WhatsApp.",
+    "it-IT": "Verifica disponibilità e prezzo su WhatsApp.",
+    "pt-PT": "Disponibilidade e preço pelo WhatsApp."
+  },
+  "Consultando disponibilidade…": {
+    "en-US": "Checking availability…",
+    "it-IT": "Verifica della disponibilità…",
+    "pt-PT": "A verificar a disponibilidade…"
+  },
+  "Buscar": {
+    "en-US": "Search",
+    "it-IT": "Cerca",
+    "pt-PT": "Pesquisar"
+  },
+  "Dúvidas": {
+    "en-US": "Help",
+    "it-IT": "Aiuto",
+    "pt-PT": "Dúvidas"
   }
 }

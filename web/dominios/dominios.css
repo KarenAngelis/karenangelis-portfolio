@@ -125,3 +125,42 @@
 
 #assisted h3{margin:0 0 6px;font-size:1.05rem;line-height:1.4}
 #assisted h3+p{margin-top:0}
+
+/* Keep the search and first match together on narrow screens. */
+.domain-page .domain-hero{max-width:none;padding:clamp(30px,5vw,72px) 0 20px}
+.domain-page .domain-hero h1{font-size:clamp(2rem,4.7vw,3.7rem);line-height:1.08;letter-spacing:-.04em;margin:0 0 24px}
+.domain-page .domain-search{max-width:none;margin:0}
+.domain-page .search-row{flex-direction:row;gap:8px;margin-top:6px}
+.domain-page .search-row .domain-field{flex:1;min-width:0}
+.domain-page .search-row .button{align-self:start;min-height:50px;margin:0;padding-inline:18px}
+.domain-page #domain-query{font-size:1.05rem!important;min-height:50px}
+#domain-error:empty,#store-status:empty{display:none}
+#domain-extensions:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#domain-extensions button{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 14px;
+  background:var(--panel);color:var(--text);font:600 .875rem/1.2 var(--font)}
+#domain-extensions button:hover{border-color:var(--lime);color:var(--lime)}
+.domain-page .store-status{color:var(--muted);font-size:.88rem;margin:12px 0 0}
+.domain-page #results>h2{font-size:1.15rem;margin:18px 0 8px}
+.domain-page .result-row{margin:0;padding:13px 16px;border-radius:0}
+.domain-page .result-row+.result-row{border-top:0}
+.domain-page .result-row:first-of-type,.domain-page h2+.result-row{border-radius:12px 12px 0 0}
+.domain-page .result-row:not(:has(+.result-row)){border-radius:0 0 12px 12px}
+.domain-page h2+.result-row:not(:has(+.result-row)){border-radius:12px}
+.domain-page .result-row.selected{border:1px solid var(--lime)}
+.domain-page .result-row .result-name{font-size:1rem}
+.domain-page .result-row .result-status{margin:3px 0 0;color:var(--muted)}
+.domain-page .result-row .result-status.ok{color:var(--lime)}
+.domain-page .result-row small{margin:2px 0}
+.domain-page .result-row .result-price strong{font-size:1.1rem}
+@media(max-width:580px){
+ .domain-page main{padding-inline:16px}
+ .domain-page .domain-hero{padding:24px 0 12px}
+ .domain-page .domain-hero h1{font-size:clamp(1.65rem,8.6vw,2rem);margin-bottom:18px}
+ .domain-page .search-row .button{width:auto;flex:none;padding-inline:12px}
+ .domain-page .result-price{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 8px;
+    margin-top:8px;text-align:left}
+ .domain-page .result-price strong,.domain-page .result-price small{grid-column:1}
+ .domain-page .result-price .button{grid-area:1/2/4/3;align-self:center}
+ .domain-page .result-price .button{width:auto;max-width:100%;margin-top:6px}
+ .domain-page .result-row small:last-of-type{display:block}
+}

@@ -118,6 +118,8 @@ function openAccount(fromHistory=false) {
 const query = $('#domain-query');
 let storeLoading=false;
 let queuedSearch=null;
+let typingTimer;
+let typedBeforeConfig=false;
 const results = $('#results');
 const summary = $('#summary');
 const workspace = $('#escolha');
@@ -358,31 +360,33 @@ function renderResults() {
   if (!state.items.length) return;
   // Moving the summary back inside mobile results temporarily detaches its focused link.
   const focused = summary.contains(document.activeElement) ? document.activeElement : null;
-  results.replaceChildren(element('h2','Resultado da consulta'));
-  for (const item of state.items) results.append(resultRow(item));
-  if (!state.items.some(i=>i.available)) {
-    const taken=state.items.every(i=>['regthroughus','regthroughothers','unavailable'].includes(i.status));
-    results.append(element('p',taken?'Esse nome já está em uso nas extensões consultadas.':'Não foi possível confirmar um nome livre. Tente novamente ou peça ajuda.','hint'));
-    if (!taken) results.append(action('Tentar novamente',()=>search(state.term)));
+  const available=state.items.filter(item=>item.available);
+  const other=state.items.filter(item=>!item.available);
+  results.replaceChildren();
+  if(available.length){
+    results.append(element('h2','Disponíveis nesta consulta'),...available.map(resultRow));
   }
-  if (state.suggestions.length) {
-    results.append(element('h2','Sugestões de nomes'));
-    state.suggestions.forEach(item=>results.append(resultRow(item)));
-  }
-  if (state.note) results.append(element('p',state.note,'hint'));
-  if (!state.suggestions.length && !state.complete) {
-    const more=action(state.loading?'Conferindo sugestões…':'Buscar nomes parecidos',alternatives);
+  if(state.suggestions.length){
+    results.append(element('h2','Nomes parecidos disponíveis'),...state.suggestions.map(resultRow));
+  }else if(!state.complete){
+    const more=action(state.loading?'Conferindo nomes parecidos…':'Ver nomes parecidos',()=>alternatives());
     more.disabled=state.loading;
     results.append(more);
   }
-  const offers=[...state.items,...state.suggestions].filter(i=>i.available);
-  if (offers.some(i=>i.quote_expires*1000>Date.now())) results.append(element('p','A consulta vale por 10 minutos e não reserva o domínio.','hint'));
-  else if (offers.length) results.append(element('p','A consulta venceu. Verifique novamente para atualizar a disponibilidade e o preço.','hint'));
-  else results.append(contact(state.term,'Pedir ajuda pelo WhatsApp'));
+  if(other.length){
+    results.append(element('h2',available.length?'Outras extensões':'Nome pesquisado'),...other.map(resultRow));
+    if(!available.length && other.some(item=>!['regthroughus','regthroughothers','unavailable'].includes(item.status))){
+      results.append(action('Tentar novamente',()=>search(state.term)));
+    }
+  }
+  if(state.note)results.append(element('p',state.note,'hint'));
+  if(!available.length && !state.suggestions.length && !state.loading){
+    results.append(contact(state.term,'Pedir ajuda pelo WhatsApp'));
+  }
   positionSummary();
   if (focused?.isConnected && document.activeElement!==focused) focused.focus({preventScroll:true});
 }
-async function alternatives() {
+async function alternatives({automatic=false}={}) {
   if (state.loading) return;
   const id=searchId;
   state.loading=true;
@@ -396,14 +400,14 @@ async function alternatives() {
     if (data.incomplete) state.note=state.suggestions.length
       ? 'Resultado parcial. Não foi possível conferir todas as sugestões.'
       : 'Não foi possível consultar todas as sugestões.';
-    else if (!state.suggestions.length) state.note='Nenhuma outra opção foi confirmada. Experimente outro nome.';
+    else if (!state.suggestions.length) state.note='Experimente outro nome.';
   } catch (error) {
     if (id===searchId) state.note=error.message;
   } finally {
     if (id===searchId) {
       state.loading=false;
       renderResults();
-      if (!state.selected && document.activeElement===document.body) {
+      if (!automatic && !state.selected && document.activeElement===document.body) {
         results.querySelector('h2:nth-of-type(2)')?.scrollIntoView({block:'nearest'});
       }
     }
@@ -423,6 +427,7 @@ async function lookup(term,more=false) {
   } finally { clearTimeout(timer); }
 }
 function resetSearch() {
+  clearTimeout(typingTimer);
   registerFor=null;
   query.removeAttribute('aria-invalid');
   $('#domain-error').textContent='';
@@ -433,7 +438,7 @@ function resetSearch() {
   clearSelection();
   results.replaceChildren();
   $('#search-button').disabled=!storeLoading && !state.config?.search_ready;
-  $('#search-button').textContent='Buscar domínio';
+  $('#search-button').textContent='Buscar';
 }
 function rememberSearch(term){
   const url=new URL(location.href);
@@ -448,10 +453,11 @@ function rememberSearch(term){
   if(url.searchParams.has('buscar') && url.searchParams.get('buscar')!==term)url.searchParams.delete('buscar');
   try { history.replaceState({...history.state,domainSearch:term,selection:null},'',url); } catch {}
 }
-async function search(raw) {
+async function search(raw,{live=false}={}) {
   if (!state.config?.search_ready || state.checkout) return;
   resetSearch();
   const term=normalizeQuery(raw);
+  renderExtensions(term);
   const [label,...parts]=term.split('.');
   const suffix=parts.join('.');
   if (!validLabel.test(label) || label.startsWith('xn--') || parts.some(part=>!validLabel.test(part))) {
@@ -473,52 +479,100 @@ async function search(raw) {
       results.append(element('h2','Você informou um subdomínio'),
         element('p','Confira se o domínio que você quer consultar é '+parent+'.','hint'),
         action('Buscar '+parent,()=>{query.value=parent;search(parent)}));
-      results.scrollIntoView({block:'nearest'});
+      if(!live)results.scrollIntoView({block:'nearest'});
       return;
     }
     if(suffix==='com.br'){
-      query.value=term;
+      if(!live)query.value=term;
       results.append(element('h2','Solicitar registro de domínio brasileiro'),
         domainName('p',term,'chosen-domain'),
-        element('p','A disponibilidade e o preço são confirmados pelo WhatsApp. A consulta manual não reserva o domínio.','hint'),
+        element('p','Disponibilidade e preço pelo WhatsApp.','hint'),
         contact(term,'Consultar pelo WhatsApp'),
         action('Buscar outras extensões',()=>{query.value=label;search(label)}));
-      results.scrollIntoView({block:'nearest'});
+      if(!live)results.scrollIntoView({block:'nearest'});
       return;
     }
     results.append(element('h2','Extensão fora da busca'),
       element('p','Não consultamos .'+suffix+' automaticamente. A disponibilidade de '+term+' não foi verificada.','hint'),
       action('Buscar '+label+' em outras extensões',()=>{query.value=label;search(label)}));
     if(parts.length===1) results.append(contact(term,'Consultar pelo WhatsApp'));
-    results.scrollIntoView({block:'nearest'});
+    if(!live)results.scrollIntoView({block:'nearest'});
     return;
   }
-  query.value=state.term=term;
+  if(!live)query.value=term;
+  state.term=term;
   const id=searchId;
   $('#search-button').disabled=true;
   $('#search-button').textContent='Consultando…';
-  results.append(element('p','Verificando '+term+'…','hint'));
+  results.append(element('p','Consultando disponibilidade…','hint'));
   try {
     const data=await lookup(term);
     if(id!==searchId) return;
     if (!data.results?.length) throw new Error('Não recebemos a disponibilidade deste nome.');
     state.items=data.results;
     state.config.sales_ready=data.sales_ready===true;
-    renderResults();
+    const taken=state.items.every(item=>['regthroughus','regthroughothers','unavailable'].includes(item.status));
+    if(taken && canCheckSimilarNames())void alternatives({automatic:true});
+    else renderResults();
   } catch (error) {
     if(id!==searchId) return;
     results.replaceChildren(element('p',error.message,'feedback error'),action('Tentar novamente',()=>search(term)),contact(term,'Pedir ajuda'));
   } finally {
     if(id===searchId) {
       $('#search-button').disabled=false;
-      $('#search-button').textContent='Buscar domínio';
-      if(results.getBoundingClientRect().top>innerHeight*.65) results.scrollIntoView({block:'start'});
+      $('#search-button').textContent='Buscar';
+      if(!live && results.getBoundingClientRect().top>innerHeight*.65) results.scrollIntoView({block:'start'});
     }
   }
 }
-query.addEventListener('input',()=>{
+const recentSuggestions=[];
+function canCheckSimilarNames(){
+  const now=Date.now();
+  while(recentSuggestions.length && recentSuggestions[0]<now-60000)recentSuggestions.shift();
+  // Leave room in the registrar's separate limit for explicitly requested alternatives.
+  if(recentSuggestions.length>=3)return false;
+  recentSuggestions.push(now);
+  return true;
+}
+function renderExtensions(term){
+  const group=$('#domain-extensions');
+  if(!state.config?.search_ready || !validLabel.test(term) || term.startsWith('xn--')){
+    group.replaceChildren();
+    delete group.dataset.term;
+    group.hidden=true;
+    return;
+  }
+  if(group.dataset.term===term)return;
+  group.dataset.term=term;
+  group.replaceChildren();
+  for(const suffix of new Set([...state.config.tlds,'com.br'])){
+    const name=term+'.'+suffix;
+    const button=action('.'+suffix,()=>{
+      query.value=name;
+      query.focus({preventScroll:true});
+      search(name,{live:true});
+    });
+    button.setAttribute('aria-label', 'Buscar '+name);
+    group.append(button);
+  }
+  group.hidden=false;
+}
+function scheduleTypedSearch(){
+  clearTimeout(typingTimer);
+  const term=normalizeQuery(query.value);
+  renderExtensions(term);
+  const [label,...parts]=term.split('.');
+  const suffix=parts.join('.');
+  if(!state.config?.search_ready || label.length<3 || !validLabel.test(label) || label.startsWith('xn--'))return;
+  if(suffix && ![...state.config.tlds,'com.br'].includes(suffix))return;
+  if(parts.length && !suffix)return;
+  typingTimer=setTimeout(()=>search(term,{live:true}),1000);
+}
+query.addEventListener('input',event=>{
+  if(!state.config)typedBeforeConfig=true;
   queuedSearch=null;
   resetSearch();
+  if(!event.isComposing)scheduleTypedSearch();
   try { history.replaceState({...history.state,domainSearch:'',selection:null},''); } catch {}
 });
 $('#search-form').addEventListener('submit',event=>{
@@ -935,14 +989,10 @@ async function loadStore(verifyToken) {
     state.config = await timedGet('/config');
     storeLoading=false;
     $('#search-button').disabled = !state.config.search_ready;
-    $('#search-button').textContent='Buscar domínio';
+    $('#search-button').textContent='Buscar';
     $('#store-help').hidden = state.config.search_ready;
-    if (state.config.search_ready) {
-      const extensions=state.config.tlds.map(t=>'.'+t);
-      $('#extension-hint').textContent = 'Consulta automática: '+extensions.join(', ')+'. Atendimento manual para .com.br.';
-      query.placeholder = 'Ex.: floresdamaria'+extensions[0];
-    }
-    $('#store-status').textContent = !state.config.search_ready ? 'Estamos preparando a compra de domínios. Por enquanto, fale com Karen para escolher seu endereço; nenhuma cobrança está disponível aqui.' : !state.config.sales_ready ? 'Consulta gratuita. Para solicitar o registro, escolha um domínio e fale com Karen no WhatsApp. O pagamento online está desativado.' : state.config.test_mode ? 'Ambiente de testes: não use dados reais nem faça compras para uso definitivo.' : 'Escolha seu endereço. O preço anual e a renovação aparecem antes do pagamento.';
+    $('#store-status').textContent = !state.config.search_ready ? 'Busca indisponível agora. Consulte pelo WhatsApp.' :
+      state.config.sales_ready ? (state.config.test_mode?'Ambiente de testes':'') : 'Registro pelo WhatsApp.';
     if (!state.config.email_ready) {
       $('#auth-form').hidden = true; $('#auth-status').textContent = 'O acesso por e-mail está em preparação. Fale com Karen se precisar de ajuda.';
     }
@@ -950,6 +1000,8 @@ async function loadStore(verifyToken) {
     const submitted=queuedSearch;
     if(state.config.search_ready)queuedSearch=null;
     if(submitted!==null && submitted===query.value)search(submitted);
+    else if(typedBeforeConfig)scheduleTypedSearch();
+    typedBeforeConfig=false;
     await syncAccount();
     $('#account-button').disabled=false;
     if (verifyToken) {
@@ -1015,7 +1067,7 @@ async function loadStore(verifyToken) {
   } catch {
     storeLoading=false;
     $('#search-button').disabled=true;
-    $('#search-button').textContent='Buscar domínio';
+    $('#search-button').textContent='Buscar';
     $('#retry-store').onclick=()=>loadStore(verifyToken);
     $('#retry-store').hidden=false;
     $('#store-status').textContent='Não foi possível carregar a loja. Confira a conexão e tente novamente ou peça ajuda pelo WhatsApp.';

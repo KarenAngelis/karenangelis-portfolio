@@ -226,7 +226,29 @@ def check(browser, w):
         serve(held.pop())
     expect(p.locator("#results")).to_contain_text("meunegocio.com.br")
     expect(p.locator("#store-status")).to_contain_text("WhatsApp")
-    expect(p.locator("#extension-hint")).to_contain_text("Automatic search")
+    # Typing exposes extensions immediately. Availability arrives after the pause.
+    def search_domains(route):
+        params=parse_qs(urlsplit(route.request.url).query)
+        if params.get("alternatives")==["true"]:
+            return route.fulfill(json={"results":[],"suggestions":[{
+                "domain":"amoronline.com","status":"available","available":True,
+                "annual_cents":7500,"renewal_cents":8500,"quote_expires":4102444800,
+            }],"sales_ready":False})
+        return route.fulfill(json={"results":[{"domain":"amor.com",
+            "status":"regthroughothers","available":False}],"sales_ready":False})
+    p.route("**/api/domains/search?*", search_domains)
+    p.fill("#domain-query","amor")
+    expect(p.locator("#domain-extensions button",has_text=".com.br")).to_be_visible()
+    expect(p.locator("#results")).to_contain_text("amoronline.com")
+    expect(p.locator("#results .result-name").first).to_have_text("amoronline.com")
+    expect(p.locator("#domain-query")).to_be_focused()
+    if "--shots" in sys.argv:
+        p.locator("#domain-query").scroll_into_view_if_needed()
+        p.screenshot(path=f".artifacts/qa25-type-{w}.jpg")
+    p.locator("#domain-extensions button",has_text=".com.br").click()
+    expect(p.locator("#results .chosen-domain")).to_have_text("amor.com.br")
+    p.unroute("**/api/domains/search?*",search_domains)
+
     assert p.locator(".language-short").is_visible()==(w<=1100)
     assert p.locator(".language-picker button").first.is_visible()==(w>1100)
     if "--shots" in sys.argv:
