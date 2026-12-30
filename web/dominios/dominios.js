@@ -1,3 +1,4 @@
+import {orderSearch} from '/assets/search.js?v=desk15';
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
@@ -625,7 +626,7 @@ $('#registrant-form').addEventListener('submit', async (event) => {
   }
 });
 function filterOrders(){
-  const term=$('#domain-filter').value.trim().toLowerCase();
+  const term=orderSearch($('#domain-filter').value);
   let hits=0;
   for(const card of document.querySelectorAll('.order-card')){
     card.hidden=!card.dataset.search.includes(term);
@@ -685,7 +686,8 @@ async function loadOrders() {
       card.append(element('p','Pedido '+shortOrder(order.id)+' · '+date(order.created)),copyId);
       if(order.attempt) card.append(element('p',(waiting?'Última tentativa · ':'Situação financeira · ')+label(order.attempt)));
       if(order.status==='awaiting_payment' && !order.checkout_url) card.append(element('p','Link indisponível. Aguarde a conferência antes de tentar de novo.'));
-      if(order.assisted) card.append(element('p','Atendimento manual'+(order.amount?' · Total pago '+money(order.amount):'')));
+      if(order.status==='requested') card.append(element('p','Salvar não reserva o domínio nem gera cobrança.'));
+      else if(order.assisted) card.append(element('p','Atendimento manual'+(order.amount?' · Total pago '+money(order.amount):'')));
       else card.append(element('p', `Registro de 1 ano: ${money(order.amount)} · Renovação de referência: ${money(order.renewal)}/ano`));
       if (order.note) card.append(element('p', order.note));
       if (order.expires) card.append(element('p', 'Validade informada · ' + new Date(order.expires * 1000).toLocaleDateString('pt-BR', {timeZone:'UTC'})));
@@ -712,7 +714,9 @@ async function loadOrders() {
         copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(order.nameservers.join('\n')); copy.textContent = 'Copiado'; } catch { copy.textContent = 'Selecione o texto acima para copiar'; } });
         details.append(copy); card.append(details);
       }
-      const support = element('a', order.status === 'active' ? 'Pedir ajuda ou renovar' : 'Falar sobre este pedido', 'support-link');
+      const action=order.status==='requested' ? 'Continuar no WhatsApp' :
+        order.status==='active' ? 'Pedir ajuda ou renovar' : 'Falar sobre este pedido';
+      const support = element('a', action, 'support-link');
       support.href = 'https://wa.me/5547997336808?text=' + encodeURIComponent(`Olá, Karen! Preciso de ajuda com ${order.domain}. Pedido ${order.id}.`);
       support.target = '_blank'; support.rel = 'noopener noreferrer'; card.append(support); cards.append(card);
     }
@@ -869,7 +873,7 @@ async function loadStore(verifyToken) {
     }
     if (!verifyToken && !state.resetToken && (wanted || location.hash==='#my-domains')) {
       if (state.user) { if(!focusedOrder) $('#my-domains').scrollIntoView({behavior:'instant'}); }
-      else { openAccount(); feedback('#auth-status', 'Entre na sua conta para acompanhar a confirmação do pagamento e do registro.'); }
+      else { openAccount(); feedback('#auth-status', 'Entre para acompanhar suas solicitações e seus domínios.'); }
     }
     if ($("#auth-dialog").open) googleSetup();
   } catch {

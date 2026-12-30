@@ -112,3 +112,7 @@
 #domain-error:empty{display:none}
 #domain-error:not(:empty){margin:8px 0 0;font-size:.94rem;line-height:1.4}
 @media(max-width:580px){.domain-page .search-row{align-items:stretch}}
+
+#my-domains #domain-filter{display:block;margin-block:12px;scroll-margin-top:110px}
+#no-orders-found{line-height:1.5}
+#no-orders-found button{display:block;margin-top:10px}

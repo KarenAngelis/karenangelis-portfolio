@@ -9783,5 +9783,25 @@
     "en-US": "Use letters and numbers, with hyphens only in the middle. Each part can have up to 63 characters.",
     "it-IT": "Usa lettere e numeri, con trattini solo all’interno del nome. Massimo 63 caratteri per parte.",
     "pt-PT": "Use letras, números e hífen no meio do nome. Limite de 63 carateres por parte."
+  },
+  "Ver todos os pedidos": {
+    "en-US": "View all orders",
+    "it-IT": "Vedi tutti gli ordini",
+    "pt-PT": "Ver todos os pedidos"
+  },
+  "Acessar skill": {
+    "en-US": "Open skill",
+    "it-IT": "Apri skill",
+    "pt-PT": "Aceder à skill"
+  },
+  "Pagamentos em andamento": {
+    "en-US": "Payments in progress",
+    "it-IT": "Pagamenti in corso",
+    "pt-PT": "Pagamentos em curso"
+  },
+  "Entre para acompanhar suas solicitações e seus domínios.": {
+    "en-US": "Sign in to track your requests and domains.",
+    "it-IT": "Accedi per seguire le tue richieste e i tuoi domini.",
+    "pt-PT": "Inicie sessão para acompanhar os seus pedidos e domínios."
   }
 }

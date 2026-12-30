@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk14">
+  <link rel="stylesheet" href="conta.css?v=desk15">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
@@ -68,6 +68,7 @@
           <div id="domain-list"></div>
         </div>
         <div id="empty" hidden></div>
+        <button type="button" id="all-from-detail" hidden>Ver todos os pedidos</button>
         <div id="records" hidden></div>
       </section>
       <div class="cards">
@@ -125,6 +126,7 @@
           <div><small>Vídeos · Gratuita</small><h2>Anúncio em vídeo</h2><p>Planeje um anúncio vertical com cenas, locução em português, trilha e legendas.</p></div>
         </article>
       </div>
+      <details id="pending-payments" hidden><summary><span>Pagamentos em andamento</span> <strong></strong></summary></details>
       <details id="skill-help"><summary>Como usar as skills?</summary>
         <p><b>Claude</b> · Na área de Skills, escolha a opção de enviar uma skill e selecione o ZIP sem descompactar. A disponibilidade depende das configurações da sua conta.</p>
         <p><b>Codex</b> · Extraia a pasta do ZIP dentro de <code>.agents/skills/</code> no projeto. O arquivo SKILL.md deve ficar dentro da pasta da skill.</p>
@@ -174,7 +176,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk14').catch(error=>{
+    import('./conta.js?v=desk15').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

@@ -29,7 +29,7 @@ export function matchesOrder(row,words){
   }
   const payments=row.payments||[];
   const states=[row.status,row.attempt,...payments.map(p=>p.status)].filter(Boolean).map(label);
-  const text=[row.title,row.id,row.payment_id,'pedido order ordine',searchGroups[groupFor(row)],
+  const text=[row.title,row.keywords,row.id,row.payment_id,'pedido order ordine',searchGroups[groupFor(row)],
     row.domain?'domínio domain dominio':'skill completa',
     validity(row),...states,...payments.map(p=>p.payment_id)];
   if(row.domain)text.push(nextStep(row));
@@ -44,7 +44,15 @@ export function matchesOrder(row,words){
   }
   if(row.payment_id || payments.length)text.push('pagamento payment');
   const content=normalize(text.flatMap(value=>value?[String(value),t(String(value))]:[]).join(' '));
-  return matchesWords(content,remaining);
+  // Search words from their start: "licitação" must not match "solicitação".
+  // Keep literal fragments for domains, references, dates and currency.
+  const tokens=' '+content.replace(/[^\p{L}\p{N}]+/gu,' ');
+  return remaining.every(word=>{
+    if(!/^\p{L}+$/u.test(word) || row.domain?.includes(word) || row.id?.includes(word)){
+      return content.includes(word);
+    }
+    return matchesWords(tokens,[' '+word]);
+  });
 }
 
 const priority=['review_required','registration_pending','paid','registering','awaiting_payment','requested'];

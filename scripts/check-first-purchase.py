@@ -46,6 +46,23 @@ class Checkout(Payments):
         return payment_id == "12345"
 
 
+def check_request_search(page):
+    request=page.locator(".order-card")
+    expect(request.locator("a.support-link")).to_have_text("Continuar no WhatsApp")
+    expect(request).to_contain_text("não reserva o domínio")
+    request.locator("button",has_text="Copiar número").click()
+    reference=page.evaluate("window.copied")
+    expect(request).to_contain_text("Pedido "+reference[:8])
+    for term in (reference,reference[:8],"Pedido "+reference[:8],"#"+reference[:8],"Pedido #"+reference.upper()):
+        page.fill("#domain-filter",term)
+        expect(request).to_be_visible()
+    page.fill("#domain-filter","inexistente")
+    expect(page.locator("#no-orders-found")).to_be_visible()
+    search=page.locator("#domain-filter").bounding_box()
+    assert page.locator("#no-orders-found").bounding_box()["y"] >= search["y"]+search["height"]+10
+    page.click("#clear-filter")
+
+
 def visit(browser, width, flow, tmp, mail, scenario="approved"):
     domain="primeiravisita.com.br" if flow=="br" else "primeiravisita.com"
     settings=main.Settings(db=str(tmp/"db"), origin=BASE, enabled=flow=="automatic",live=True,
@@ -263,6 +280,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator(".request-help a.button").first).to_have_attribute("href",chat)
                 expect(page.locator(".request-help button:visible")).to_have_count(0)
                 expect(page.locator(".order-card")).to_have_count(1)
+                check_request_search(page)
                 page.locator(".saved-links").first.scroll_into_view_if_needed()
                 shot("restored")
                 assert not payments.body
@@ -473,6 +491,12 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 page.click("#status .receipt")
                 expect(page.locator("#status")).to_be_hidden()
                 expect(page.locator("#records")).to_contain_text(order[:8])
+                expect(page.locator("#tools")).to_be_hidden()
+                expect(page.locator("#filter")).to_have_value("")
+                expect(page.locator("#records article")).to_be_focused()
+                expect(page.locator("#all-from-detail")).to_be_in_viewport()
+                page.click("#all-from-detail")
+                expect(page.locator("#tools")).to_be_visible()
                 for code, approved, action in [
                     ("en-US","Payment approved","Download ZIP"),
                     ("it-IT","Pagamento approvato","Scarica ZIP"),
@@ -514,6 +538,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator(".request-help a.button").first).to_have_attribute("href",chat)
                 expect(page.locator(".request-help button:visible")).to_have_count(0)
                 expect(page.locator(".order-card")).to_have_count(1)
+                check_request_search(page)
                 page.locator(".saved-links").first.scroll_into_view_if_needed()
                 shot("restored")
                 page.goto(BASE+"/conta/")
@@ -582,7 +607,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(probe.locator("#profile-links")).to_be_hidden()
                 probe.close()
                 page.bring_to_front()
-                page.locator("#recent button",has_text="Baixar skill").click()
+                page.locator("#recent button",has_text="Acessar skill").click()
                 expect(page.locator(".offer:visible .actions")).to_be_visible()
                 page.click("#session .panel-link")
                 expect(page.locator("#overview")).to_be_visible()
@@ -591,7 +616,10 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#records > h2")).to_have_text(["Sua ação é necessária","Concluídos"])
                 expect(page.locator("#records .usage-guide")).to_have_count(1)
                 shot("orders")
-                for term in ("WhatsApp","registro"):
+                # WhatsApp describes both the quotation skill and manual registration.
+                page.fill("#filter","WhatsApp")
+                expect(page.locator("#records article")).to_have_count(2)
+                for term in ("domínio WhatsApp","registro"):
                     page.fill("#filter",term)
                     expect(page.locator("#records article")).to_have_count(1)
                     expect(page.locator("#records")).to_contain_text("novosite.com.br")

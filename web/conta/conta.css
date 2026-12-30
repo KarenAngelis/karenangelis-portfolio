@@ -375,3 +375,9 @@ main:has(#session:not([hidden])){margin-top:16px}
  #access #social p{margin:3px 0 8px}
  .account-page #access label{margin:8px 0}
 }
+
+#all-from-detail{margin-top:16px;color:var(--lime);font-weight:650}
+#pending-payments{scroll-margin-block:90px 16px;margin-block:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#pending-payments summary{border:0;padding:14px 16px;cursor:pointer;font-weight:650;line-height:1.5}
+#pending-payments summary strong{margin-inline-start:6px;color:var(--lime)}
+#pending-payments #attention{padding:0 10px 4px}

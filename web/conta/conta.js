@@ -1,8 +1,8 @@
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk10';
-import {normalize as clean,matchesWords} from '../assets/search.js?v=access4';
+import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk15';
+import {normalize as clean,matchesWords,orderSearch} from '../assets/search.js?v=desk15';
 import {label,date,brl,validity,node,domainName} from './states.js?v=access4';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
@@ -95,7 +95,7 @@ async function refreshPurchases(){
     if(!uncertain){status.replaceChildren();approvalCard=null;showCheckedApproval=false;}
     if(newlyOwned && !uncertain){
       showApproval(newlyOwned,view==='orders');
-      if(!deskTouched && view==='all' && !$('#filter').value && (!selected||selected===newlyOwned))switchTo('paid','',false);
+      if(!deskTouched && view==='all' && !$('#filter').value && (!selected||selected===newlyOwned))switchTo('paid',{move:false});
       else display();
     }else display();
   }catch{
@@ -338,7 +338,7 @@ async function signedIn(user) {
     const saved=restoreDesk();
     const opening=selected ? (catalog[choice]?.owned?'paid':'all') :
       routeView(query);
-    if(!deskTouched) switchTo(saved?.view || opening,saved?.term || '',false,saved?.situation);
+    if(!deskTouched) switchTo(saved?.view || opening,{...saved,move:false});
     else display();
     if(saved){
       // A saved check identifies the skill only. Entitlement comes from this account's fresh library.
@@ -362,10 +362,7 @@ async function signedIn(user) {
       if(uncertain || !(product.pending || product.needsCheck)){
         const receipt=node('button','Ver pedido');
         receipt.className='receipt';
-        receipt.onclick=()=>{
-          switchTo('orders',query.get('pedido'));
-          focusResult($('#records article'));
-        };
+        receipt.onclick=()=>openOrder(order.id);
         status.append(' ',receipt);
       }
       if(!deskTouched)status.scrollIntoView({block:'nearest'});
@@ -427,7 +424,7 @@ function showPaymentResult(card,product,order){
   status.replaceChildren(node('strong',sourceText(card.querySelector('h2'))),node('p',message));
   if(product.started)actions.classList.add('resume-choices');
   if(actions.childElementCount)status.append(actions);
-  if(!deskTouched && (product.pending || product.needsCheck)) switchTo('orders','',false);
+  if(!deskTouched && (product.pending || product.needsCheck)) switchTo('orders',{move:false});
 }
 
 const examples={
@@ -668,7 +665,7 @@ if (location.hostname==='www.karenangelis.com') {
 let domainOrders=null, domainFailed=false, libraryFailed=false;
 let approvalCard=null, showCheckedApproval=false;
 let checkedSkill;
-let catalog={}, libraryReady=false, uncertain=false, view='overview';
+let catalog={}, libraryReady=false, uncertain=false, view='overview', detailId='';
 function help(id) {
   const a=node('a','Falar com suporte');
   a.href='https://wa.me/5547997336808?text='+encodeURIComponent('Preciso de ajuda com o pedido '+id);
@@ -722,7 +719,7 @@ function updateCount(hits,filtered){
   const count=libraryReady && domainOrders && !domainFailed ? total+domainOrders.length : '—';
   $('#history strong').textContent=count;
   const domainSearch=view==='domains' && filtered;
-  $('#order-count').hidden=view!=='orders' && !domainSearch;
+  $('#order-count').hidden=!!detailId || (view!=='orders' && !domainSearch);
   const totalLabel=filtered?hits+' / '+count:count;
   const summary=domainSearch ? hits+' / '+(domainOrders?.length ?? '—') : totalLabel;
   $('#total').replaceChildren(node('strong',domainSearch?'Meus domínios':'Meus pedidos'),document.createTextNode(' · '+summary));
@@ -762,7 +759,11 @@ function renderDomains(words){
   }
   return count;
 }
-function renderAttention(recentIds,matchingSkills){
+const paymentDetails=$('#pending-payments');
+paymentDetails.ontoggle=()=>{
+  if(paymentDetails.open)paymentDetails.scrollIntoView({block:'nearest'});
+};
+function renderAttention(recentIds,matchingSkills,hasPurchases){
   const box=$('#attention');
   box.replaceChildren();
   const domains=(view==='overview' ? domainOrders||[] : []).filter(o=>needsAttention(o) && !recentIds.has(o.id)).sort(byUrgency);
@@ -775,9 +776,19 @@ function renderAttention(recentIds,matchingSkills){
     return item && !item.owned && (item.pending || item.started || item.needsCheck);
   });
   const total=domains.length+pending.length;
+  // When a download is available, keep it ahead of unrelated payment notices.
+  const compact=view==='paid' && hasPurchases && pending.length>0;
+  paymentDetails.hidden=!compact;
+  if(compact){
+    paymentDetails.querySelector('strong').textContent=pending.length;
+    if(box.parentElement!==paymentDetails)paymentDetails.append(box);
+  }else if(box.parentElement===paymentDetails){
+    paymentDetails.open=false;
+    $('#overview').before(box);
+  }
   box.hidden=!total;
   if(!total)return;
-  if(total>1)box.append(node('strong','Pendências'),document.createTextNode(' · '+total));
+  if(total>1 && !compact)box.append(node('strong','Pendências'),document.createTextNode(' · '+total));
   for(const domain of domains.slice(0,2)){
     const link=node('a','Ver pedido');
     link.href=domainUrl(domain);
@@ -959,16 +970,19 @@ function renderOverview(orders){
     if(row.domain){
       action.onclick=()=>{location.href=domainUrl(row);};
     }else if(row.status==='approved' && catalog[row.card.dataset.slug].owned){
-      action.textContent='Baixar skill';
+      action.textContent='Acessar skill';
       action.onclick=()=>{switchTo('paid');focusResult(row.card);};
-    }else action.onclick=()=>switchTo('orders',row.id);
+    }else action.onclick=()=>openOrder(row.id);
     item.append(description,node('time',date(row.created)),action);
     if(row.domain && row.status==='requested')item.append(domainContact(row));
     recent.append(item);
   }
 }
-$('#action-count').onclick=()=>switchTo('orders','',true,'stage0');
-$('#all-orders').onclick=()=>switchTo('orders');
+$('#action-count').onclick=()=>switchTo('orders',{situation:'stage0'});
+$('#all-orders').onclick=$('#all-from-detail').onclick=()=>switchTo('orders');
+function openOrder(id){
+  switchTo('orders',{detailId:id});
+}
 
 function display(){
   $('#filter').placeholder=view==='orders'?'Pedido, pagamento ou data':view==='domains'?'Nome ou pedido':'Buscar skill';
@@ -987,7 +1001,8 @@ function display(){
   $('#history strong').hidden=$('#domains-tab strong').hidden=!home;
   $('#request-summary').hidden=!home || !domainOrders;
   $('#domains-tab span').textContent=home?'Domínios ativos':'Meus domínios';
-  const term=clean($('#filter').value.trim());
+  const input=$('#filter').value;
+  const term=view==='orders' || view==='domains' ? orderSearch(input) : clean(input);
   const words=term.split(/\s+/);
   const count=renderDomains(words);
   $('#tools').hidden=home || (view==='domains' && !term && !domainFailed && domainOrders?.length===0);
@@ -1005,8 +1020,9 @@ function display(){
     const slug=card.dataset.slug;
     const title=sourceText(card.querySelector('h2'));
     const product=catalog[slug];
-    for(const o of product?.orders||[]) orders.push({...o,title,card});
-    const matches=matchesWords(clean([title,t(title),slug,card.dataset.terms].join(' ')),words);
+    const keywords=clean([title,t(title),slug,card.dataset.terms].join(' '));
+    for(const o of product?.orders||[]) orders.push({...o,title,card,keywords});
+    const matches=matchesWords(keywords,words);
     if(matches)matchingSkills.add(card);
     card.hidden=home || ['orders','domains'].includes(view)||(view==='paid'&&!owned(card))||!matches;
     const box=card.querySelector('.offer');
@@ -1029,7 +1045,11 @@ function display(){
   let lastStage=-1;
   $('#empty').querySelector('.other-stages')?.remove();
   stageBar.hidden=true;
-  const matchesInHistory=view==='orders'?orderResults(orders,words):[];
+  const detail=detailId && orders.find(row=>row.card && row.id===detailId);
+  if(!detail)detailId='';
+  $('#all-from-detail').hidden=!detail;
+  if(detail)$('#tools').hidden=true;
+  const matchesInHistory=detail ? [detail] : view==='orders' ? orderResults(orders,words) : [];
   if(approvalCard && !uncertain){
     const inPurchases=view==='paid' && !approvalCard.hidden;
     status.hidden=!showCheckedApproval && !inPurchases;
@@ -1042,7 +1062,7 @@ function display(){
   }
   for(const row of matchesInHistory){
     const payments=row.payments||[];
-    if(stage(row)!==lastStage){
+    if(!detail && stage(row)!==lastStage){
       lastStage=stage(row);
       records.append(node('h2',stages[lastStage]));
     }
@@ -1085,7 +1105,7 @@ function display(){
   }
   updateCount(hits,Boolean(term || $('#situation').value));
   const recent=home?orders.filter(o=>!o.domain || !validity(o)).sort(byStage).slice(0,4):[];
-  renderAttention(new Set(recent.map(o=>o.id)),matchingSkills);
+  renderAttention(new Set(recent.map(o=>o.id)),matchingSkills,hits>0);
   if(home){
     $('#overview').hidden=!recent.length && (orders.length>0 || domainFailed || libraryFailed);
     renderOverview(recent);
@@ -1113,7 +1133,7 @@ function rememberDesk(){
   if(!authenticated || (!libraryReady && !libraryFailed) || changingSession)return;
   try {
     const key=history.state?.desk || crypto.randomUUID();
-    const entry={key,owner:accountEmail,view,checkedSkill,term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
+    const entry={key,owner:accountEmail,view,detailId,checkedSkill,term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
     deskEntries.set(key,entry);
     if(deskEntries.size>50)deskEntries.delete(deskEntries.keys().next().value);
     sessionStorage.setItem('ka-desk',JSON.stringify([...deskEntries.values()]));
@@ -1129,11 +1149,11 @@ function restoreDesk(){
       ['overview','all','orders','paid','free','domains'].includes(saved.view)) return saved;
   } catch { /* A fresh visit starts in the library. */ }
 }
-function focusResult(target){
+function focusResult(target,anchor=target){
   if(!target)return;
   target.tabIndex=-1;
   target.focus({preventScroll:true});
-  target.scrollIntoView({block:'start'});
+  anchor.scrollIntoView({block:'start'});
 }
 // Restore the history of this tab across reloads, keeping the same 50-entry limit.
 const deskEntries=new Map();
@@ -1152,13 +1172,13 @@ window.addEventListener('popstate',()=>{
   if(!authenticated || (!libraryReady && !libraryFailed))return;
   deskTouched=true;
   const saved=restoreDesk();
-  switchTo(saved?.view || routeView(new URLSearchParams(location.search)),saved?.term || '',false,saved?.situation);
+  switchTo(saved?.view || routeView(new URLSearchParams(location.search)),{...saved,move:false});
   window.scrollTo({top:saved?.scroll || 0,behavior:'instant'});
 });
-function switchTo(next,term='',move=true,situation=''){
+function switchTo(next,{term='',move=true,situation='',detailId:orderId=''}={}){
   if(move){
     deskTouched=true;
-    if(next!==view){
+    if(next!==view || detailId!==orderId){
       rememberDesk();
       // Keep search terms, payment references and customer details out of shared links.
       const url=new URL(location.pathname,location.origin);
@@ -1170,19 +1190,20 @@ function switchTo(next,term='',move=true,situation=''){
   }
   showCheckedApproval=false;
   view=next;
+  detailId=next==='orders'?orderId:'';
   $('#filter').value=term;
   $('#situation').value=situation;
   display();
   if(move){
     if(!libraryReady && !libraryFailed && ['paid','orders'].includes(next)) $('#intro').scrollIntoView({block:'center'});
-    else if(next==='paid') focusResult($('#attention:not([hidden])') || $('.cards article:not([hidden])') || $('#empty'));
-    else if(next==='overview')window.scrollTo({top:0,behavior:'instant'});
+    else if(detailId)focusResult($('#records article'),$('#all-from-detail'));
+    else if(next==='paid') focusResult($('.cards article:not([hidden])') || $('#attention:not([hidden])') || $('#empty'));
     else window.scrollTo({top:0,behavior:'instant'});
   }
   rememberDesk();
 }
 for(const b of document.querySelectorAll('[data-view]')) b.onclick=()=>{
-  if(b.dataset.view==='free')switchTo(view==='free'?'all':'free',$('#filter').value);
+  if(b.dataset.view==='free')switchTo(view==='free'?'all':'free',{term:$('#filter').value});
   else switchTo(b.dataset.view);
 };
 $('#filter').oninput=$('#situation').onchange=()=>{

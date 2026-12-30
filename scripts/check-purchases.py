@@ -79,4 +79,55 @@ with sync_playwright() as p:
         expect(page.locator('[data-slug=orcamento-inteligente] .offer .primary')).to_have_count(0)
         print(w, 'OK')
         ctx.close()
+    # A separate customer has one download, one open payment and one manual request.
+    approved, pending, request = 'a'*32, 'b'*32, 'c'*32
+    for ref,slug,amount,state,payment in [
+        (approved,'orcamento-inteligente',2990,'approved','201'),
+        (pending,'analista-de-editais',5990,'pending','202'),
+    ]:
+        db.execute("""INSERT INTO skill_orders(id,user_id,slug,amount,status,created,payment_id)
+                      VALUES(?, 'client',?,?,?,?,?)""",(ref,slug,amount,state,now,payment))
+        db.execute("INSERT INTO skill_payments VALUES(?,?,?,?)",(payment,ref,state,now))
+    db.execute("INSERT INTO assisted VALUES(?,'client','atelier.com.br','requested',?,0,NULL)",(request,now))
+    for w,h in [(1366,768),(390,844),(320,568)]:
+        ctx=browser.new_context(viewport={'width':w,'height':h},is_mobile=w<500,has_touch=w<500)
+        ctx.add_cookies([dict(name='ka_domain_session',value='client',url=base)])
+        page=ctx.new_page()
+        page.set_default_timeout(10000)
+        page.route('https://**/*',lambda r:r.abort())
+        page.goto(base+'/conta/')
+        expect(page.locator('#history strong')).to_have_text('3')
+        recent=page.locator('#recent .recent-item').filter(has_text='Analista de Editais')
+        recent.get_by_role('button',name='Ver pedido').click()
+        expect(page.locator('#records article')).to_have_count(1)
+        expect(page.locator('#records')).to_contain_text(pending[:8])
+        expect(page.locator('#filter')).to_have_value('')
+        expect(page.locator('#tools')).to_be_hidden()
+        assert pending not in page.url
+        page.reload()
+        expect(page.locator('#all-from-detail')).to_be_visible()
+        page.click('#all-from-detail')
+        expect(page.locator('#records article')).to_have_count(3)
+        page.go_back()
+        expect(page.locator('#records article')).to_have_count(1)
+        page.go_forward()
+        expect(page.locator('#records article')).to_have_count(3)
+        for term in ('edital','editais','licitação','licitacoes','Pedido '+pending[:8],'#'+pending[:8]):
+            page.fill('#filter',term)
+            expect(page.locator('#records article')).to_have_count(1)
+            expect(page.locator('#records')).to_contain_text('Analista de Editais')
+        page.fill('#filter','solicitação')
+        expect(page.locator('#records article')).to_have_count(1)
+        expect(page.locator('#records')).to_contain_text('atelier.com.br')
+        page.click('#purchased')
+        download=page.locator('.cards article:visible .offer .actions button').first
+        expect(download).to_be_in_viewport(ratio=1)
+        expect(page.locator('#attention')).to_be_hidden()
+        page.click('#pending-payments summary')
+        expect(page.locator('#attention button')).to_be_in_viewport(ratio=1)
+        expect(page.locator('#attention')).to_contain_text('Não pague novamente')
+        page.click('#attention button')
+        expect(page.locator('[data-slug="analista-de-editais"]')).to_be_focused()
+        ctx.close()
+        print(w,'mixed orders OK',flush=True)
     browser.close()
