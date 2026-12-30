@@ -340,8 +340,15 @@ main:has(#session:not([hidden])){margin-top:16px}
 .purchase-steps b{font-size:12px}
 .purchase-steps .done,.purchase-steps [aria-current]{border-color:var(--lime);color:var(--lime)}
 .purchase-steps [aria-current]{font-weight:750}
-#recent .priority-order{background:color-mix(in srgb,var(--lime) 6%,var(--panel));border-radius:17px;box-shadow:inset 3px 0 var(--lime)}
-.priority-order small{display:block;color:var(--lime);font-weight:700;margin-bottom:4px}
+#recent>h2{font-size:1.08rem;margin:0;padding:16px 18px 4px;letter-spacing:-.01em}
+#recent>h2:not(:first-child){border-top:1px solid var(--line);margin-top:6px}
+#recent .priority-order{background:color-mix(in srgb,var(--lime) 7%,var(--panel));border-radius:12px;margin:6px 10px;padding:12px}
+#recent .priority-order button{color:var(--bg);background:var(--lime);border-color:var(--lime)}
+#recent .priority-order:has(a){grid-template-columns:minmax(0,1fr) auto auto}
+#overview>.recent-title{justify-content:flex-end;margin-top:8px}
+@media(max-width:800px){
+ #recent .priority-order:has(a){grid-template-columns:minmax(0,1fr) auto}
+}
 #empty .other-stages{margin-top:10px;min-height:44px;padding:10px 16px;border-radius:12px;background:var(--panel);color:var(--lime);border:1px solid currentColor;font-weight:650}
 @media(max-width:420px){.purchase-steps li{flex-direction:column;gap:2px}.purchase-steps{gap:3px}}
 

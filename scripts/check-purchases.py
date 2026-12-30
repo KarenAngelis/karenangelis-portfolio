@@ -109,7 +109,7 @@ with sync_playwright() as p:
         page.goto(base+'/conta/')
         expect(page.locator('#history strong')).to_have_text('3')
         recent=page.locator('#recent .recent-item').filter(has_text='Analista de Editais')
-        recent.get_by_role('button',name='Ver pedido').click()
+        recent.get_by_role('button',name='Conferir pagamento').click()
         expect(page.locator('#records article')).to_have_count(1)
         expect(page.locator('#records')).to_contain_text(pending[:8])
         expect(page.locator('#filter')).to_have_value('')

@@ -116,6 +116,8 @@ function openAccount(fromHistory=false) {
   googleSetup();
 }
 const query = $('#domain-query');
+let storeLoading=false;
+let queuedSearch=null;
 const results = $('#results');
 const summary = $('#summary');
 const workspace = $('#escolha');
@@ -430,7 +432,7 @@ function resetSearch() {
   Object.assign(state,{items:[],suggestions:[],loading:false,complete:false,note:''});
   clearSelection();
   results.replaceChildren();
-  $('#search-button').disabled=!state.config?.search_ready;
+  $('#search-button').disabled=!storeLoading && !state.config?.search_ready;
   $('#search-button').textContent='Buscar domínio';
 }
 function rememberSearch(term){
@@ -515,10 +517,20 @@ async function search(raw) {
   }
 }
 query.addEventListener('input',()=>{
+  queuedSearch=null;
   resetSearch();
   try { history.replaceState({...history.state,domainSearch:'',selection:null},''); } catch {}
 });
-$('#search-form').addEventListener('submit',event=>{event.preventDefault();search(query.value)});
+$('#search-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(storeLoading){
+    queuedSearch=query.value;
+    $('#search-button').textContent='Preparando busca…';
+    $('#search-button').disabled=true;
+    return;
+  }
+  search(query.value);
+});
 
 $('#continue-button').addEventListener('click', () => {
   if (!state.selected || !state.config.sales_ready) return;
@@ -917,9 +929,13 @@ async function loadStore(verifyToken) {
   $('#retry-store').onclick=null;
   $('#retry-store').hidden=true;
   $('#store-status').textContent='Verificando a disponibilidade da loja…';
+  storeLoading=true;
+  $('#search-button').disabled=queuedSearch!==null;
   try {
     state.config = await timedGet('/config');
+    storeLoading=false;
     $('#search-button').disabled = !state.config.search_ready;
+    $('#search-button').textContent='Buscar domínio';
     $('#store-help').hidden = state.config.search_ready;
     if (state.config.search_ready) {
       const extensions=state.config.tlds.map(t=>'.'+t);
@@ -930,6 +946,10 @@ async function loadStore(verifyToken) {
     if (!state.config.email_ready) {
       $('#auth-form').hidden = true; $('#auth-status').textContent = 'O acesso por e-mail está em preparação. Fale com Karen se precisar de ajuda.';
     }
+    const initialSearchId=searchId;
+    const submitted=queuedSearch;
+    if(state.config.search_ready)queuedSearch=null;
+    if(submitted!==null && submitted===query.value)search(submitted);
     await syncAccount();
     $('#account-button').disabled=false;
     if (verifyToken) {
@@ -950,7 +970,7 @@ async function loadStore(verifyToken) {
     // A saved selection is a hint. Only a fresh quote can re-enable checkout.
     const selection=history.state?.selection;
     const previous=selection?.name || (history.state?.domainSearch ?? returned.get('buscar'));
-    if (previous && !wanted && location.hash!=='#my-domains' &&
+    if (searchId===initialSearchId && previous && !wanted && location.hash!=='#my-domains' &&
         (!query.value || normalizeQuery(query.value)===previous ||
          normalizeQuery(query.value)===history.state?.domainSearch) && state.config.search_ready){
       query.value=previous;
@@ -993,6 +1013,9 @@ async function loadStore(verifyToken) {
     }
     if(authDialog.open && (verifyToken || state.resetToken))googleSetup();
   } catch {
+    storeLoading=false;
+    $('#search-button').disabled=true;
+    $('#search-button').textContent='Buscar domínio';
     $('#retry-store').onclick=()=>loadStore(verifyToken);
     $('#retry-store').hidden=false;
     $('#store-status').textContent='Não foi possível carregar a loja. Confira a conexão e tente novamente ou peça ajuda pelo WhatsApp.';

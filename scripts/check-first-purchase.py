@@ -510,6 +510,27 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                     expect(page.locator("#attention")).to_be_hidden()
                     page.fill("#filter","orcamento")
                     expect(page.locator("#attention")).to_contain_text("Não pague novamente")
+                    home=ctx.new_page()
+                    home.goto(BASE+"/")
+                    if width<500:
+                        home.locator("#toggle-filters").click()
+                    home.locator("#edition").select_option("free")
+                    home.locator("#skills-ia input[type=search]").fill("orçamento")
+                    skill=home.locator('[data-example=orcamento]')
+                    free=skill.get_by_role("link",name=re.compile("Acessar Essencial grátis"))
+                    payment=skill.get_by_role("link",name="Ver pagamento",exact=True)
+                    expect(free).to_be_visible()
+                    expect(payment).to_be_visible()
+                    free.click()
+                    expect(home.locator("[data-view=free]")).to_have_attribute("aria-pressed","true")
+                    expect(home.locator(".selected .free-download")).to_have_attribute("open","")
+                    expect(home.locator(".selected .free-download button").first).to_be_visible()
+                    expect(home.locator(".selected .offer")).to_be_hidden()
+                    home.go_back()
+                    expect(payment).to_be_visible()
+                    payment.click()
+                    expect(home.locator(".selected .offer .recheck")).to_be_visible()
+                    home.close()
                     page.fill("#filter","R$ 29,90")
                     shortcut=page.get_by_role("button",name="Ver pagamento em Meus pedidos")
                     expect(shortcut).to_be_visible()
@@ -710,7 +731,7 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 opened.value.wait_for_load_state()
                 assert chats and "novosite.com.br" in chats[-1]
                 opened.value.close()
-                expect(page.locator("#recent .priority-order")).to_contain_text("Próximo passo")
+                expect(page.locator("#recent h2").first).to_have_text("Precisa da sua atenção")
                 expect(page.locator("#action-count strong")).to_have_text("1")
                 shot("panel")
                 page.click("#action-count")
@@ -1101,9 +1122,9 @@ if __name__=="__main__":
         browser=pw.chromium.launch(channel="chrome")
         for width in (1366,390,320):
             scenarios=[(flow,"approved") for flow in ("skill","assisted","automatic","br")]
-            scenarios.extend(("skill",state) for state in ("reset","switch"))
+            scenarios.extend(("skill",state) for state in ("reset","switch","pending"))
             if width!=320:
-                scenarios.extend(("skill",state) for state in ("pending","rejected","abandoned"))
+                scenarios.extend(("skill",state) for state in ("rejected","abandoned"))
             for flow,scenario in scenarios:
                 with tempfile.TemporaryDirectory() as folder, patch("main.send_account_mail") as mail:
                     tmp=Path(folder)

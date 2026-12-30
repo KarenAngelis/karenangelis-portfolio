@@ -9923,5 +9923,45 @@
     "en-US": "A payment in progress matches your search.",
     "it-IT": "C’è un pagamento in corso che corrisponde alla ricerca.",
     "pt-PT": "Há um pagamento em curso que corresponde à pesquisa."
+  },
+  "Preparando busca…": {
+    "en-US": "Preparing search…",
+    "it-IT": "Preparazione della ricerca…",
+    "pt-PT": "A preparar a pesquisa…"
+  },
+  "Precisa da sua atenção": {
+    "en-US": "Needs your attention",
+    "it-IT": "Richiede la tua attenzione",
+    "pt-PT": "Precisa da sua atenção"
+  },
+  "Entre para baixar a edição Essencial grátis.": {
+    "en-US": "Sign in to download the free Essential edition.",
+    "it-IT": "Accedi per scaricare l’edizione Essenziale gratuita.",
+    "pt-PT": "Entre para descarregar a edição Essencial grátis."
+  },
+  "Configuração do Orçamento Inteligente": {
+    "en-US": "Smart Quote setup",
+    "it-IT": "Configurazione del Preventivo intelligente",
+    "pt-PT": "Configuração do Orçamento Inteligente"
+  },
+  "Configuro até três serviços, ajusto as regras de margem e entrego um modelo de proposta para o seu WhatsApp.": {
+    "en-US": "I set up to three services, tailor your margin rules and deliver a quote template for WhatsApp.",
+    "it-IT": "Configuro fino a tre servizi, adatto le regole di margine e preparo un modello di preventivo per WhatsApp.",
+    "pt-PT": "Configuro até três serviços, ajusto as regras de margem e entrego um modelo de proposta para o WhatsApp."
+  },
+  "Serviço avulso. A edição Completa da skill é vendida separadamente.": {
+    "en-US": "One-time service. The full skill edition is sold separately.",
+    "it-IT": "Servizio una tantum. L’edizione completa della skill è venduta a parte.",
+    "pt-PT": "Serviço pontual. A edição Completa da skill é vendida separadamente."
+  },
+  "Solicitar configuração pelo WhatsApp": {
+    "en-US": "Request setup on WhatsApp",
+    "it-IT": "Richiedi la configurazione su WhatsApp",
+    "pt-PT": "Pedir configuração pelo WhatsApp"
+  },
+  "Acompanhar registro": {
+    "en-US": "Track registration",
+    "it-IT": "Segui la registrazione",
+    "pt-PT": "Acompanhar registo"
   }
 }

@@ -465,7 +465,14 @@ let requestVersion=0;
 const storefront=cards.filter(card=>card.querySelector('.skill-pricing')).map(card=>{
   const link=card.querySelector('.skill-footer a');
   const note=card.querySelector('.purchase-note');
-  return {card,link,note,slug:new URL(link.href).searchParams.get('skill')};
+  const purchaseUrl=new URL(link.href);
+  const freeUrl=new URL(purchaseUrl);
+  freeUrl.searchParams.set('view','free');
+  const paymentLink=document.createElement('a');
+  paymentLink.href=purchaseUrl.href;
+  paymentLink.textContent='Ver pagamento';
+  paymentLink.className='pending-link';
+  return {card,link,note,purchaseUrl,freeUrl,paymentLink,slug:purchaseUrl.searchParams.get('skill')};
 });
 function updateOffers(library,user,unavailable=false){
   offers={library,user,unavailable};
@@ -474,29 +481,43 @@ function updateOffers(library,user,unavailable=false){
 function showOffers(){
   const {library,user,unavailable}=offers;
   offers.free=edition.value==='free';
-  for(const {card,link,note,slug} of storefront){
+  for(const {card,link,note,slug,purchaseUrl,freeUrl,paymentLink} of storefront){
     const product=library?.[slug];
+    const lang=new URLSearchParams(location.search).get('lang');
+    if(lang){
+      purchaseUrl.searchParams.set('lang',lang);
+      freeUrl.searchParams.set('lang',lang);
+      paymentLink.href=purchaseUrl.href;
+    }
     const owned=Boolean(product?.owned);
     const checking=product?.pending || product?.needsCheck || product?.started;
     card.dataset.owned=owned?'yes':'';
-    if(unavailable || (user && !product)){
+    if(!offers.free && (unavailable || (user && !product))){
+      link.href=purchaseUrl.href;
+      paymentLink.remove();
       card.dataset.action='Verificar minhas compras';
       link.textContent=card.dataset.action;
       link.setAttribute('aria-label',link.textContent+' · '+card.querySelector('h3').textContent);
       note.textContent='Não foi possível conferir seu acesso. Consulte o painel antes de pagar.';
-      if(dialog.open && dialog.dataset.activeExample===card.dataset.example)
+      if(dialog.open && dialog.dataset.activeExample===card.dataset.example){
+        account.href=link.href;
         account.textContent=card.dataset.action;
+      }
       continue;
     }
-    const free=offers.free && !owned && !checking;
-    const action=free?'Acessar Essencial grátis':owned?'Acessar minha skill':checking?'Ver pagamento':'Comprar versão completa';
-    card.dataset.action=free||owned||checking?action:user?'Escolher versão':'Entrar para escolher';
+    const action=offers.free?'Acessar Essencial grátis':owned?'Acessar minha skill':checking?'Ver pagamento':'Comprar versão completa';
+    card.dataset.action=offers.free||owned||checking?action:user?'Escolher versão':'Entrar para escolher';
+    link.href=offers.free?freeUrl.href:purchaseUrl.href;
     link.textContent=action;
     link.setAttribute('aria-label',action+' · '+card.querySelector('h3').textContent);
-    note.textContent=free?'A versão completa é opcional.':owned?'Versão completa · Liberada':checking?'Confira seu pedido antes de pagar novamente.':
+    if(offers.free && checking)link.after(paymentLink);
+    else paymentLink.remove();
+    note.textContent=offers.free?'A versão completa é opcional.':owned?'Versão completa · Liberada':checking?'Confira seu pedido antes de pagar novamente.':
       user?'Pagamento único pelo Mercado Pago.':'Pagamento único pelo Mercado Pago. Entre para continuar.';
-    if(dialog.open && dialog.dataset.activeExample===card.dataset.example)
+    if(dialog.open && dialog.dataset.activeExample===card.dataset.example){
+      account.href=link.href;
       account.textContent=card.dataset.action;
+    }
   }
 }
 const accountLink=document.querySelector('#main-nav .account-link');

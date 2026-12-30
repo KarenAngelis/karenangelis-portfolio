@@ -1,7 +1,7 @@
 """Read-only first visit checks. Run from repo root with Chrome and Playwright."""
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 LIVE = "--live" in sys.argv
@@ -100,6 +100,12 @@ def check(browser, w):
     q.fill("orçamento")
     expect(cards).to_have_count(1)
     expect(cards.locator(".skill-footer a")).to_have_text("Acessar Essencial grátis")
+    assert parse_qs(urlsplit(cards.locator(".skill-footer a").get_attribute("href")).query)["view"] == ["free"]
+    setup=cards.locator(".setup-offer")
+    expect(setup).to_contain_text("R$ 149")
+    setup_url=setup.locator("a").get_attribute("href")
+    message=parse_qs(urlsplit(setup_url).query)["text"][0]
+    assert "Orçamento Inteligente" in message and "R$ 149" in message
     q.fill("")
     category=p.locator('#categories button[value="Licitações"]')
     category.click()
@@ -127,6 +133,10 @@ def check(browser, w):
         card.locator(".skill-footer button").click()
         expect(p.locator("#skill-demo")).to_be_visible()
         if i==0:
+            demo_offer=p.locator("#orcamento .setup-offer")
+            expect(demo_offer).to_be_visible()
+            expect(demo_offer).to_contain_text("R$ 149")
+            expect(demo_offer.locator("a")).to_have_attribute("href",setup_url)
             price=p.locator("#orcamento [name=price]")
             for value,total in [("1.250,00","2.500,00"),("R$ 350,00","700,00"),("350.50","701,00"),
                                 ("1.000","2.000,00"),("0,01","0,02")]:
@@ -198,7 +208,23 @@ def check(browser, w):
     p.goto(BASE+"/")
     expect(q).to_have_value("")
     expect(p.locator("#edition")).to_have_value("")
+    p.click('.launch a[href*="/empresas/"]')
+    expect(p.locator(".offer-note").filter(has_text="solicite o registro pelo WhatsApp")).to_be_visible()
+    p.go_back()
+    held=[]
+    p.route("**/api/domains/config",lambda route:held.append(route),times=1)
     p.click('.launch a[href*="/dominios/"]')
+    expect(p.locator("#search-button")).to_be_enabled()
+    q_domain=p.locator("#domain-query")
+    q_domain.fill("meunegocio.com.br")
+    q_domain.press("Enter")
+    expect(p.locator("#search-button")).to_be_disabled()
+    assert len(held)==1
+    if LIVE:
+        held.pop().continue_()
+    else:
+        serve(held.pop())
+    expect(p.locator("#results")).to_contain_text("meunegocio.com.br")
     expect(p.locator("#store-status")).to_contain_text("WhatsApp")
     expect(p.locator("#extension-hint")).to_contain_text("Automatic search")
     assert p.locator(".language-short").is_visible()==(w<=1100)

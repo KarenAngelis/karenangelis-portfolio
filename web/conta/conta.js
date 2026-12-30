@@ -117,6 +117,7 @@ const cards = [...document.querySelectorAll('article[data-slug]')];
 const originalLabels=new Map(cards.map(card=>[card.dataset.slug,sourceText(card.querySelector('small'))]));
 let choice = query.get('skill');
 const selected = cards.find(card => card.dataset.slug === choice);
+const freeChoice=Boolean(selected && query.get('view')==='free' && !returnOrder);
 const switchingAccount=Boolean(selected && history.state?.resumeSkill===choice);
 let wrongAccount=false;
 function purchaseSteps(current,optional=false){
@@ -142,6 +143,8 @@ if (selected) {
   }else if(params.has('reset') && !selected.hasAttribute('data-free')){
     $('#chosen').replaceChildren(node('strong',chosenName),' · ',
       node('span','Depois de entrar, vamos conferir suas compras.'));
+  }else if(freeChoice){
+    $('#chosen').replaceChildren(node('strong',chosenName),' · ',node('span','Entre para baixar a edição Essencial grátis.'));
   }else if(!selected.hasAttribute('data-free')){
     $('#chosen').after(purchaseSteps(0));
     api('prices').then(prices=>{
@@ -401,7 +404,7 @@ async function signedIn(user) {
     if(order && !uncertain)showPaymentResult(returned,product,order);
 
     const saved=(order || wrongAccount || uncertain) ? null : restoreDesk();
-    let opening=selected ? (catalog[choice]?.owned?'paid':'all') : routeView(query);
+    let opening=freeChoice?'free':selected ? (catalog[choice]?.owned?'paid':'all') : routeView(query);
     if(order && !uncertain && (product.pending || product.needsCheck))opening='orders';
     if(!deskTouched) switchTo(saved?.view || opening,{...saved,move:false});
     else display();
@@ -425,6 +428,7 @@ async function signedIn(user) {
     }
     if (selected && !saved && !deskTouched) {
       selectSkill(selected);
+      if(view==='free')selected.querySelector('.free-download').open=true;
       selected.setAttribute('tabindex','-1');
       if (!status.textContent) focusResult(selected);
     }
@@ -1016,6 +1020,9 @@ function orderResults(orders,words){
   return results.sort(byStage);
 }
 function byStage(a,b){return stage(a)-stage(b) || b.created-a.created;}
+function overviewPriority(row){
+  return stage(row)===0 || (row.card && groupFor(row)==='waiting' && !catalog[row.card.dataset.slug]?.owned);
+}
 function renderOverview(orders){
   const recent=$('#recent');
   recent.replaceChildren();
@@ -1034,30 +1041,38 @@ function renderOverview(orders){
     recent.append(start);
     return;
   }
-  for(const row of orders){
-    const item=node('div','');
-    item.className='recent-item';
-    const description=node('div','');
-    description.append(row.domain?domainName('strong',row.domain):node('strong',t(row.title)),
-      node('p',row.domain?domainStatus(row):label(row.status)));
-    if(row===orders[0] && stage(row)===0){
-      item.classList.add('priority-order');
-      description.prepend(node('small','Próximo passo'));
-      const tip=row.duplicate?'Confira o pedido com o suporte antes de pagar.':
-        row.domain?nextStep(row):'Confira o pagamento antes de continuar.';
-      if(tip)description.append(node('p',tip));
-    }
-    const action=node('button','Ver pedido');
-    if(row.domain){
-      action.onclick=()=>{location.href=domainUrl(row);};
-    }else if(row.status==='approved' && catalog[row.card.dataset.slug].owned){
-      action.textContent='Acessar skill';
-      action.onclick=()=>openSkill('paid',row.card);
-    }else action.onclick=()=>openOrder(row.id);
-    item.append(description,node('time',date(row.created)),action);
-    if(row.domain && row.status==='requested')item.append(domainContact(row));
-    recent.append(item);
+  const priority=orders.filter(overviewPriority);
+  const others=orders.filter(row=>!overviewPriority(row));
+  for(const [heading,rows] of [['Precisa da sua atenção',priority],['Pedidos recentes',others]]){
+    if(!rows.length)continue;
+    recent.append(node('h2',heading));
+    for(const row of rows)recent.append(overviewItem(row,rows===priority));
   }
+}
+function overviewItem(row,priority){
+  const item=node('div','');
+  item.className=priority?'recent-item priority-order':'recent-item';
+  const description=node('div','');
+  description.append(row.domain?domainName('strong',row.domain):node('strong',t(row.title)),
+    node('p',row.domain?domainStatus(row):label(row.status)));
+  if(priority){
+    const tip=row.duplicate?'Confira o pedido com o suporte antes de pagar.':
+      row.domain?nextStep(row):'Confira o pagamento antes de continuar.';
+    if(tip)description.append(node('p',tip));
+  }
+  const action=row.domain && row.status==='requested'?domainContact(row):node('button','Ver pedido');
+  if(row.domain && row.status!=='requested'){
+    if(['paid','registering','registration_pending'].includes(row.status))action.textContent='Acompanhar registro';
+    action.onclick=()=>{location.href=domainUrl(row);};
+  }else if(row.card && row.status==='approved' && catalog[row.card.dataset.slug].owned){
+    action.textContent='Acessar skill';
+    action.onclick=()=>openSkill('paid',row.card);
+  }else if(row.card){
+    if(priority)action.textContent='Conferir pagamento';
+    action.onclick=()=>openOrder(row.id);
+  }
+  item.append(description,node('time',date(row.created)),action);
+  return item;
 }
 $('#action-count').onclick=()=>switchTo('orders',{situation:'stage0'});
 $('#all-orders').onclick=$('#all-from-detail').onclick=()=>switchTo('orders');

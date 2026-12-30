@@ -187,3 +187,14 @@ html:has(#skill-demo[open]){overflow:hidden}
 }
 
 #skill-demo[data-active-example="orcamento"] #demo-total:empty::after{content:"—"}
+
+#skills-ia .setup-offer{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+#orcamento .setup-offer{margin-top:16px}
+.setup-offer-title{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.setup-offer-title b{color:var(--lime);white-space:nowrap}
+#skills-ia .setup-offer p{margin:6px 0;font-size:.92rem;line-height:1.5}
+#skills-ia .setup-offer .setup-terms{color:var(--muted);font-size:.86rem}
+.setup-offer a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;max-width:100%;padding:7px 14px;
+  margin-top:6px;border:1px solid var(--line);border-radius:12px;color:var(--lime);font-weight:700;text-align:center;text-underline-offset:3px}
+.setup-offer a:hover{text-decoration:underline}
+#skills-ia .skill-footer .pending-link{background:var(--bg);color:var(--text);border-color:var(--line)}

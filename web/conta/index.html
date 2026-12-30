@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk19">
+  <link rel="stylesheet" href="conta.css?v=desk21">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
@@ -45,8 +45,8 @@
         <button type="button" id="action-count" hidden><span>Sua ação é necessária</span> <strong></strong></button>
         <div id="attention" hidden></div>
         <section id="overview" hidden>
-          <div class="recent-title"><h2>Pedidos recentes</h2><button id="all-orders">Ver todos</button></div>
           <div id="recent"></div>
+          <div class="recent-title"><button id="all-orders">Ver todos os pedidos</button></div>
         </section>
         <div id="tools">
           <input type="search" autocomplete="off" id="filter" placeholder="Buscar skill" aria-label="Buscar skill">
@@ -176,7 +176,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk20').catch(error=>{
+    import('./conta.js?v=desk21').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });
