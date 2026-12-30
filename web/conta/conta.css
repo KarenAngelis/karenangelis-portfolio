@@ -64,7 +64,11 @@ output:not(:empty),#records a,.offer a,#ledger small{display:block;color:var(--l
 #records button{margin-top:12px}
 #records article,#ledger article,output{overflow-wrap:anywhere}
 #session:not([hidden])~.layout .cards article,#ledger article{padding:clamp(14px,2vw,26px);border:1px solid var(--line);border-radius:20px;background:var(--panel)}
-#session:not([hidden])~.layout article.selected{border-color:var(--lime)}
+#session:not([hidden])~.layout .cards article.selected{
+  border-color:var(--lime);
+  box-shadow:inset 0 0 0 2px var(--lime);
+}
+.cards article.selected h2{color:var(--lime)}
 .offer{background:var(--bg)}
 .actions button{flex:1 1 auto}
 #ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:18px}

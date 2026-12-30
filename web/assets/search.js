@@ -9,6 +9,6 @@ export function matchesWords(content,words){
 // Accept the reference as printed on the order card, or pasted from the copy button.
 export function orderSearch(value){
   const term=normalize(value);
-  const reference=term.match(/^(?:(?:pedido|order|ordine)\s+)?#?\s*([a-f0-9]{8,32})$/);
+  const reference=term.match(/^(?:(?:pedido|order|ordine|referencia|reference|riferimento)(?:\s+|:\s*))?#?\s*([a-f0-9]{8,32})\.?$/);
   return reference?.[1] ?? term;
 }

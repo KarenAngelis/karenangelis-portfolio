@@ -22,7 +22,7 @@ const filters=find('#toggle-filters');
 const upgrades=find('#show-upgrades');
 filters.onclick=()=>filters.setAttribute('aria-expanded',String(filters.getAttribute('aria-expanded')!=='true'));
 upgrades.onclick=()=>{
-  search.value=area='';
+  if(upgrades.dataset.scope==='all')search.value=area='';
   edition.value='plus';
   page=0;
   filter();
@@ -48,10 +48,9 @@ function restoreCatalog() {
 function filter() {
   const labels = new Map([...categories.querySelectorAll('button,option')].map(item=>[item.value,item.textContent]));
   const words = normalize(search.value).split(/\s+/).map(word=>freeTerms.has(word)?'gratis':word);
-  const matches = cards.filter(card => {
+  const relevant = cards.filter(card => {
     if (area && card.dataset.skillArea !== area) return false;
     const hasPaid=!!card.querySelector('.skill-pricing');
-    if(edition.value && hasPaid!==(edition.value==='plus')) return false;
     const category=card.dataset.skillArea;
     const source=sourceText.get(card);
     // All current skills include a free edition, including the two with paid upgrades.
@@ -60,6 +59,8 @@ function filter() {
       'gratis claude chatgpt codex'].join(' '));
     return matchesWords(content,words);
   });
+  const paid=card=>!!card.querySelector('.skill-pricing');
+  const matches=edition.value ? relevant.filter(card=>paid(card)===(edition.value==='plus')) : relevant;
   const size = pageSize();
   const count = Math.ceil(matches.length / size);
   page = Math.min(page, Math.max(0, count - 1));
@@ -70,6 +71,11 @@ function filter() {
     button.setAttribute('aria-pressed', String(button.value === area));
   }
   upgrades.hidden=matches.length!==0;
+  if(!matches.length){
+    const keepFilters=relevant.some(paid);
+    upgrades.dataset.scope=keepFilters?'current':'all';
+    upgrades.textContent=keepFilters?'Ver versões pagas':'Ver todas as versões pagas';
+  }
   filters.textContent=area || edition.value?'Filtros ativos':'Filtros';
   clear.hidden = !area && !search.value && !edition.value;
   const first = page*size+1;

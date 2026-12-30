@@ -2,7 +2,7 @@ import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,cle
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
 import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk15';
-import {normalize as clean,matchesWords,orderSearch} from '../assets/search.js?v=desk15';
+import {normalize as clean,matchesWords,orderSearch} from '../assets/search.js?v=desk16';
 import {label,date,brl,validity,node,domainName} from './states.js?v=access4';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
@@ -110,6 +110,7 @@ window.addEventListener('focus',refreshPurchases);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPurchases();});
 
 const query = new URLSearchParams(location.search);
+const returnOrder=query.get('pedido');
 const cards = [...document.querySelectorAll('article[data-slug]')];
 const originalLabels=new Map(cards.map(card=>[card.dataset.slug,sourceText(card.querySelector('small'))]));
 let choice = query.get('skill');
@@ -131,7 +132,10 @@ if (selected) {
   $('#chosen').hidden = false;
   $('#chosen').textContent = chosenName + (selected.hasAttribute('data-free') ? ' · Entre para baixar a skill gratuita.' : ' · Entre para comparar as versões.');
   selected.parentNode.prepend(selected);
-  if(!selected.hasAttribute('data-free')){
+  if(returnOrder){
+    $('#chosen').replaceChildren(node('strong',chosenName),' · ',
+      node('span','Entre com a conta usada na compra para conferir o pagamento. Se já pagou, não pague novamente.'));
+  }else if(!selected.hasAttribute('data-free')){
     $('#chosen').after(purchaseSteps(0));
     api('prices').then(prices=>{
       if(Number.isInteger(prices[choice])) $('#chosen').textContent=chosenName+
@@ -335,9 +339,15 @@ async function signedIn(user) {
     for (const card of cards) {
       if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
     }
+    // Resolve the return from this account's library before display decides which notices to hide.
+    const returned=returnOrder && cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===returnOrder));
+    const product=returned && catalog[returned.dataset.slug];
+    const order=product && product.orders.find(o=>o.id===returnOrder);
+    if(order && !uncertain)showPaymentResult(returned,product,order);
+
     const saved=restoreDesk();
-    const opening=selected ? (catalog[choice]?.owned?'paid':'all') :
-      routeView(query);
+    let opening=selected ? (catalog[choice]?.owned?'paid':'all') : routeView(query);
+    if(order && !uncertain && (product.pending || product.needsCheck))opening='orders';
     if(!deskTouched) switchTo(saved?.view || opening,{...saved,move:false});
     else display();
     if(saved){
@@ -351,14 +361,8 @@ async function signedIn(user) {
         if(!deskTouched && !changingSession)window.scrollTo({top:saved.scroll,behavior:'instant'});
       });
     }
-    const returned=cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===query.get('pedido')));
-    if(returned && query.has('pedido')){
-      const product=catalog[returned.dataset.slug];
-      const order=product.orders.find(o=>o.id===query.get('pedido'));
-      if(!uncertain){
-        showPaymentResult(returned,product,order);
-        purchases?.postMessage('updated');
-      }
+    if(order){
+      if(!uncertain)purchases?.postMessage('updated');
       if(uncertain || !(product.pending || product.needsCheck)){
         const receipt=node('button','Ver pedido');
         receipt.className='receipt';
@@ -368,7 +372,7 @@ async function signedIn(user) {
       if(!deskTouched)status.scrollIntoView({block:'nearest'});
     }
     if (selected && !saved && !deskTouched) {
-      selected.classList.add('selected');
+      selectSkill(selected);
       selected.setAttribute('tabindex','-1');
       if (!status.textContent) focusResult(selected);
     }
@@ -424,7 +428,6 @@ function showPaymentResult(card,product,order){
   status.replaceChildren(node('strong',sourceText(card.querySelector('h2'))),node('p',message));
   if(product.started)actions.classList.add('resume-choices');
   if(actions.childElementCount)status.append(actions);
-  if(!deskTouched && (product.pending || product.needsCheck)) switchTo('orders',{move:false});
 }
 
 const examples={
@@ -507,8 +510,7 @@ function showApproval(card,highlight){
   access.className='open-skill primary';
   access.onclick=()=>{
     access.remove();
-    switchTo('paid');
-    focusResult(card);
+    openSkill('paid',card);
   };
   status.append(access);
 }
@@ -805,7 +807,7 @@ function renderAttention(recentIds,matchingSkills,hasPurchases){
   }
   for(const card of pending){
     const button=node('button','Ver pagamento');
-    button.onclick=()=>{switchTo('all');focusResult(card);};
+    button.onclick=()=>openSkill('all',card);
     const row=node('div','');
     const item=catalog[card.dataset.slug];
     row.append(node('strong',sourceText(card.querySelector('h2'))),node('span',label(item.state)));
@@ -971,7 +973,7 @@ function renderOverview(orders){
       action.onclick=()=>{location.href=domainUrl(row);};
     }else if(row.status==='approved' && catalog[row.card.dataset.slug].owned){
       action.textContent='Acessar skill';
-      action.onclick=()=>{switchTo('paid');focusResult(row.card);};
+      action.onclick=()=>openSkill('paid',row.card);
     }else action.onclick=()=>openOrder(row.id);
     item.append(description,node('time',date(row.created)),action);
     if(row.domain && row.status==='requested')item.append(domainContact(row));
@@ -1096,7 +1098,7 @@ function display(){
       info.append(downloads(row.card,true,true));
     } else {
       const jump=node('button','Ver skill e pagamento');
-      jump.onclick=()=>{switchTo('all');focusResult(row.card);};
+      jump.onclick=()=>openSkill('all',row.card);
       info.append(jump);
     }
     info.append(orderTools(row),help(row.id));
@@ -1133,7 +1135,9 @@ function rememberDesk(){
   if(!authenticated || (!libraryReady && !libraryFailed) || changingSession)return;
   try {
     const key=history.state?.desk || crypto.randomUUID();
-    const entry={key,owner:accountEmail,view,detailId,checkedSkill,term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
+    const skill=$('.cards article.selected:not([hidden])')?.dataset.slug;
+    const entry={key,owner:accountEmail,view,detailId,checkedSkill,skill,
+      term:$('#filter').value,situation:$('#situation').value,scroll:scrollY};
     deskEntries.set(key,entry);
     if(deskEntries.size>50)deskEntries.delete(deskEntries.keys().next().value);
     sessionStorage.setItem('ka-desk',JSON.stringify([...deskEntries.values()]));
@@ -1148,6 +1152,12 @@ function restoreDesk(){
     if(saved?.key===history.state.desk && saved.owner===accountEmail &&
       ['overview','all','orders','paid','free','domains'].includes(saved.view)) return saved;
   } catch { /* A fresh visit starts in the library. */ }
+}
+function selectSkill(card){
+  for(const item of cards)item.classList.toggle('selected',item===card);
+}
+function openSkill(section,card){
+  switchTo(section,{skill:card.dataset.slug});
 }
 function focusResult(target,anchor=target){
   if(!target)return;
@@ -1175,7 +1185,7 @@ window.addEventListener('popstate',()=>{
   switchTo(saved?.view || routeView(new URLSearchParams(location.search)),{...saved,move:false});
   window.scrollTo({top:saved?.scroll || 0,behavior:'instant'});
 });
-function switchTo(next,{term='',move=true,situation='',detailId:orderId=''}={}){
+function switchTo(next,{term='',move=true,situation='',detailId:orderId='',skill}={}){
   if(move){
     deskTouched=true;
     if(next!==view || detailId!==orderId){
@@ -1193,9 +1203,12 @@ function switchTo(next,{term='',move=true,situation='',detailId:orderId=''}={}){
   detailId=next==='orders'?orderId:'';
   $('#filter').value=term;
   $('#situation').value=situation;
+  const target=skill && cards.find(card=>card.dataset.slug===skill);
+  if(target)selectSkill(target);
   display();
   if(move){
     if(!libraryReady && !libraryFailed && ['paid','orders'].includes(next)) $('#intro').scrollIntoView({block:'center'});
+    else if(target && !target.hidden)focusResult(target);
     else if(detailId)focusResult($('#records article'),$('#all-from-detail'));
     else if(next==='paid') focusResult($('.cards article:not([hidden])') || $('#attention:not([hidden])') || $('#empty'));
     else window.scrollTo({top:0,behavior:'instant'});

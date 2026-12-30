@@ -9803,5 +9803,25 @@
     "en-US": "Sign in to track your requests and domains.",
     "it-IT": "Accedi per seguire le tue richieste e i tuoi domini.",
     "pt-PT": "Inicie sessão para acompanhar os seus pedidos e domínios."
+  },
+  "Entre com a conta usada na compra para conferir o pagamento. Se já pagou, não pague novamente.": {
+    "en-US": "Sign in with the account you used for this purchase to check your payment. If you already paid, do not pay again.",
+    "it-IT": "Accedi con l’account usato per l’acquisto per verificare il pagamento. Se hai già pagato, non pagare di nuovo.",
+    "pt-PT": "Inicie sessão na conta que usou para a compra para verificar o pagamento. Se já pagou, não volte a pagar."
+  },
+  "Ver todas as versões pagas": {
+    "en-US": "View all paid editions",
+    "it-IT": "Vedi tutte le versioni a pagamento",
+    "pt-PT": "Ver todas as versões pagas"
+  },
+  "Solicitação salva em Meus domínios.": {
+    "en-US": "Request saved in My domains.",
+    "it-IT": "Richiesta salvata in I miei domini.",
+    "pt-PT": "Pedido guardado em Os meus domínios."
+  },
+  "O filtro em Meus domínios está ocultando esta solicitação.": {
+    "en-US": "The filter in My domains is hiding this request.",
+    "it-IT": "Il filtro in I miei domini nasconde questa richiesta.",
+    "pt-PT": "O filtro em Os meus domínios está a ocultar este pedido."
   }
 }

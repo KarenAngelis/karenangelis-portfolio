@@ -1,9 +1,9 @@
-import {orderSearch} from '/assets/search.js?v=desk15';
+import {orderSearch} from '/assets/search.js?v=desk16';
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {label,validity,date,domainName} from '/conta/states.js?v=access4';
 const returned=new URLSearchParams(location.search);
-const wanted=returned.get('pedido');
+let wanted=returned.get('pedido');
 let requested='', focusedOrder=false;
 const $ = (selector) => document.querySelector(selector);
 const money = (cents) => new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'}).format(cents / 100);
@@ -148,15 +148,23 @@ function contact(domain, title) {
   send.type='button';
   const contactUrl=link.href;
   function showSaved(result){
-    note.textContent=(result.status==='requested'?'Solicitação salva em Meus domínios. Referência ':label(result.status)+' · Pedido ')+shortOrder(result.id);
+    const title=result.status==='requested'?'Solicitação salva em Meus domínios.':label(result.status);
+    note.replaceChildren(element('span',title),' ',element('span','Pedido '+shortOrder(result.id)));
     const details=element('a','Ver solicitação');
     details.href='/dominios/?pedido='+encodeURIComponent(result.id)+'#my-domains';
     const panel=element('a','Meu painel');
     panel.href='/conta/';
     const actions=element('span','','saved-links');
     actions.append(details,panel);
-    if(result.status==='requested')note.append('. Combine o registro pelo WhatsApp. ');
-    note.append(actions);
+    if(result.status==='requested')note.append('. ',element('span','Combine o registro pelo WhatsApp.'));
+    const warning=element('span','','filtered-request');
+    warning.dataset.search=orderText(domain,result.id);
+    const showAll=element('button','Ver todos os domínios','text-button');
+    showAll.type='button';
+    showAll.onclick=clearDomainFilter;
+    warning.append(element('span','O filtro em Meus domínios está ocultando esta solicitação.'),showAll);
+    warning.hidden=matchesFilter(warning,orderSearch($('#domain-filter').value));
+    note.append(actions,warning);
     link.href=contactUrl+encodeURIComponent(' Referência '+result.id);
     link.textContent=result.status==='requested'?'Continuar no WhatsApp':'Falar sobre este pedido';
     link.classList.add('lime');
@@ -233,6 +241,7 @@ function clearSelection() {
 function updateSelection() {
   const item = state.selected;
   summary.hidden = !item;
+  $('#assisted').replaceChildren();
   const sales = Boolean(state.config?.sales_ready);
   $('#registrant-section').hidden = !(item && state.user && sales);
   $('#buyer-email').textContent = state.user && sales ? 'E-mail da conta e do registro: ' + state.user.email : '';
@@ -242,7 +251,6 @@ function updateSelection() {
   $('#renewal-price').textContent = 'Renovação pelo preço atual de ' + money(item.renewal_cents) + '/ano.';
   $('#continue-button').hidden = $('#payment-info').hidden = !sales;
   $('#continue-button').textContent = state.user ? 'Preencher dados do titular' : 'Entrar para continuar';
-  $('#assisted').replaceChildren();
   if (!sales) {
     $('#assisted').append(element('p','Confirme a disponibilidade e as condições com Karen antes de registrar.'),
       contact(item.domain,'Consultar pelo WhatsApp'));
@@ -397,6 +405,19 @@ function resetSearch() {
   $('#search-button').disabled=!state.config?.search_ready;
   $('#search-button').textContent='Buscar domínio';
 }
+function rememberSearch(term){
+  const url=new URL(location.href);
+  // A new search supersedes the old order, without putting the new name in a shared URL.
+  if(wanted || url.hash==='#my-domains'){
+    wanted=null;
+    focusedOrder=false;
+    url.searchParams.delete('pedido');
+    if(url.hash==='#my-domains')url.hash='';
+    $('#orders-list .returned')?.classList.remove('returned');
+  }
+  if(url.searchParams.has('buscar') && url.searchParams.get('buscar')!==term)url.searchParams.delete('buscar');
+  try { history.replaceState({...history.state,domainSearch:term,selection:null},'',url); } catch {}
+}
 async function search(raw) {
   if (!state.config?.search_ready || state.checkout) return;
   resetSearch();
@@ -412,7 +433,7 @@ async function search(raw) {
     return;
   }
   if (!suffix || suffix==='com.br' || state.config.tlds.includes(suffix)) {
-    try { history.replaceState({...history.state,domainSearch:term,selection:null},''); } catch {}
+    rememberSearch(term);
   }
   if (suffix && !state.config.tlds.includes(suffix)) {
     const endings = [...state.config.tlds,'com.br'].sort((a,b)=>b.length-a.length);
@@ -625,20 +646,32 @@ $('#registrant-form').addEventListener('submit', async (event) => {
     busy(form,false);
   }
 });
+function orderText(domain,id){
+  return (domain+' '+id).toLowerCase();
+}
+function matchesFilter(element,term){
+  return element.dataset.search.includes(term);
+}
 function filterOrders(){
   const term=orderSearch($('#domain-filter').value);
+  for(const message of document.querySelectorAll('.filtered-request')){
+    message.hidden=matchesFilter(message,term);
+  }
   let hits=0;
   for(const card of document.querySelectorAll('.order-card')){
-    card.hidden=!card.dataset.search.includes(term);
+    card.hidden=!matchesFilter(card,term);
     if(!card.hidden) hits++;
   }
   $('#no-orders-found').hidden=!term || hits>0;
 }
-$('#clear-filter').onclick=()=>{
-  $('#domain-filter').value='';
+function clearDomainFilter(){
+  const input=$('#domain-filter');
+  input.value='';
   filterOrders();
-  $('#domain-filter').focus();
-};
+  input.focus({preventScroll:true});
+  input.scrollIntoView({block:'center'});
+}
+$('#clear-filter').onclick=clearDomainFilter;
 $('#domain-filter').oninput=filterOrders;
 let ordersVersion=0;
 let lastOrders;
@@ -674,7 +707,7 @@ async function loadOrders() {
     const cards=document.createDocumentFragment();
     for (const order of data.orders) {
       const card=element('article','','order-card');
-      card.dataset.search=(order.domain+' '+order.id).toLowerCase();
+      card.dataset.search=orderText(order.domain,order.id);
       const waiting=order.status==='awaiting_payment';
       const stateText=waiting && order.attempt ? (order.checkout_url?'Pedido aberto':'Pedido em conferência')
         : validity(order) || statuses[order.status] || label(order.status);

@@ -95,6 +95,17 @@ with sync_playwright() as p:
         page=ctx.new_page()
         page.set_default_timeout(10000)
         page.route('https://**/*',lambda r:r.abort())
+        # If domains arrive before the library, the receipt must still be visible.
+        held=[]
+        page.route('**/api/domains/library',lambda route:held.append(route))
+        page.goto(base+'/conta/?skill=orcamento-inteligente&pedido='+approved)
+        expect(page.locator('#requested')).to_have_text('1')
+        page.wait_for_selector('#access',state='hidden')
+        assert len(held)==1
+        held.pop().continue_()
+        expect(page.locator('#status .receipt')).to_be_visible()
+        expect(page.locator('#status')).to_contain_text('Pagamento aprovado')
+        page.unroute('**/api/domains/library')
         page.goto(base+'/conta/')
         expect(page.locator('#history strong')).to_have_text('3')
         recent=page.locator('#recent .recent-item').filter(has_text='Analista de Editais')
@@ -128,6 +139,10 @@ with sync_playwright() as p:
         expect(page.locator('#attention')).to_contain_text('Não pague novamente')
         page.click('#attention button')
         expect(page.locator('[data-slug="analista-de-editais"]')).to_be_focused()
+        expect(page.locator('.cards article.selected')).to_have_attribute('data-slug','analista-de-editais')
+        page.click('#domains-tab')
+        page.fill('#filter','Referência '+request[:8])
+        expect(page.locator('#domain-list')).to_contain_text('atelier.com.br')
         ctx.close()
         print(w,'mixed orders OK',flush=True)
     browser.close()

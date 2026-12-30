@@ -53,7 +53,7 @@ def check_request_search(page):
     request.locator("button",has_text="Copiar número").click()
     reference=page.evaluate("window.copied")
     expect(request).to_contain_text("Pedido "+reference[:8])
-    for term in (reference,reference[:8],"Pedido "+reference[:8],"#"+reference[:8],"Pedido #"+reference.upper()):
+    for term in (reference,reference[:8],"Pedido "+reference[:8],"#"+reference[:8],"Pedido #"+reference.upper(),"Referência "+reference[:8],"Referencia "+reference[:8]+"."):
         page.fill("#domain-filter",term)
         expect(request).to_be_visible()
     page.fill("#domain-filter","inexistente")
@@ -435,6 +435,8 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#purchased strong")).to_have_text("1")
                 expect(page.locator(".selected .offer .actions")).to_be_visible()
                 assert held
+                # The order list has not returned yet. Approval must already be actionable.
+                expect(page.locator("#status .receipt")).to_be_visible()
                 shot("slow")
                 page.click("[data-view=domains]")
                 with page.expect_response(BASE+"/api/domains/orders"):
@@ -883,10 +885,15 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             if flow=="assisted":
                 store.execute("UPDATE assisted SET expires=? WHERE domain=?",(int(time.time())+5*86400,domain))
                 page.goto(BASE+"/dominios/")
+                page.fill("#domain-filter",domain)
                 page.fill("#domain-query","novopedido.com.br")
                 page.click("#search-button")
                 page.click("#results .request-help button:not(.lime)")
                 expect(page.locator(".request-help .hint")).to_contain_text("Solicitação salva")
+                expect(page.locator(".filtered-request")).to_be_visible()
+                page.click(".filtered-request button")
+                expect(page.locator("#domain-filter")).to_have_value("")
+                expect(page.locator(".order-card:visible")).to_have_count(2)
                 page.goto(BASE+"/conta/")
                 expect(page.locator("#attention>div").first).to_contain_text("Renovação próxima")
                 expect(page.locator("#attention>div")).to_have_count(1)
@@ -898,6 +905,17 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator("#records")).to_contain_text(domain)
             page.click("#records a")
             expect(page.locator(".returned")).to_contain_text(domain)
+            if flow=="assisted":
+                page.fill("#domain-query","dominiotrescliente.com")
+                page.click("#search-button")
+                page.locator(".result-price button").first.click()
+                expect(page.locator("#assisted button.lime")).to_be_visible()
+                assert "#my-domains" not in page.url and "pedido=" not in page.url
+                page.reload()
+                expect(page.locator("#my-domains")).to_be_visible()
+                expect(page.locator("#domain-query")).to_have_value("dominiotrescliente.com")
+                expect(page.locator("#assisted button.lime")).to_be_visible()
+                expect(page.locator(".returned")).to_have_count(0)
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert not errors,errors
         print(width,flow,"OK",flush=True)
