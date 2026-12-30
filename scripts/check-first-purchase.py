@@ -63,6 +63,56 @@ def check_request_search(page):
     page.click("#clear-filter")
 
 
+def recover_checkout(page, mail, scenario, back, password):
+    """Provider approved, but no webhook arrived. Enter with the original buyer."""
+    page.context.clear_cookies()
+    page.goto(back)
+    expect(page.locator("#chosen")).to_contain_text("não pague novamente")
+    email="visitante@example.org"
+    if scenario=="reset":
+        page.fill("#auth [name=email]",email)
+        page.click("#links [data-mode=forgot]")
+        page.click("#submit")
+        expect(page.locator("#status")).to_contain_text("enviaremos")
+        _,_,token,kind,destination=mail.call_args.args
+        assert kind=="reset" and destination=="/conta/?skill="+SLUG
+        page.goto(BASE+destination+"#reset="+token)
+        password="senha-nova-somente-teste"
+        page.fill("#auth [name=password]",password)
+        page.click("#submit")
+        expect(page.locator("#status")).to_contain_text("Senha atualizada")
+    else:
+        other="outra-conta@example.org"
+        signup=page.context.new_page()
+        signup.goto(BASE+"/conta/?skill="+SLUG)
+        signup.click("[data-mode=register]")
+        signup.fill("#auth [name=email]",other)
+        signup.fill("#auth [name=password]",password)
+        signup.click("#submit")
+        expect(signup.locator("#status")).to_contain_text("Confira seu e-mail")
+        _,_,token,kind,destination=mail.call_args.args
+        assert kind=="verify"
+        signup.goto(BASE+destination+"#verify="+token)
+        expect(signup.locator("#status")).to_contain_text("Agora entre")
+        signup.close()
+        page.fill("#auth [name=email]",other)
+        page.fill("#auth [name=password]",password)
+        page.click("#submit")
+        expect(page.locator("#status")).to_contain_text("Pedido não encontrado nesta conta")
+        expect(page.locator("#purchased strong")).to_have_text("0")
+        expect(page.locator(".selected .offer .primary, .selected .offer .actions")).to_have_count(0)
+        assert "pedido=" not in page.url and email not in page.inner_text("main")
+        page.click("#status .switch-account")
+        expect(page.locator("#chosen")).to_contain_text("não pague novamente")
+    page.fill("#auth [name=email]",email)
+    page.fill("#auth [name=password]",password)
+    page.click("#submit")
+    expect(page.locator("#status .receipt")).to_be_visible()
+    expect(page.locator("#purchased strong")).to_have_text("1")
+    expect(page.locator(".selected .offer .primary")).to_have_count(0)
+    expect(page.locator(".selected .offer .actions > button")).to_have_count(2)
+
+
 def visit(browser, width, flow, tmp, mail, scenario="approved"):
     domain="primeiravisita.com.br" if flow=="br" else "primeiravisita.com"
     settings=main.Settings(db=str(tmp/"db"), origin=BASE, enabled=flow=="automatic",live=True,
@@ -216,7 +266,8 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
             expect(page.locator(".selected .offer .primary")).to_be_visible()
             expect(page.locator("#session .panel-link")).to_be_in_viewport(ratio=1)
             expect(page.locator("#session .session-label")).to_be_in_viewport(ratio=1)
-            expect(page.locator(".selected .offer [aria-current=step]")).to_contain_text("Pagamento")
+            expect(page.locator(".selected .offer [aria-current=step]")).to_contain_text("Pagamento opcional")
+            expect(page.locator(".selected .free-download summary")).to_be_in_viewport()
             shot("prebuy")
             free=page.locator(".selected .free-download")
             expect(free.locator(".actions > button")).to_have_count(2)
@@ -345,6 +396,12 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 for _ in range(2):
                     process_order(store,registrar,payments,store.one("SELECT * FROM orders WHERE id=?",(order,)))
                 assert registrar.register_calls==1
+            if scenario in ("reset","switch"):
+                recover_checkout(page, mail, scenario, back, login_password)
+                assert not errors,errors
+                ctx.close()
+                print(width,scenario,"OK",flush=True)
+                return
             if scenario=="abandoned":
                 back=payments.body["back_urls"]["failure"]
             if flow=="skill" and scenario=="approved":
@@ -548,8 +605,9 @@ def visit(browser, width, flow, tmp, mail, scenario="approved"):
                 expect(page.locator("#overview")).to_be_visible()
                 expect(page.locator("#recent .recent-item")).to_have_count(2)
                 expect(page.locator("#recent")).to_contain_text("Orçamento Inteligente")
-                expect(page.locator("#domains-tab strong")).to_have_text("0")
-                expect(page.locator("#request-summary")).to_contain_text("1")
+                expect(page.locator("#domains-tab strong")).to_have_text("1")
+                expect(page.locator("#domains-tab > span")).to_have_text("Solicitações")
+                expect(page.locator("#request-summary")).to_contain_text("Domínios ativos · 0")
                 expect(page.locator("#purchased strong")).to_have_text("1")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                 expect(page.locator("#attention")).to_be_hidden()
@@ -927,6 +985,7 @@ if __name__=="__main__":
         browser=pw.chromium.launch(channel="chrome")
         for width in (1366,390,320):
             scenarios=[(flow,"approved") for flow in ("skill","assisted","automatic","br")]
+            scenarios.extend(("skill",state) for state in ("reset","switch"))
             if width!=320:
                 scenarios.extend(("skill",state) for state in ("pending","rejected","abandoned"))
             for flow,scenario in scenarios:

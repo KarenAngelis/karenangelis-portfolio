@@ -1,6 +1,7 @@
 """Run with Python Playwright and Chrome. No live accounts or registrar requests."""
 import threading
 import time
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -26,7 +27,8 @@ def check(browser, url, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     quoted_price = 100
-    lifetime = 2
+    page.clock.install()
+    lifetime = 60
     offline = True
     pending = []
     order = dict(id="x", domain="example.org", amount=100, renewal=100,
@@ -101,14 +103,17 @@ def check(browser, url, width):
     expect(page.locator("#assisted button.lime")).to_be_focused()
     pending.pop().fulfill(json=dict(incomplete=True, suggestions=[
         dict(domain="meuexemplo.com", available=True, annual_cents=100,
-             renewal_cents=100, quote_expires=time.time()+2)
+             renewal_cents=100, quote_expires=time.time()+lifetime)
     ]))
     expect(page.locator("#results")).to_contain_text("Resultado parcial")
     expect(page.locator("#assisted button.lime")).to_be_focused()
     expect(page.locator("#summary")).to_be_visible()
+    # Let both quotes expire only after checking the live selection and its focus.
+    page.clock.fast_forward((lifetime+1)*1000)
     expect(page.get_by_text("Verificar de novo")).to_have_count(2)
     expect(page.locator("#summary")).to_be_hidden()
     expect(page.locator("#results")).not_to_contain_text("10 minutos")
+    page.clock.set_system_time(datetime.now(timezone.utc))
     lifetime=120
     page.fill("#domain-query","exemplo.com")
     page.click("#search-button")
@@ -116,6 +121,10 @@ def check(browser, url, width):
     page.reload()
     expect(page.locator("#summary")).to_be_visible()
     expect(page.locator("#chosen-domain")).to_have_text("exemplo.com")
+    for title in (".result-name","#chosen-domain"):
+        suffix=page.locator(title+" wbr + span").first
+        expect(suffix).to_have_text(".com")
+        assert suffix.evaluate("e=>getComputedStyle(e).whiteSpace==='nowrap'")
     expect(page.locator("#assisted button.lime")).to_be_visible()
     page.screenshot(path=f".artifacts/domain-reload-{width}.jpg")
     quoted_price=170

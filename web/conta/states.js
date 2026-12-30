@@ -26,10 +26,11 @@ export function node(tag,text) {
 export function domainName(tag,name,style){
   const title=node(tag,name);
   if(style)title.className=style;
-  if(name.endsWith('.com.br')){
-    const suffix=node('span','.com.br');
+  const extension=name.match(/\.(?:com\.br|com|net|org)$/i)?.[0];
+  if(extension){
+    const suffix=node('span',extension);
     suffix.style.whiteSpace='nowrap';
-    title.replaceChildren(name.slice(0,-7),document.createElement('wbr'),suffix);
+    title.replaceChildren(name.slice(0,-extension.length),document.createElement('wbr'),suffix);
   }
   return title;
 }

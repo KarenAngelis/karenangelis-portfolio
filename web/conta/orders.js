@@ -1,4 +1,4 @@
-import {brl,label,validity,date} from './states.js?v=access4';
+import {brl,label,validity,date} from './states.js?v=desk17';
 import {normalize,matchesWords} from '../assets/search.js?v=access4';
 import {t} from '../assets/i18n.js?v=access4';
 
@@ -12,7 +12,7 @@ export function groupFor(row){
 
 const searchGroups={
   paid:'pago recebido paid pagato',
-  waiting:'pendente aguardando pending waiting attesa',
+  waiting:'em andamento pendente aguardando pending waiting in progress in corso attesa',
   refund:'reembolso estorno refund rimborso',
   requested:'sem pagamento solicitação solicitações request richiesta',
   failed:'recusado cancelado declined cancelled rifiutato annullato'

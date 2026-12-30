@@ -10,7 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
   <link rel="stylesheet" href="/assets/appearance.css">
-  <link rel="stylesheet" href="conta.css?v=desk16">
+  <link rel="stylesheet" href="conta.css?v=desk17">
   <script src="/assets/appearance.js"></script>
   <link rel="stylesheet" href="/assets/i18n.css?v=shop2">
   <script type="module" src="/assets/i18n.js?v=access4"></script>
@@ -159,7 +159,7 @@
         <button data-mode="forgot">Esqueci minha senha</button>
         <button data-mode="resend">Reenviar confirmação</button>
       </div>
-      <a href="https://wa.me/5547997336808">Ajuda com o acesso</a><p id="hint" hidden>Use o e-mail da compra.</p>
+      <a href="https://wa.me/5547997336808">Ajuda pelo WhatsApp</a><p id="hint" hidden>Use o e-mail da compra.</p>
     </section>
   </div>
 </main>
@@ -176,7 +176,7 @@
       retry.textContent='Tentar novamente';
     }
     setTimeout(recover,8500);
-    import('./conta.js?v=desk16').catch(error=>{
+    import('./conta.js?v=desk17').catch(error=>{
       console.error('Falha ao carregar Minha conta',error.name);
       recover();
     });

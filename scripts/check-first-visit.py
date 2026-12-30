@@ -243,6 +243,9 @@ def check(browser, w):
     p.fill("#orcamento [name=quantity]", "4")
     p.click("#demo-account")
     expect(p.locator("#submit")).to_be_visible()
+    help_link=p.locator("#access > a")
+    expect(help_link).to_contain_text("WhatsApp")
+    assert help_link.bounding_box()["height"]>=44
     p.go_back()
     expect(p.locator("#skill-demo")).to_be_visible()
     expect(p.locator("#demo-total")).to_contain_text("5.000,00")

@@ -1,9 +1,9 @@
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
 import {sourceText,t} from '../assets/i18n.js?v=access4';
-import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk15';
+import {groupFor,matchesOrder,needsAttention,byUrgency,nextStep} from './orders.js?v=desk17';
 import {normalize as clean,matchesWords,orderSearch} from '../assets/search.js?v=desk16';
-import {label,date,brl,validity,node,domainName} from './states.js?v=access4';
+import {label,date,brl,validity,node,domainName} from './states.js?v=desk17';
 const $ = selector => document.querySelector(selector);
 const form = $('#auth');
 const status = $('#status');
@@ -29,16 +29,17 @@ const bar=customerBar({
   root:$('#session'),
   open:view=>switchTo(view),
   retry:refreshPurchases,
-  logout:async()=>{
-    try{
-      await api('auth/logout',{});
-      changingSession=true;
-      try {sessionStorage.removeItem('ka-desk');} catch {}
-      sessions?.postMessage('changed');
-      location.reload();
-    }catch{bar.logoutFailed();}
-  }
+  logout
 });
+async function logout(){
+  try{
+    await api('auth/logout',{});
+    changingSession=true;
+    try {sessionStorage.removeItem('ka-desk');} catch {}
+    sessions?.postMessage('changed');
+    location.reload();
+  }catch{bar.logoutFailed();}
+}
 const provider=googleAccess($('#google'),{
   nonce:()=>api('auth/google/nonce',{}),
   active:()=>!authenticated,
@@ -92,8 +93,8 @@ async function refreshPurchases(){
       if(catalog[slug])renderOffer(card,catalog[slug]);
     }
     // Payment shortcuts belong to the previous state; never leave a stale retry action.
-    if(!uncertain){status.replaceChildren();approvalCard=null;showCheckedApproval=false;}
-    if(newlyOwned && !uncertain){
+    if(!uncertain && !wrongAccount){status.replaceChildren();approvalCard=null;showCheckedApproval=false;}
+    if(newlyOwned && !uncertain && !wrongAccount){
       showApproval(newlyOwned,view==='orders');
       if(!deskTouched && view==='all' && !$('#filter').value && (!selected||selected===newlyOwned))switchTo('paid',{move:false});
       else display();
@@ -109,16 +110,19 @@ purchases?.addEventListener('message',refreshPurchases);
 window.addEventListener('focus',refreshPurchases);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPurchases();});
 
+const params = new URLSearchParams(location.hash.slice(1));
 const query = new URLSearchParams(location.search);
 const returnOrder=query.get('pedido');
 const cards = [...document.querySelectorAll('article[data-slug]')];
 const originalLabels=new Map(cards.map(card=>[card.dataset.slug,sourceText(card.querySelector('small'))]));
 let choice = query.get('skill');
 const selected = cards.find(card => card.dataset.slug === choice);
-function purchaseSteps(current){
+const switchingAccount=Boolean(selected && history.state?.resumeSkill===choice);
+let wrongAccount=false;
+function purchaseSteps(current,optional=false){
   const list=node('ol','');
   list.className='purchase-steps';
-  ['Conta',current===0?'Pagamento opcional':'Pagamento','Acesso'].forEach((name,i)=>{
+  ['Conta',current===0 || optional?'Pagamento opcional':'Pagamento','Acesso'].forEach((name,i)=>{
     const step=node('li','');
     step.append(node('b',i<current?'✓':String(i+1)),node('span',name));
     if(i===current)step.setAttribute('aria-current','step');
@@ -132,9 +136,12 @@ if (selected) {
   $('#chosen').hidden = false;
   $('#chosen').textContent = chosenName + (selected.hasAttribute('data-free') ? ' · Entre para baixar a skill gratuita.' : ' · Entre para comparar as versões.');
   selected.parentNode.prepend(selected);
-  if(returnOrder){
+  if(returnOrder || switchingAccount){
     $('#chosen').replaceChildren(node('strong',chosenName),' · ',
       node('span','Entre com a conta usada na compra para conferir o pagamento. Se já pagou, não pague novamente.'));
+  }else if(params.has('reset') && !selected.hasAttribute('data-free')){
+    $('#chosen').replaceChildren(node('strong',chosenName),' · ',
+      node('span','Depois de entrar, vamos conferir suas compras.'));
   }else if(!selected.hasAttribute('data-free')){
     $('#chosen').after(purchaseSteps(0));
     api('prices').then(prices=>{
@@ -179,7 +186,7 @@ function show(next, message = '') {
   clearAccessError();
   mode = next;
   $('#session-check').hidden=true;
-  $('#connection').hidden=params.has('verify') || params.has('reset');
+  $('#connection').hidden=next==='reset';
   $('#title').hidden=false;
   if (next!=='reset') token=undefined;
   $('#title').textContent = modes[next][0];
@@ -287,6 +294,62 @@ form.onsubmit = event => {
   });
 };
 
+// Only the signed-in account's orders can be checked. Do not put order or payment IDs in reset emails.
+async function recoverPurchase(){
+  const product=catalog[choice];
+  if(!selected || !product || (!switchingAccount && !params.has('reset')))return;
+  if(product.owned)return product.orders.find(o=>o.status==='approved')?.id;
+  if(!product.started && !product.pending && !product.needsCheck)return;
+  status.textContent='Conferindo seu pagamento…';
+  try{
+    await api('library/'+choice+'/refresh',{});
+    catalog=await api('library');
+    const orders=catalog[choice].orders;
+    status.textContent='';
+    return (orders.find(o=>o.status==='approved') || orders[0])?.id;
+  }catch{
+    confirmationUnavailable();
+  }
+}
+function confirmationUnavailable(){
+  uncertain=true;
+  const retry=node('button','Tentar confirmar novamente');
+  retry.onclick=()=>location.reload();
+  status.replaceChildren(node('span','Confirmação indisponível. Se já pagou, não compre novamente.'),' ',retry);
+}
+function switchAccountButton(){
+  const swap=node('button','Trocar de conta');
+  swap.type='button';
+  swap.className='switch-account';
+  swap.onclick=logout;
+  return swap;
+}
+const accountAdvice='Se já pagou, não pague novamente. Entre com a conta usada na compra.';
+function accountNotice(){
+  status.replaceChildren(node('strong','Pedido não encontrado nesta conta.'),
+    node('p',accountAdvice),switchAccountButton());
+}
+async function loadPurchase(){
+  catalog = await api('library');
+  const receiptId=returnOrder || await recoverPurchase();
+  if(changingSession)return {};
+  const returned=receiptId && cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===receiptId));
+  const product=returned && catalog[returned.dataset.slug];
+  const order=product && product.orders.find(o=>o.id===receiptId);
+  wrongAccount=Boolean(selected && !uncertain && !order &&
+    (returnOrder || (switchingAccount && !catalog[choice]?.orders?.length)));
+  if(wrongAccount)accountNotice();
+  // A retry remembers only the skill, never an email, a payment identifier or an entitlement.
+  if(!uncertain && (returnOrder || switchingAccount)){
+    const url=new URL(location.pathname,location.origin);
+    if(selected)url.searchParams.set('skill',choice);
+    if(query.get('lang'))url.searchParams.set('lang',query.get('lang'));
+    history.replaceState(wrongAccount?{resumeSkill:choice}:null,'',url);
+  }else if(uncertain && !returnOrder && selected){
+    history.replaceState({resumeSkill:choice},'');
+  }
+  return {returned,product,order};
+}
 async function signedIn(user) {
   if (authenticated) return;
   authenticated = true;
@@ -324,28 +387,20 @@ async function signedIn(user) {
         : label(result.status)+'.';
     }
   } catch (error) {
-    uncertain=![400,404].includes(error.code);
-    status.textContent = uncertain ? 'Confirmação indisponível. Se já pagou, não compre novamente. ' : error.message;
-    if(uncertain) {
-      const retry=node('button','Tentar confirmar novamente');
-      retry.onclick=()=>location.reload();
-      status.append(retry);
-    }
+    if([400,404].includes(error.code))status.textContent=error.message;
+    else confirmationUnavailable();
   }
-  if (!uncertain && query.has('pedido')) history.replaceState(null, '', selected ? '?skill=' + selected.dataset.slug : location.pathname);
   try {
-    catalog = await api('library');
+    const {returned,product,order}=await loadPurchase();
+    if(changingSession)return;
     libraryReady=true;
     for (const card of cards) {
       if (catalog[card.dataset.slug]) renderOffer(card, catalog[card.dataset.slug]);
     }
     // Resolve the return from this account's library before display decides which notices to hide.
-    const returned=returnOrder && cards.find(card=>catalog[card.dataset.slug]?.orders?.some(o=>o.id===returnOrder));
-    const product=returned && catalog[returned.dataset.slug];
-    const order=product && product.orders.find(o=>o.id===returnOrder);
     if(order && !uncertain)showPaymentResult(returned,product,order);
 
-    const saved=restoreDesk();
+    const saved=(order || wrongAccount || uncertain) ? null : restoreDesk();
     let opening=selected ? (catalog[choice]?.owned?'paid':'all') : routeView(query);
     if(order && !uncertain && (product.pending || product.needsCheck))opening='orders';
     if(!deskTouched) switchTo(saved?.view || opening,{...saved,move:false});
@@ -358,9 +413,10 @@ async function signedIn(user) {
         display();
         status.scrollIntoView({block:'center',behavior:'instant'});
       }else domainsReady.then(()=>{
-        if(!deskTouched && !changingSession)window.scrollTo({top:saved.scroll,behavior:'instant'});
+        if(!deskTouched && !changingSession)restorePosition(saved);
       });
     }
+    if(wrongAccount || (uncertain && !order))status.scrollIntoView({block:'nearest'});
     if(order){
       if(!uncertain)purchases?.postMessage('updated');
       if(uncertain || !(product.pending || product.needsCheck)){
@@ -544,7 +600,9 @@ function renderOffer(card, product) {
   box.append(heading, description);
   if(product.orders?.some(o=>o.duplicate)) box.append(node('p','Possível cobrança duplicada. Confira Meus pedidos e fale com o suporte.'));
   if (product.owned) box.append(downloads(card, true));
-  else if (waiting || product.pending || product.needsCheck || !product.available) {
+  else if(wrongAccount && card===selected){
+    box.replaceChildren(node('p',accountAdvice),switchAccountButton());
+  }else if (waiting || product.pending || product.needsCheck || !product.available) {
     const note = document.createElement('p');
     note.textContent = waiting ? 'Confirme o pagamento no aviso acima.' : product.needsCheck ? 'Confira o pedido anterior antes de comprar de novo.' : product.pending ? label(product.state)+' · Aguarde a confirmação. Não pague novamente.' : 'Compra temporariamente indisponível.';
     box.append(note);
@@ -567,7 +625,11 @@ function renderOffer(card, product) {
       }
       location.assign(target.href);
     });
-    box.append(terms, button);
+    if(product.orders?.length)box.append(terms,button);
+    else {
+      box.prepend(button);
+      box.append(terms);
+    }
   }
   if (!product.owned && (product.started || product.pending || product.needsCheck || product.orders?.some(o=>o.status==='expired'))) {
     const refresh = document.createElement('button');
@@ -584,9 +646,12 @@ function renderOffer(card, product) {
   }
   if (product.state && !product.owned && !product.pending)
     box.prepend(node('p',product.started?'Pagamento ainda não confirmado. Se já pagou, confira antes de retomar.':label(product.state)));
-  box.prepend(purchaseSteps(product.owned?2:1));
-  const content=card.lastElementChild;
-  content.insertBefore(box,content.querySelector('.free-download'));
+  const firstChoice=!product.owned && !product.orders?.length && !waiting && !wrongAccount;
+  if(!wrongAccount || card!==selected)box.prepend(purchaseSteps(product.owned?2:1,firstChoice));
+  const free=card.querySelector('.free-download');
+  free.classList.toggle('edition-choice',firstChoice);
+  if(firstChoice)free.after(box);
+  else free.before(box);
   if(product.owned) card.querySelector('small').textContent='Comprada · Completa';
   if(product.state==='in_mediation') box.append(help(product.orders.find(o=>o.status==='in_mediation').id));
 }
@@ -605,7 +670,6 @@ async function download(slug, format, paid) {
   }
 }
 
-const params = new URLSearchParams(location.hash.slice(1));
 const originalHash=location.hash;
 if (originalHash) history.replaceState(null, '', location.pathname + location.search);
 async function start() {
@@ -691,8 +755,10 @@ async function loadDomains(){
     const requests=list.filter(o=>['requested','paid','registering','registration_pending'].includes(o.status)).length;
     $('#registered').textContent=active;
     $('#requested').textContent=requests;
-    $('#domains-tab strong').textContent=active;
-    $('#request-summary').replaceChildren(node('span','Solicitações'), ' · '+requests);
+    const showRequests=!active && requests>0;
+    $('#domains-tab').classList.toggle('show-requests',showRequests);
+    $('#domains-tab strong').textContent=showRequests?requests:active;
+    $('#request-summary').replaceChildren(node('span',showRequests?'Domínios ativos':'Solicitações'), ' · '+(showRequests?active:requests));
     $('#domain-info').replaceChildren(node('a','Consultar domínio'),node('a','Gerenciar domínios'));
     $('#domain-info a').href='/dominios/';
     $('#domain-info a:last-child').href='/dominios/#my-domains';
@@ -1002,7 +1068,8 @@ function display(){
 
   $('#history strong').hidden=$('#domains-tab strong').hidden=!home;
   $('#request-summary').hidden=!home || !domainOrders;
-  $('#domains-tab span').textContent=home?'Domínios ativos':'Meus domínios';
+  const domainLabel=$('#domains-tab').classList.contains('show-requests')?'Solicitações':'Domínios ativos';
+  $('#domains-tab span').textContent=home?domainLabel:'Meus domínios';
   const input=$('#filter').value;
   const term=view==='orders' || view==='domains' ? orderSearch(input) : clean(input);
   const words=term.split(/\s+/);
@@ -1053,7 +1120,8 @@ function display(){
   if(detail)$('#tools').hidden=true;
   const matchesInHistory=detail ? [detail] : view==='orders' ? orderResults(orders,words) : [];
   if(approvalCard && !uncertain){
-    const inPurchases=view==='paid' && !approvalCard.hidden;
+    const active=$('.cards article.selected:not([hidden])');
+    const inPurchases=view==='paid' && !approvalCard.hidden && (!active || active===approvalCard);
     status.hidden=!showCheckedApproval && !inPurchases;
   }else if(!uncertain && query.has('pedido')){
     const returned=orders.find(row=>row.id===query.get('pedido') && row.card);
@@ -1178,12 +1246,21 @@ function routeView(params){
   if(['domains','paid','orders','all','free'].includes(name))return name;
   return params.has('pedido')?'orders':'overview';
 }
+function restorePosition(saved){
+  window.scrollTo({top:saved?.scroll || 0,behavior:'instant'});
+  if(!saved?.skill || saved.view!=='paid')return;
+  const card=cards.find(c=>c.dataset.slug===saved.skill && !c.hidden);
+  const actions=card?.querySelector('.offer .actions');
+  if(!actions)return;
+  const last=actions.querySelectorAll('button')[1];
+  if(last && last.getBoundingClientRect().bottom>innerHeight)focusResult(card);
+}
 window.addEventListener('popstate',()=>{
   if(!authenticated || (!libraryReady && !libraryFailed))return;
   deskTouched=true;
   const saved=restoreDesk();
   switchTo(saved?.view || routeView(new URLSearchParams(location.search)),{...saved,move:false});
-  window.scrollTo({top:saved?.scroll || 0,behavior:'instant'});
+  requestAnimationFrame(()=>restorePosition(saved));
 });
 function switchTo(next,{term='',move=true,situation='',detailId:orderId='',skill}={}){
   if(move){
@@ -1204,7 +1281,13 @@ function switchTo(next,{term='',move=true,situation='',detailId:orderId='',skill
   $('#filter').value=term;
   $('#situation').value=situation;
   const target=skill && cards.find(card=>card.dataset.slug===skill);
-  if(target)selectSkill(target);
+  if(target){
+    selectSkill(target);
+    if(approvalCard && target!==approvalCard){
+      approvalCard=null;
+      status.replaceChildren();
+    }
+  }
   display();
   if(move){
     if(!libraryReady && !libraryFailed && ['paid','orders'].includes(next)) $('#intro').scrollIntoView({block:'center'});

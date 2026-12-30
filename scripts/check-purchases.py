@@ -123,7 +123,7 @@ with sync_playwright() as p:
         expect(page.locator('#records article')).to_have_count(1)
         page.go_forward()
         expect(page.locator('#records article')).to_have_count(3)
-        for term in ('edital','editais','licitação','licitacoes','Pedido '+pending[:8],'#'+pending[:8]):
+        for term in ('edital','editais','licitação','licitacoes','em andamento','Pedido '+pending[:8],'#'+pending[:8]):
             page.fill('#filter',term)
             expect(page.locator('#records article')).to_have_count(1)
             expect(page.locator('#records')).to_contain_text('Analista de Editais')

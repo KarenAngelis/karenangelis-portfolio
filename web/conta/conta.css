@@ -206,7 +206,7 @@ main:has(#session:not([hidden])){margin-top:16px}
 .welcome li{list-style:none;display:flex;align-items:center;gap:15px;font-weight:600}
 .welcome svg,#desk .tabs svg{box-sizing:border-box;width:42px;height:42px;flex:none;padding:10px;border-radius:13px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7;background:#89ffee17;color:#8af4d9}
 #desk .tabs svg{display:none}
-.account-page #access>a{display:block;text-align:center;font-size:.9rem;margin-top:6px}
+.account-page #access>a{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;font-size:.9rem;margin-top:6px}
 .account-page #hint{margin:8px 0 0}
 .account-page #hint:empty{display:none}
 .account-page .panel-heading,.recent-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -385,3 +385,14 @@ main:has(#session:not([hidden])){margin-top:16px}
 #pending-payments summary{border:0;padding:14px 16px;cursor:pointer;font-weight:650;line-height:1.5}
 #pending-payments summary strong{margin-inline-start:6px;color:var(--lime)}
 #pending-payments #attention{padding:0 10px 4px}
+
+.switch-account{min-height:46px;color:var(--bg);background:var(--lime);font-weight:700}
+.edition-choice + .offer{margin-top:16px}
+.edition-choice + .offer .primary{width:100%;min-height:48px}
+.edition-choice{margin-top:14px;border-color:var(--lime)}
+.edition-choice summary{min-height:48px;color:var(--lime);display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+.edition-choice summary:hover{background:color-mix(in srgb,var(--lime) 6%,transparent)}
+.edition-choice summary::-webkit-details-marker{display:none}
+.edition-choice summary::after{content:'+';font-size:1.25rem;line-height:1}
+.edition-choice[open] summary::after{content:'−'}
+.edition-choice + .offer .primary{margin-bottom:14px}

@@ -9823,5 +9823,35 @@
     "en-US": "The filter in My domains is hiding this request.",
     "it-IT": "Il filtro in I miei domini nasconde questa richiesta.",
     "pt-PT": "O filtro em Os meus domínios está a ocultar este pedido."
+  },
+  "Se já pagou, não pague novamente. Entre com a conta usada na compra.": {
+    "en-US": "If you already paid, do not pay again. Sign in with the account you used for this purchase.",
+    "it-IT": "Se hai già pagato, non pagare di nuovo. Accedi con l’account usato per l’acquisto.",
+    "pt-PT": "Se já pagou, não volte a pagar. Inicie sessão com a conta usada na compra."
+  },
+  "Trocar de conta": {
+    "en-US": "Switch accounts",
+    "it-IT": "Cambia account",
+    "pt-PT": "Mudar de conta"
+  },
+  "Ajuda pelo WhatsApp": {
+    "en-US": "Help via WhatsApp",
+    "it-IT": "Aiuto su WhatsApp",
+    "pt-PT": "Ajuda por WhatsApp"
+  },
+  "Pedido não encontrado nesta conta.": {
+    "en-US": "Order not found in this account.",
+    "it-IT": "Ordine non trovato in questo account.",
+    "pt-PT": "Encomenda não encontrada nesta conta."
+  },
+  "Conferindo seu pagamento…": {
+    "en-US": "Checking your payment…",
+    "it-IT": "Verifica del pagamento…",
+    "pt-PT": "A verificar o seu pagamento…"
+  },
+  "Depois de entrar, vamos conferir suas compras.": {
+    "en-US": "We’ll check your purchases after you sign in.",
+    "it-IT": "Dopo l’accesso verificheremo i tuoi acquisti.",
+    "pt-PT": "Depois de iniciar sessão, vamos verificar as suas compras."
   }
 }

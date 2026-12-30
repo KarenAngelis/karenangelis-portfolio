@@ -1,7 +1,7 @@
 import {orderSearch} from '/assets/search.js?v=desk16';
 import {passwordControls,onEmailConfirmed,shortOrder,rememberEmail,fillEmail,clearEmail} from '/assets/customer.js?v=desk9';
 import {customerBar,googleAccess} from '/assets/customer.js?v=desk9';
-import {label,validity,date,domainName} from '/conta/states.js?v=access4';
+import {label,validity,date,domainName} from '/conta/states.js?v=desk17';
 const returned=new URLSearchParams(location.search);
 let wanted=returned.get('pedido');
 let requested='', focusedOrder=false;
@@ -246,7 +246,7 @@ function updateSelection() {
   $('#registrant-section').hidden = !(item && state.user && sales);
   $('#buyer-email').textContent = state.user && sales ? 'E-mail da conta e do registro: ' + state.user.email : '';
   if (!item) { positionSummary(); return; }
-  $('#chosen-domain').textContent = item.domain;
+  $('#chosen-domain').replaceChildren(domainName('span',item.domain));
   $('#chosen-price').textContent = money(item.annual_cents);
   $('#renewal-price').textContent = 'Renovação pelo preço atual de ' + money(item.renewal_cents) + '/ano.';
   $('#continue-button').hidden = $('#payment-info').hidden = !sales;
